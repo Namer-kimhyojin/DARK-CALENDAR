@@ -861,6 +861,33 @@ def _merge_dialog_color_tokens(tokens: dict, overrides: dict) -> dict:
     return _opaque_dialog_surfaces(merged)
 
 
+def _check_mark_rule(checked_bg: str) -> str:
+    """A drawn check on checked boxes; a filled square alone did not read as "on"."""
+    import hashlib
+    from pathlib import Path
+    import tempfile
+
+    from calendar_app.shared.color_utils import contrasting_text_color
+    from calendar_app.shared.icon_map import ICON, icon
+
+    try:
+        color = contrasting_text_color(checked_bg)
+    except Exception:
+        return ""
+    digest = hashlib.sha1(color.encode("utf-8", errors="strict")).hexdigest()[:10]
+    target = Path(tempfile.gettempdir()) / f"air_calendar_check_{digest}.png"
+    if not target.is_file():
+        pixmap = icon(ICON.CHECK, color=color).pixmap(32, 32)
+        if pixmap.isNull() or not pixmap.save(str(target), "PNG"):
+            return ""
+    url = target.as_posix()
+    return (
+        ("QCheckBox::indicator:checked {{ image: url(" + url + "); }}")
+        .replace("{{", "{")
+        .replace("}}", "}")
+    )
+
+
 def _build_dialog_token_override_styles(tokens: dict) -> str:
     tokens = _opaque_dialog_surfaces(tokens)
     accent = parse_hex_color(tokens.get("accent", "#4da6ff"), "#4da6ff")
@@ -941,6 +968,7 @@ def _build_dialog_token_override_styles(tokens: dict) -> str:
     check_indicator_border = tokens.get("check_indicator_border", "rgba(255,255,255,0.22)")
     check_checked_bg = tokens.get("check_checked_bg", accent_hex)
     check_checked_border = tokens.get("check_checked_border", accent_hex)
+    check_mark_rule = _check_mark_rule(check_checked_bg)
 
     list_selected_bg = tokens.get("list_selected_bg", _rgba(accent, 0.12))
     list_selected_border = tokens.get("list_selected_border", _rgba(accent, 0.25))
@@ -1108,6 +1136,7 @@ QCheckBox::indicator:checked, QRadioButton::indicator:checked {{
     background-color: {check_checked_bg};
     border-color: {check_checked_border};
 }}
+{check_mark_rule}
 QGroupBox {{
     border: 1px solid {border_soft};
     background-color: {surface_top};
@@ -1392,6 +1421,10 @@ QGroupBox::title {{
     font-weight: 600; padding: 1px 6px;
 }}
 QPushButton[dialogFooter="true"] {{ font-weight: 600; }}
+QComboBox:disabled, QSpinBox:disabled, QLineEdit:disabled,
+QCheckBox:disabled, QRadioButton:disabled, QLabel:disabled {{
+    color: {tokens["button_disabled_text"]};
+}}
 QPushButton#primary_btn:disabled, QPushButton:default:disabled,
 QPushButton#danger_btn:disabled, QPushButton#ghost_btn:disabled {{
     background-color: {tokens["button_disabled_bg"]};

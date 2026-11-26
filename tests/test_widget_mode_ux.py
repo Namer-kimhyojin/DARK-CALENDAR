@@ -628,8 +628,10 @@ def test_completed_items_can_be_shown_without_losing_original_status(workspace):
     completed = next(item for item in widget._last_items if item.get("item_id") == 3)
     assert completed["completed"] is True
     assert host.handle_directive_status_changed.call_args.args == (3, "completed")
-    badges = widget.scroll_content.findChildren(QLabel, "agenda_item_status")
-    assert any(badge.text() == "완료" for badge in badges)
+    # Done items show a struck title (and the check glyph), not a separate badge.
+    titles = widget.scroll_content.findChildren(QPushButton, "agenda_item_title")
+    done = [title for title in titles if title.font().strikeOut()]
+    assert done and all("완료" in title.accessibleDescription() for title in done)
     assert widget.completed_btn.objectName() == "unified_footer_toggle"
 
 

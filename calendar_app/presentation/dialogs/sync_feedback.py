@@ -126,11 +126,15 @@ def guard_calendar_action(action):
 
 
 def add_sync_hub_return(dialog, layout, app):
-    from PyQt6.QtCore import QTimer
+    from PyQt6.QtCore import Qt, QTimer
     from PyQt6.QtWidgets import QPushButton
+
+    from calendar_app.shared.icon_map import ICON, icon
 
     button = QPushButton(t("sync_unified.back", "전체 캘린더 설정으로"))
     button.setObjectName("ghost_btn")
+    # A back link, not a full-width bar that reads like an input field.
+    button.setIcon(icon(ICON.NAV_PREV))
 
     def go_back():
         dialog.reject()
@@ -138,7 +142,7 @@ def add_sync_hub_return(dialog, layout, app):
             QTimer.singleShot(0, app.open_calendar_sync_hub)
 
     button.clicked.connect(go_back)
-    layout.addWidget(button)
+    layout.addWidget(button, 0, Qt.AlignmentFlag.AlignLeft)
     return button
 
 

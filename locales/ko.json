@@ -783,14 +783,14 @@
       "none_to_delete": "삭제할 사용자 프리셋이 없습니다.",
       "none_to_load": "저장된 사용자 프리셋이 없습니다.",
       "preset_group": "프리셋",
-      "priority_group": "중요도 (Priority)",
+      "priority_group": "중요도",
       "reset": "기본값 초기화",
       "reset_confirm": "모든 레이블을 기본값으로 초기화하시겠습니까?",
       "save_current": "현재 저장",
       "save_done": "저장 완료",
       "save_preset_title": "프리셋 저장",
       "save_success_msg": "프리셋 '{name}'이(가) 저장되었습니다.",
-      "status_group": "상태 (Status)",
+      "status_group": "상태",
       "title": "표시 레이블 설정",
       "user": "사용자:"
     },
@@ -1474,6 +1474,7 @@
     "log_load_error": "집중 기록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",
     "log_summary": "오늘: {today_sessions}세션 ({today_time}) | 이번달: {month_sessions}세션 ({month_time})",
     "log_summary_accessible": "집중 통계",
+    "logs_empty": "아직 초집중 기록이 없습니다. 초집중 모드를 마치면 여기에 남습니다.",
     "logs_recent": "최근 집중 기록",
     "no_tasks": "조건에 맞는 작업이 없습니다.",
     "pick_prompt": "집중할 작업을 선택하세요.",
@@ -2634,27 +2635,27 @@
     "hero": {
       "quickstart": {
         "desc": "처음 앱을 열었을 때 바로 쓰는 기능과, F1을 눌렀을 때 당장 찾게 되는 기능을 먼저 배치했습니다.",
-        "eyebrow": "QUICK START",
+        "eyebrow": "빠른 시작",
         "title": "가장 자주 찾는 작업부터 바로 보이게"
       },
       "recovery": {
         "desc": "메뉴가 사라졌거나 잠금 상태가 꼬였을 때 가장 먼저 봐야 하는 키만 따로 모았습니다.",
-        "eyebrow": "RECOVERY",
+        "eyebrow": "화면 복구",
         "title": "막혔을 때 먼저 눌러볼 키"
       },
       "reference": {
         "desc": "모든 단축키를 기능 그룹별로 정리했습니다. 검색 없이 훑어볼 때 적합합니다.",
-        "eyebrow": "REFERENCE",
+        "eyebrow": "전체 단축키",
         "title": "전체 단축키를 분류별로 보기"
       },
       "search": {
         "desc": "키 이름이나 기능 이름을 입력하면 관련 단축키를 바로 보여줍니다.",
-        "eyebrow": "SEARCH",
+        "eyebrow": "검색",
         "title": "검색 결과"
       },
       "workflows": {
         "desc": "등록, 이동, 화면 전환처럼 실제 사용 흐름 중심으로 묶었습니다. 이름을 몰라도 상황만 떠올리면 찾을 수 있게 구성했습니다.",
-        "eyebrow": "CORE FLOW",
+        "eyebrow": "자주 하는 작업",
         "title": "상황별로 묶어서 더 빨리 찾기"
       }
     },
@@ -4839,7 +4840,7 @@
     "filter_directive": "지시",
     "filter_schedule": "일정",
     "filter_work": "업무",
-    "filtered_count_chip": "{count}/{total}",
+    "filtered_count_chip": "{count} / 전체 {total}",
     "focus_list": "집중 목록",
     "font_bold": "굵게",
     "font_dropdown": "글꼴 목록 열기",
@@ -4914,6 +4915,9 @@
     "hero_eyebrow": "집중 위젯",
     "hide_calendar": "캘린더 숨김",
     "hide_tray": "트레이로 숨기기",
+    "hint_all_done": "{day} · 모두 완료",
+    "hint_none": "{day} · 항목 없음",
+    "hint_remaining": "{day} · 남은 항목 {count}개",
     "item_count_chip": "{count}개",
     "item_more_named": "항목 작업: {name}",
     "layout_card_tip": "{name} — {purpose}. 위젯 창에서 Ctrl+{number}",

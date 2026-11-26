@@ -324,7 +324,10 @@ class UnifiedWidgetModeTests(unittest.TestCase):
         widget._set_filter("work")
 
         self.assertEqual(uwm.t("widget_mode.filter_work", "Work"), widget.agenda_header.text())
-        self.assertIn("1/2", widget.count_chip.text())
+        self.assertEqual(
+            uwm.t("widget_mode.filtered_count_chip", "{count}/{total}", count=1, total=2),
+            widget.count_chip.text(),
+        )
 
     def test_unified_widget_has_no_inline_quick_add_shell(self):
         self.controller = uwm.UnifiedWidgetController(self.host)
@@ -354,8 +357,12 @@ class UnifiedWidgetModeTests(unittest.TestCase):
 
         widget.update_agenda([])
 
-        action = widget.scroll_content.findChild(QToolButton, "unified_primary_action")
-        self.assertIsNotNone(action)
+        # The toolbar keeps the one primary add button; the empty state offers a secondary one.
+        action = next(
+            button
+            for button in widget.scroll_content.findChildren(QToolButton, "unified_action_btn")
+            if button.text() == uwm.t("panel.empty.add_schedule", "일정 만들기")
+        )
         action.click()
         self.assertEqual(1, len(self.host.open_task_dialog_calls))
         self.assertEqual("schedule", self.host.open_task_dialog_calls[0]["task_type"])

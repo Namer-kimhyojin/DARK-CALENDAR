@@ -102,6 +102,8 @@ class CalDAVSettingsDialog(QDialog):
         self.cancel_work.setObjectName("ghost_btn")
         self.cancel_work.clicked.connect(self._cancel_work)
         actions.addWidget(self.cancel_work)
+        # Buttons keep their own width: stretched dark bars read as input fields.
+        actions.addStretch(1)
         outer.addLayout(actions)
         self.tabs = QTabWidget()
         outer.addWidget(self.tabs, 1)
@@ -143,7 +145,7 @@ class CalDAVSettingsDialog(QDialog):
         help_button.clicked.connect(
             lambda: QDesktopServices.openUrl(QUrl(PROFILES[self.service.currentData()]["help"]))
         )
-        root.addWidget(help_button)
+        root.addWidget(help_button, 0, Qt.AlignmentFlag.AlignLeft)
         technical = QWidget()
         technical_layout = QVBoxLayout(technical)
         self.server_info = plain_label()
@@ -210,6 +212,7 @@ class CalDAVSettingsDialog(QDialog):
         self.sync.setObjectName("primary_btn")
         self.sync.clicked.connect(self._save_and_sync)
         row.addWidget(self.sync)
+        row.addStretch(1)
         root.addLayout(row)
         note = QLabel(
             t(
@@ -365,6 +368,8 @@ class CalDAVSettingsDialog(QDialog):
                 "중단을 요청했습니다. 진행 중인 응답이 끝나면 작업을 멈춥니다.",
             )
         self.next_step.setText(hint)
+        # Before an account is connected the status line already says what to do.
+        self.next_step.setVisible(self._recovery["kind"] != "connect")
         self.next_action.setText(self._recovery["label"])
         self.next_action.setVisible(
             not busy and self._recovery["kind"] not in {"manage", "wait", "retry"}

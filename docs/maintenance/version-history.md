@@ -6,6 +6,7 @@
 
 | 버전 | 일시(KST) | 유형 | 변경 내용 | 이벤트 ID |
 |---|---|---|---|---|
+| 5.8.5 | 2026-11-27T03:07:07.993685+09:00 | change | Widget rows: glyph after the title, no dot under a calendar colour bar, done items struck with the check glyph, done schedules follow the completed toggle; hint line shows a day summary; count chip reads 4 / 전체 5; empty-state add is secondary; customize: accent selection border, drawn check marks, disabled controls dimmed. Dialogs: Outlook/CalDAV buttons keep their width with a back link, no duplicate hint before connecting; focus log empty state; Korean help-center labels and label-settings headings | `widget-dialog-followup-20261127` |
 | 5.8.5 | 2026-11-27T02:30:10.790053+09:00 | change | Dialogs: message boxes use the app font, delete confirmations name the action with a danger button and Cancel as default, font settings shows Apply as the primary button on a theme preview card, sync issue actions split into two readable rows, legacy button names mapped to the shared roles, widget manager title unified | `dialog-finish-20261127` |
 | 5.8.5 | 2026-11-27T01:39:21.825987+09:00 | change | Widget-only mode keeps the whole date in narrow windows by moving toolbar buttons into the more menu, and marks days with schedules by a dot in the week strip and month grid | `widget-mode-glance-20261127` |
 | 5.8.5 | 2026-11-27T00:47:08.513941+09:00 | change | Month chips wrap long titles onto a spare second line with the glyph after the title; empty side panels show a quiet note instead of a bordered card | `month-chip-two-line-titles-20261127` |

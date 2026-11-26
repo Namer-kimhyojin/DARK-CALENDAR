@@ -96,6 +96,8 @@ class OutlookSettingsDialog(QDialog):
         self.cancel_work.setObjectName("ghost_btn")
         self.cancel_work.clicked.connect(self._cancel_work)
         actions.addWidget(self.cancel_work)
+        # Buttons keep their own width: stretched dark bars read as input fields.
+        actions.addStretch(1)
         outer.addLayout(actions)
         self.tabs = QTabWidget()
         connection_tab = QWidget()
@@ -123,7 +125,7 @@ class OutlookSettingsDialog(QDialog):
         setup = QPushButton(t("outlook.setup_guide", "Microsoft 앱 등록 안내 열기"))
         setup.setObjectName("ghost_btn")
         setup.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(SETUP_URL)))
-        technical_layout.addWidget(setup)
+        technical_layout.addWidget(setup, 0, Qt.AlignmentFlag.AlignLeft)
         section, self.technical_toggle = build_collapsible_section(
             t("provider_ui.technical_setup", "앱 등록 · 연결 준비 안내"),
             technical,
@@ -162,7 +164,8 @@ class OutlookSettingsDialog(QDialog):
         )
         self.refresh_list = QPushButton(t("caldav.refresh", "목록 새로고침"))
         self.refresh_list.clicked.connect(lambda: controller.start("refresh"))
-        root.addWidget(self.refresh_list)
+        self.refresh_list.setObjectName("ghost_btn")
+        root.addWidget(self.refresh_list, 0, Qt.AlignmentFlag.AlignLeft)
         self.calendars = QListWidget()
         self.calendars.setObjectName("SyncCalendarSelection")
         self.calendars.setAccessibleName(t("outlook.calendar_selection", "동기화할 캘린더 선택"))
@@ -178,11 +181,14 @@ class OutlookSettingsDialog(QDialog):
         self.save = QPushButton(t("outlook.save_calendars", "선택 캘린더 저장"))
         self.save.setObjectName("ghost_btn")
         self.save.clicked.connect(lambda: self._save())
-        root.addWidget(self.save)
         self.sync = QPushButton(t("outlook.sync_now", "지금 동기화"))
         self.sync.setObjectName("primary_btn")
         self.sync.clicked.connect(self._save_and_sync)
-        root.addWidget(self.sync)
+        save_row = QHBoxLayout()
+        save_row.addWidget(self.save)
+        save_row.addWidget(self.sync)
+        save_row.addStretch(1)
+        root.addLayout(save_row)
         note = plain_label(
             t(
                 "outlook.scope",
@@ -331,6 +337,8 @@ class OutlookSettingsDialog(QDialog):
                 "중단을 요청했습니다. 진행 중인 응답이 끝나면 작업을 멈춥니다.",
             )
         self.next_step.setText(hint)
+        # Before an account is connected the status line already says what to do.
+        self.next_step.setVisible(self._recovery["kind"] != "connect")
         self.next_action.setText(self._recovery["label"])
         self.next_action.setVisible(
             not busy and self._recovery["kind"] not in {"manage", "wait", "retry"}

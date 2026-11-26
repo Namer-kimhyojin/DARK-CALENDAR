@@ -574,12 +574,16 @@ class AgendaItemWidget(QFrame):
         glyph_label = QLabel(self)
         glyph_label.setObjectName("agenda_item_glyph")
         glyph_label.setVisible(False)
-        layout.addWidget(glyph_label, 0, Qt.AlignmentFlag.AlignTop)
 
         body = QVBoxLayout()
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(3)
         layout.addLayout(body, 1)
+        # The title leads; the priority/status glyph follows it (as on month chips).
+        layout.addWidget(glyph_label, 0, Qt.AlignmentFlag.AlignTop)
+        if item.get("color") and not item.get("is_task"):
+            # The calendar colour is the left bar; a dot of the same colour said it twice.
+            marker_slot.hide()
 
         title_label = (
             _AgendaTitleButton(title, self, max_lines=1 if density.key == "compact" else 2)
@@ -616,10 +620,17 @@ class AgendaItemWidget(QFrame):
         else:
             body.addWidget(time_label)
         if bool(item.get("completed")):
-            completed_badge = QLabel(t("status.completed", "완료"), self)
-            completed_badge.setObjectName("agenda_item_status")
-            completed_badge.setAccessibleName(t("status.completed", "완료"))
-            layout.addWidget(completed_badge, 0, Qt.AlignmentFlag.AlignVCenter)
+            # A struck title plus the check glyph mark done items; no separate badge.
+            done_font = title_label.font()
+            done_font.setStrikeOut(True)
+            title_label.setFont(done_font)
+            title_label.setAccessibleDescription(
+                " · ".join(
+                    part
+                    for part in (title_label.accessibleDescription(), t("status.completed", "완료"))
+                    if part
+                )
+            )
         if item.get("item_id") and controller is not None:
             more_btn = QToolButton(self)
             more_btn.setObjectName("agenda_item_more")
@@ -2990,11 +3001,22 @@ class UnifiedWidgetWindow(QWidget):
                 if self._active_filter == "directive"
                 else t("widget_mode.filter_work", "Work")
             )
-        self.hint_label.setText(
-            t("widget_mode.widget_hint_actions", "Tap a day to refocus")
-            if visible_items
-            else t("widget_mode.widget_hint_empty", "No items for the selected date.")
-        )
+        # The optional hint line carries a glance summary instead of usage
+        # instructions ("날짜를 탭하면…") that never changed.
+        remaining = sum(1 for item in total_items if not item.get("completed"))
+        day = _relative_widget_day(self.controller._current_date())
+        if not total_items:
+            hint = t("widget_mode.hint_none", "{day} · 항목 없음", day=day)
+        elif remaining:
+            hint = t(
+                "widget_mode.hint_remaining",
+                "{day} · 남은 항목 {count}개",
+                day=day,
+                count=remaining,
+            )
+        else:
+            hint = t("widget_mode.hint_all_done", "{day} · 모두 완료", day=day)
+        self.hint_label.setText(hint)
         self.workspace_overview.update_items(total_items, data_state=self._data_state)
         if self._workspace_board_active:
             if self._agenda_rows:
@@ -3102,7 +3124,8 @@ class UnifiedWidgetWindow(QWidget):
             actions.addStretch(1)
 
             add_action = QToolButton(empty_state)
-            add_action.setObjectName("unified_primary_action")
+            # The toolbar already has the primary add button; this one stays secondary.
+            add_action.setObjectName("unified_action_btn")
             if self._active_filter == "work":
                 action_label = t("panel.empty.add_routine", "루틴 만들기")
                 add_action.clicked.connect(
@@ -4603,7 +4626,18 @@ class UnifiedWidgetController:
                 "section_kind": "schedule",
             }
         ]
+        from calendar_app.presentation.theme.task_glyphs import is_completed_row
+
+        # Done schedules follow the 완료 포함 toggle like work items (they used to
+        # look identical to open ones).
+        show_completed = (
+            str(self.main_window.settings.value("widget_mode_show_completed", "false")).lower()
+            == "true"
+        )
         for row in rows:
+            completed = is_completed_row(row)
+            if completed and not show_completed:
+                continue
             explicit_all_day = row.get("all_day") is not None and _schedule_is_all_day(row)
             items.append(
                 {
@@ -4623,8 +4657,11 @@ class UnifiedWidgetController:
                     "color": _row_event_color(row),
                     "priority": row.get("priority"),
                     "is_subscription": bool(row.get("is_subscription")),
+                    "completed": completed,
                 }
             )
+        if len(items) == 1:
+            return []
         return items
 
     def _ensure_cache_coverage(self, target: QDate) -> bool:

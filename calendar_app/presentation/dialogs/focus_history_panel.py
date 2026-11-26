@@ -50,6 +50,7 @@ def _focus_history_style_bundle(tokens=None, metrics=None):
         "heading": build_editor_text_style(
             tokens, tone="primary", font_px=base_font_px, weight=700
         ),
+        "empty": build_editor_text_style(tokens, tone="muted", font_px=base_font_px),
         "summary": build_editor_text_style(
             tokens,
             tone="accent",
@@ -150,6 +151,19 @@ class FocusHistoryPanel(QWidget):
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         layout.addWidget(self.table, 1)
+        # Shown instead of an empty table with only its headings.
+        self.empty_label = QLabel(
+            t(
+                "focus_selector.logs_empty",
+                "아직 초집중 기록이 없습니다. 초집중 모드를 마치면 여기에 남습니다.",
+            )
+        )
+        self.empty_label.setObjectName("dialogSubtitle")
+        self.empty_label.setWordWrap(True)
+        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.empty_label.setStyleSheet(self._styles["empty"])
+        self.empty_label.hide()
+        layout.addWidget(self.empty_label, 1)
 
         self.refresh_button = None
         self.delete_button = None
@@ -181,6 +195,7 @@ class FocusHistoryPanel(QWidget):
         if self.heading_label is not None:
             self.heading_label.setStyleSheet(self._styles["heading"])
         self.summary_label.setStyleSheet(self._styles["summary"])
+        self.empty_label.setStyleSheet(self._styles["empty"])
         self.table.setStyleSheet(self._styles["table"])
         if self.refresh_button is not None:
             self.refresh_button.setStyleSheet(self._styles["button_secondary"])
@@ -231,6 +246,9 @@ class FocusHistoryPanel(QWidget):
                 item = self.table.item(row, column)
                 if item is not None:
                     item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+        empty = not snapshot.entries and not snapshot.load_error
+        self.table.setVisible(not empty)
+        self.empty_label.setVisible(empty)
 
     def delete_selected(self) -> None:
         row = self.table.currentRow()

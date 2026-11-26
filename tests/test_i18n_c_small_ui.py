@@ -228,12 +228,13 @@ def test_widget_manager_toggle_uses_the_shared_on_off_keys(app):
 
 # ── Help center eyebrows (L11) ────────────────────────────────────────────────
 
+# The Korean UI reads Korean page labels (they were English capitals).
 _EYEBROWS = {
-    "quickstart": "QUICK START",
-    "workflows": "CORE FLOW",
-    "recovery": "RECOVERY",
-    "reference": "REFERENCE",
-    "search": "SEARCH",
+    "quickstart": "빠른 시작",
+    "workflows": "자주 하는 작업",
+    "recovery": "화면 복구",
+    "reference": "전체 단축키",
+    "search": "검색",
 }
 
 

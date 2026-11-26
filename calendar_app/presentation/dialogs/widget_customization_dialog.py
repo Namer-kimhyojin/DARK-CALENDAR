@@ -730,13 +730,16 @@ class WidgetCustomizationDialog(QDialog):
             control.blockSignals(blocked)
         self._sync_surface_gallery()
 
-    @staticmethod
-    def _layout_card_style(width: int, height: int, *, max_height: int | None = None) -> str:
+    def _layout_card_style(self, width: int, height: int, *, max_height: int | None = None) -> str:
+        from calendar_app.presentation.dialogs.dialog_styles import dialog_theme_tokens
+
+        # The selected card takes the app accent; a fixed blue clashed with other themes.
+        accent = dialog_theme_tokens(self).get("accent", "#65a7ff")
         return (
             f"QToolButton {{ min-width: {width}px; min-height: {height}px; "
             f"max-height: {max_height if max_height is not None else height}px; "
             "padding: 4px; }"
-            "QToolButton:checked { border: 2px solid #65a7ff; border-radius: 6px; }"
+            f"QToolButton:checked {{ border: 2px solid {accent}; border-radius: 6px; }}"
         )
 
     def _reflow_layout_cards(self):
