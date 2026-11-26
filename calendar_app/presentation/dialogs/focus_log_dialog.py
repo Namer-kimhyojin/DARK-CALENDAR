@@ -50,9 +50,10 @@ class FocusLogDialog(QDialog):
         layout.setSpacing(12)
         layout.setContentsMargins(20, 20, 20, 20)
 
-        # 헤더
+        # The window title names the dialog; this line only describes the list.
         self.header_label = QLabel(t("dialog.focus_log.header"))
-        self.header_label.setStyleSheet(self._style_bundle["header"])
+        self.header_label.setObjectName("dialogSubtitle")
+        self.header_label.setProperty("role", "dialogSubtitle")
         layout.addWidget(self.header_label)
 
         self.history_panel = FocusHistoryPanel(
@@ -95,7 +96,6 @@ class FocusLogDialog(QDialog):
         apply_common_dialog_style(
             self, settings=self._theme_settings, keep_existing_stylesheet=False
         )
-        self.header_label.setStyleSheet(self._style_bundle["header"])
         self.history_panel.apply_theme(self._ui_tokens, self._dialog_metrics)
 
     def _load_logs(self):

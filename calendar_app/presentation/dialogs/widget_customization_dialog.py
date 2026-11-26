@@ -134,6 +134,48 @@ class _WrappedTextPage(QWidget):
         return super().event(event)
 
 
+def _switch_images(tokens) -> tuple[str, str]:
+    """Off/on switch images in the dialog's colours, cached in the temp folder."""
+    import hashlib
+    from pathlib import Path
+    import tempfile
+
+    from PyQt6.QtCore import QRectF
+
+    from calendar_app.shared.color_utils import contrasting_text_color
+
+    track_off = tokens.get("border", "#5a5a5a")
+    knob_off = tokens.get("text_secondary", "#c8c8c8")
+    track_on = tokens.get("accent", "#ffb86c")
+    knob_on = contrasting_text_color(track_on)
+    paths = []
+    for name, track, knob, on in (
+        ("off", track_off, knob_off, False),
+        ("on", track_on, knob_on, True),
+    ):
+        key = hashlib.sha1(f"{name}{track}{knob}".encode("utf-8", errors="strict")).hexdigest()[:10]
+        target = Path(tempfile.gettempdir()) / f"air_calendar_switch_{key}.png"
+        if not target.is_file():
+            pixmap = QPixmap(68, 40)
+            pixmap.fill(QColor(0, 0, 0, 0))
+            painter = QPainter(pixmap)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            if on:
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor(track))
+            else:
+                painter.setPen(QColor(track))
+                painter.setBrush(QColor(0, 0, 0, 0))
+            painter.drawRoundedRect(QRectF(2, 2, 64, 36), 18, 18)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(knob))
+            painter.drawEllipse(QRectF(36 if on else 8, 8, 24, 24))
+            painter.end()
+            pixmap.save(str(target), "PNG")
+        paths.append(target.as_posix())
+    return paths[0], paths[1]
+
+
 class WidgetCustomizationDialog(QDialog):
     def __init__(self, controller, parent=None):
         super().__init__(parent)
@@ -149,16 +191,7 @@ class WidgetCustomizationDialog(QDialog):
         apply_common_dialog_style(self)
         root = QVBoxLayout(self)
         intro = QLabel(
-            t(
-                "widget_mode.customization_intro",
-                "배치·모양·표시 항목을 바꾸고 예시 일정에서 확인하세요. "
-                "적용하기 전까지 현재 위젯은 바뀌지 않습니다.",
-            )
-            + " "
-            + t(
-                "widget_mode.main_theme_note",
-                "색과 투명도는 앱의 모양 설정을 따르고, 표면 모양은 모서리와 항목 테두리만 바꿉니다.",
-            ),
+            t("widget_mode.customization_intro_short", "적용하기 전까지 위젯은 바뀌지 않습니다."),
             self,
         )
         intro.setWordWrap(True)
@@ -250,6 +283,148 @@ class WidgetCustomizationDialog(QDialog):
             if available.height() < 640:
                 self.preview_label.setMinimumHeight(220)
             self.resize(min(940, available.width() - 40), min(680, available.height() - 40))
+        self._build_section_nav(body)
+        for combo in (
+            self.calendar_style_combo,
+            self.density_combo,
+            self.clock_format_combo,
+            self.clock_size_combo,
+        ):
+            self._segment_for(combo)
+        self._apply_control_look()
+
+    def _build_section_nav(self, body) -> None:
+        """A list on the left picks the page; the tab strip is hidden."""
+        from PyQt6.QtWidgets import QListWidget, QListWidgetItem
+
+        tabs = self.preferences_tabs
+        nav = self.section_nav = QListWidget(self)
+        nav.setObjectName("customization_nav")
+        nav.setFixedWidth(132)
+        nav.setAccessibleName(t("widget_mode.customize", "꾸미기"))
+        for index in range(tabs.count()):
+            if not tabs.isTabVisible(index):
+                continue
+            item = QListWidgetItem(tabs.tabText(index).replace("&&", "&"), nav)
+            item.setData(Qt.ItemDataRole.UserRole, index)
+
+        def pick(item, _previous=None):
+            if item is not None:
+                tabs.setCurrentIndex(int(item.data(Qt.ItemDataRole.UserRole)))
+
+        nav.currentItemChanged.connect(pick)
+
+        def follow(index):
+            for row in range(nav.count()):
+                if int(nav.item(row).data(Qt.ItemDataRole.UserRole)) == index:
+                    nav.blockSignals(True)
+                    nav.setCurrentRow(row)
+                    nav.blockSignals(False)
+
+        tabs.currentChanged.connect(follow)
+        follow(tabs.currentIndex())
+        tabs.tabBar().hide()
+        body.insertWidget(0, nav)
+
+    def _segment_for(self, combo) -> None:
+        """Show a short choice as a row of buttons; the combo stays the source of truth."""
+        from PyQt6.QtWidgets import QButtonGroup, QToolButton
+
+        parent = combo.parentWidget()
+        layout = parent.layout() if parent is not None else None
+        if layout is None or combo.count() > 4:
+            return
+        holder = QWidget(parent)
+        holder.setObjectName("segment_row")
+        row = QHBoxLayout(holder)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        group = QButtonGroup(holder)
+        group.setExclusive(True)
+        for index in range(combo.count()):
+            button = QToolButton(holder)
+            button.setObjectName("segment_btn")
+            button.setText(combo.itemText(index))
+            button.setCheckable(True)
+            button.setAccessibleName(f"{combo.accessibleName()} · {combo.itemText(index)}")
+            button.clicked.connect(lambda _checked=False, i=index: combo.setCurrentIndex(i))
+            group.addButton(button, index)
+            row.addWidget(button)
+        row.addStretch(1)
+
+        def sync(index):
+            button = group.button(index)
+            if button is not None:
+                button.setChecked(True)
+
+        combo.currentIndexChanged.connect(sync)
+        sync(combo.currentIndex())
+        if self._replace_in_layout(layout, combo, holder):
+            combo.hide()
+        else:
+            holder.deleteLater()
+
+    @staticmethod
+    def _replace_in_layout(layout, old, new) -> bool:
+        from PyQt6.QtWidgets import QFormLayout, QGridLayout
+
+        def walk(container):
+            if isinstance(container, QGridLayout):
+                index = container.indexOf(old)
+                if index >= 0:
+                    r, c, rs, cs = container.getItemPosition(index)
+                    container.addWidget(new, r, c, rs, cs)
+                    return True
+            elif isinstance(container, QFormLayout):
+                row, role = container.getWidgetPosition(old)
+                if row >= 0:
+                    container.setWidget(row, role, new)
+                    return True
+            else:
+                index = container.indexOf(old)
+                if index >= 0:
+                    container.insertWidget(index, new)
+                    return True
+            for i in range(container.count()):
+                child = container.itemAt(i).layout()
+                if child is not None and walk(child):
+                    return True
+            return False
+
+        return walk(layout)
+
+    def _apply_control_look(self) -> None:
+        """Switches for on/off settings, segment buttons and the page list."""
+        from calendar_app.presentation.dialogs.dialog_styles import dialog_theme_tokens
+
+        tokens = dialog_theme_tokens(self)
+        accent = tokens.get("accent", "#ffb86c")
+        soft = tokens.get("accent_soft", "rgba(255,184,108,0.15)")
+        off_url, on_url = _switch_images(tokens)
+        self.setObjectName("widget_customization_dialog")
+        rules = [
+            "QDialog#widget_customization_dialog QCheckBox::indicator {"
+            " width: 34px; height: 20px; border: none; background: transparent;"
+            " image: url(" + off_url + "); }",
+            "QDialog#widget_customization_dialog QCheckBox::indicator:checked {"
+            " image: url(" + on_url + "); }",
+            "QToolButton#segment_btn { padding: 5px 14px; border: 1px solid "
+            + tokens.get("border", "#555")
+            + "; border-radius: 0; background: transparent; }",
+            "QToolButton#segment_btn:checked { color: "
+            + accent
+            + "; background: "
+            + soft
+            + "; font-weight: 600; }",
+            "QListWidget#customization_nav { border: none; background: transparent; }",
+            "QListWidget#customization_nav::item { padding: 8px 10px; border-radius: 6px; }",
+            "QListWidget#customization_nav::item:selected { color: "
+            + accent
+            + "; background: "
+            + soft
+            + "; }",
+        ]
+        self.setStyleSheet(self.styleSheet() + "\n" + "\n".join(rules))
 
     @staticmethod
     def _layout_purpose(layout_id):
@@ -782,6 +957,16 @@ class WidgetCustomizationDialog(QDialog):
         form = QFormLayout(tab)
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
         form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        theme_note = QLabel(
+            t(
+                "widget_mode.main_theme_note",
+                "색과 투명도는 앱의 모양 설정을 따르고, 표면 모양은 모서리와 항목 테두리만 바꿉니다.",
+            ),
+            tab,
+        )
+        theme_note.setObjectName("dialogSubtitle")
+        theme_note.setWordWrap(True)
+        form.addRow(theme_note)
         self.surface_combo = QComboBox(tab)
         for surface in widget_mode_surfaces():
             swatch = QPixmap(20, 20)
@@ -1029,6 +1214,8 @@ class WidgetCustomizationDialog(QDialog):
         checkbox.setAccessibleDescription(calendar_help)
         self.calendar_visibility_checkbox = checkbox
         form.addWidget(checkbox)
+        # 달력 접기·펼치기 is the widget's own button; kept for the draft, not shown.
+        checkbox.hide()
         scope_help = QLabel(t("widget_mode.display_scope_help", "선택한 배치에만 적용됩니다."), tab)
         scope_help.setWordWrap(True)
         form.addWidget(scope_help)
@@ -1161,6 +1348,9 @@ class WidgetCustomizationDialog(QDialog):
             if key == "widget_mode_show_clock":
                 self.clock_visibility_checkbox = checkbox
             form.addWidget(checkbox)
+            if key == "widget_mode_show_completed":
+                # 완료 포함 is the toggle at the bottom of the widget; not repeated here.
+                checkbox.hide()
             if key == "widget_mode_show_clock":
                 self._build_clock_options(tab, form)
         form.addStretch(1)

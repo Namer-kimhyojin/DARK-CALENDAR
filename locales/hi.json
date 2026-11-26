@@ -60,6 +60,7 @@
     "hint_editor": "अपना संदेश लिखने के लिए 'रिच संपादन' या 'HTML कोड' टैब चुनें।",
     "html_tip": "'HTML कोड' टैब के बदलाव 'रिच संपादन' टैब के साथ तुरंत सिंक होते हैं।",
     "label_bg": "पृष्ठभूमि छवि",
+    "label_color": "रंग",
     "label_idle_lock": "निष्क्रिय के बाद लॉक",
     "label_lock": "लॉक सेटिंग्स",
     "label_opacity": "पृष्ठभूमि अपारदर्शिता",
@@ -1963,6 +1964,7 @@
     "add_directive": "निर्देश जोड़ें",
     "add_routine": "रूटीन जोड़ें",
     "add_schedule": "शेड्यूल जोड़ें",
+    "attach_all_panels": "सभी अलग पैनल जोड़ें",
     "auto_hide_topbar": "टॉप बार स्वतः छिपाएं",
     "autostart": "Windows स्टार्टअप पर अपने आप शुरू करें",
     "away_settings": "अनुपस्थिति मोड सेटिंग्स",
@@ -2151,6 +2153,7 @@
     "title": "कमांड पैलेट"
   },
   "panel": {
+    "all_detached": "सभी पैनल मुख्य विंडो से अलग हैं।",
     "checklist": {
       "locked_next": "पहले बाद के चरणों का चयन हटाएं",
       "locked_previous": "पहले पिछले चरण पूरे करें",
@@ -2216,6 +2219,8 @@
     "today_schedule": "आज का शेड्यूल",
     "toolbar": {
       "add": "आइटम जोड़ें",
+      "attach": "मुख्य विंडो में जोड़ें",
+      "attach_hint": "शीर्षक पर डबल-क्लिक करने से भी जुड़ जाता है।",
       "manage": "सभी प्रबंधित करें",
       "quick_help": "शीघ्र सहायता"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "पूर्ण शामिल करें",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} आइटम",
     "customization_intro": "लेआउट, रूप और दिखने वाले आइटम बदलें, फिर पूर्वावलोकन देखें। लागू करने तक विजेट नहीं बदलेगा।",
+    "customization_intro_short": "लागू करने तक विजेट नहीं बदलता।",
     "customize": "अनुकूलित करें",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "आइटम हैं",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "रीफ़्रेश करें",
     "menu_reopen": "फिर खोलें",
     "menu_reserve_space": "स्क्रीन स्थान आरक्षित करें",
+    "menu_section_view": "दृश्य",
+    "menu_section_window": "विंडो",
+    "menu_section_work": "काम",
     "menu_view": "दृश्य सेटिंग्स",
     "menu_window": "विंडो प्रबंधन",
     "menu_work": "कार्य प्रबंधन",
@@ -4968,6 +4977,7 @@
     "more": "और देखें",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "अगला · {date} {time} {name}",
     "next_week": "अगला सप्ताह",
     "opacity": "अपारदर्शिता",
     "opacity_help": "अपारदर्शिता · कम मान पर डेस्कटॉप दिखता है।",

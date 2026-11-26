@@ -60,6 +60,7 @@
     "hint_editor": "选择“富文本编辑”或“HTML 代码”选项卡来编写消息。",
     "html_tip": "HTML 选项卡中的更改会与“富文本编辑”选项卡实时同步。",
     "label_bg": "背景图片",
+    "label_color": "颜色",
     "label_idle_lock": "空闲后锁定",
     "label_lock": "锁定设置",
     "label_opacity": "背景不透明度",
@@ -1963,6 +1964,7 @@
     "add_directive": "添加指令",
     "add_routine": "添加例行任务",
     "add_schedule": "添加日程",
+    "attach_all_panels": "附加所有已分离的面板",
     "auto_hide_topbar": "自动隐藏顶栏",
     "autostart": "开机自启",
     "away_settings": "离开模式设置",
@@ -2151,6 +2153,7 @@
     "title": "命令面板"
   },
   "panel": {
+    "all_detached": "所有面板都已与主窗口分离。",
     "checklist": {
       "locked_next": "请先取消勾选后面的步骤",
       "locked_previous": "请先完成前面的步骤",
@@ -2216,6 +2219,8 @@
     "today_schedule": "今天的日程",
     "toolbar": {
       "add": "添加项目",
+      "attach": "附加到主窗口",
+      "attach_hint": "双击标题也可附加。",
       "manage": "管理全部",
       "quick_help": "快速帮助"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "包含已完成",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total}项",
     "customization_intro": "更改布局、外观和显示项目，并查看示例预览。应用前，当前小组件保持不变。",
+    "customization_intro_short": "应用之前小组件不会改变。",
     "customize": "自定义",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "有项目",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "刷新",
     "menu_reopen": "重新打开",
     "menu_reserve_space": "预留屏幕空间",
+    "menu_section_view": "视图",
+    "menu_section_window": "窗口",
+    "menu_section_work": "工作",
     "menu_view": "视图设置",
     "menu_window": "窗口管理",
     "menu_work": "工作管理",
@@ -4968,6 +4977,7 @@
     "more": "更多",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "下一个日程 · {date} {time} {name}",
     "next_week": "下周",
     "opacity": "不透明度",
     "opacity_help": "不透明度 · 数值越低，越能看到桌面。",

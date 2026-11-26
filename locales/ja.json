@@ -60,6 +60,7 @@
     "hint_editor": "[リッチ編集] または [HTML] タブを選択してメッセージを作成します。",
     "html_tip": "[HTML] タブでの変更は、[リッチ編集] タブとリアルタイムで同期されます。",
     "label_bg": "背景画像",
+    "label_color": "色",
     "label_idle_lock": "アイドル後にロックする",
     "label_lock": "ロック設定",
     "label_opacity": "背景の不透明度",
@@ -1963,6 +1964,7 @@
     "add_directive": "指示事項を登録",
     "add_routine": "ルーティンを登録",
     "add_schedule": "予定を追加",
+    "attach_all_panels": "切り離したパネルをすべて戻す",
     "auto_hide_topbar": "トップバーを自動非表示",
     "autostart": "Windows 起動時に自動起動",
     "away_settings": "離席設定",
@@ -2151,6 +2153,7 @@
     "title": "コマンドパレット"
   },
   "panel": {
+    "all_detached": "すべてのパネルがメインウィンドウから切り離されています。",
     "checklist": {
       "locked_next": "先に後の手順のチェックを外してください",
       "locked_previous": "先に前の手順を完了してください",
@@ -2216,6 +2219,8 @@
     "today_schedule": "今日の予定",
     "toolbar": {
       "add": "項目を追加",
+      "attach": "メインウィンドウに戻す",
+      "attach_hint": "タイトルをダブルクリックしても戻せます。",
       "manage": "すべてを管理",
       "quick_help": "クイックヘルプ"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "完了を含む",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total}件",
     "customization_intro": "配置・外観・表示項目を変更し、プレビューで確認します。適用するまで現在のウィジェットは変わりません。",
+    "customization_intro_short": "適用するまでウィジェットは変わりません。",
     "customize": "カスタマイズ",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "項目あり",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "更新",
     "menu_reopen": "再開",
     "menu_reserve_space": "画面スペースを確保",
+    "menu_section_view": "表示",
+    "menu_section_window": "ウィンドウ",
+    "menu_section_work": "業務",
     "menu_view": "表示設定",
     "menu_window": "ウィンドウ管理",
     "menu_work": "業務管理",
@@ -4968,6 +4977,7 @@
     "more": "その他",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "次の予定 · {date} {time} {name}",
     "next_week": "来週",
     "opacity": "不透明度",
     "opacity_help": "不透明度 · 下げると背景画面が透けます。",

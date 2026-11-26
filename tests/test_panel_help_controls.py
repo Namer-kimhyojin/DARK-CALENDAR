@@ -100,7 +100,10 @@ class PanelHelpControlTests(unittest.TestCase):
         self.addCleanup(title_bar.close)
 
         buttons = title_bar.findChildren(QPushButton)
-        self.assertEqual(2, len(buttons))
+        # Add, manage, and the attach button that only shows while the panel floats.
+        self.assertEqual(3, len(buttons))
+        attach = title_bar.findChild(QPushButton, "panelAttachButton")
+        self.assertTrue(attach.isHidden())
         self.assertTrue(all(btn.width() == 28 and btn.height() == 28 for btn in buttons))
         self.assertTrue(all(btn.accessibleName() for btn in buttons))
 
@@ -282,7 +285,8 @@ class PanelHelpControlTests(unittest.TestCase):
         self.assertIn(get_key("magnet_mode"), text)
         self.assertIn(get_key("topbar"), text)
         self.assertIn(get_key("lock_mode"), text)
-        self.assertIn("캘린더 사용 안내", text)
+        # The window title names the help, so the body no longer repeats it.
+        self.assertNotIn("<h3>캘린더 사용 안내</h3>", text)
 
 
 if __name__ == "__main__":

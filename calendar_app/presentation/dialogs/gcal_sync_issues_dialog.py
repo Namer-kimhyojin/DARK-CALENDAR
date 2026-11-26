@@ -326,7 +326,10 @@ class GCalSyncIssuesDialog(QDialog):
         rows.setContentsMargins(0, 5, 0, 0)
         rows.setSpacing(8)
         # Row 1: what to do with the selected issue.
-        selection_layout = QHBoxLayout()
+        # The selected-item row only appears when there is something to select.
+        self.selection_row = QWidget(button_container)
+        selection_layout = QHBoxLayout(self.selection_row)
+        selection_layout.setContentsMargins(0, 0, 0, 0)
         selection_layout.setSpacing(8)
         selection_label = QLabel(t("gcal.issues_selected_actions", "선택한 항목"))
         selection_label.setObjectName("dialogSubtitle")
@@ -334,7 +337,7 @@ class GCalSyncIssuesDialog(QDialog):
         # Row 2: list-wide actions and closing.
         btn_layout = QHBoxLayout()
         btn_layout.setSpacing(8)
-        rows.addLayout(selection_layout)
+        rows.addWidget(self.selection_row)
         rows.addLayout(btn_layout)
 
         # Group 1: Refresh/Retry
@@ -730,6 +733,7 @@ class GCalSyncIssuesDialog(QDialog):
         has_rows = bool(rows)
         self.table_stack.setCurrentWidget(self.table if has_rows else self.empty_state)
         self.guidance_box.setVisible(has_rows)
+        self.selection_row.setVisible(has_rows)
         self._diff_panel.setVisible(False)
         self._update_action_states(None)
 

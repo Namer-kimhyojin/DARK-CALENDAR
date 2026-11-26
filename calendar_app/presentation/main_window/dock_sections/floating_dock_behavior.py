@@ -4,12 +4,67 @@ from __future__ import annotations
 
 import logging
 
-from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer
-from PyQt6.QtWidgets import QDockWidget, QWidget
+from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, QSize, Qt, QTimer
+from PyQt6.QtWidgets import QApplication, QDockWidget, QPushButton, QWidget
 
 logger = logging.getLogger(__name__)
 
 _GRIP_SIZE = 14
+# A detached side panel keeps a panel's size. Docked, it may have stretched to
+# fill the window after the others left; floated at that size it covered the screen.
+_SIDE_PANEL_MAX = QSize(480, 720)
+
+
+def attach_dock(dock: QDockWidget | None) -> bool:
+    """Put a detached panel back in the main window, whatever the magnet setting."""
+    if dock is None or not dock.isFloating():
+        return False
+    dock.setFloating(False)
+    dock.show()
+    owner = dock.parentWidget()
+    if owner is not None:
+        owner.raise_()
+        owner.activateWindow()
+    return True
+
+
+class DockAttachButton(QPushButton):
+    """Title-bar button shown only while its panel floats; a click re-attaches it."""
+
+    def __init__(self, parent=None, *, icon=None, size: int = 28, icon_px: int = 13):
+        super().__init__(parent)
+        from calendar_app.infrastructure.i18n import t
+
+        self._dock_ref = None
+        self.setObjectName("panelAttachButton")
+        label = t("panel.toolbar.attach", "메인 창에 다시 붙이기")
+        self.setAccessibleName(label)
+        self.setToolTip(
+            label + "\n" + t("panel.toolbar.attach_hint", "제목을 두 번 클릭해도 다시 붙습니다.")
+        )
+        if icon is not None:
+            self.setIcon(icon)
+            self.setIconSize(QSize(icon_px, icon_px))
+        self.setFixedSize(size, size)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.clicked.connect(self._attach)
+        self.hide()
+
+    def bind(self, dock: QDockWidget | None) -> None:
+        if dock is self._dock_ref:
+            self._sync(dock.isFloating() if dock is not None else False)
+            return
+        self._dock_ref = dock
+        if dock is not None:
+            # A bound method of this button disconnects itself when the button dies.
+            dock.topLevelChanged.connect(self._sync)
+        self._sync(dock.isFloating() if dock is not None else False)
+
+    def _sync(self, floating: bool) -> None:
+        self.setVisible(bool(floating))
+
+    def _attach(self) -> None:
+        attach_dock(self._dock_ref)
 
 
 def _prepare_floating_dock_visuals(dock: QDockWidget | None):
@@ -131,6 +186,7 @@ class FloatingDockBehavior(QObject):
             if floating:
                 _prepare_floating_dock_visuals(self._dock)
                 self._dock.setWindowOpacity(1.0)
+                QTimer.singleShot(0, self._fit_floating_geometry)
                 # 재도킹 후 패널 refresh가 타이틀바를 복원하므로 별도 처리 불필요
             else:
                 _prepare_floating_dock_visuals(self._dock)
@@ -148,6 +204,34 @@ class FloatingDockBehavior(QObject):
                 logger.exception(
                     "[DockFloating] on_float_changed 콜백 오류 dock=%s", self._dock.objectName()
                 )
+
+    def _fit_floating_geometry(self):
+        """Keep a newly detached panel at panel size and on its screen."""
+        dock = self._dock
+        if not dock.isFloating():
+            return
+        geometry = dock.geometry()
+        screen = dock.screen() or QApplication.primaryScreen()
+        available = screen.availableGeometry() if screen is not None else None
+        width, height = geometry.width(), geometry.height()
+        if dock.objectName() != "center_dock":
+            width = min(width, _SIDE_PANEL_MAX.width())
+            height = min(height, _SIDE_PANEL_MAX.height())
+        if available is not None:
+            width = min(width, available.width() - 40)
+            height = min(height, available.height() - 40)
+        width = max(width, dock.minimumWidth())
+        height = max(height, dock.minimumHeight())
+        if (width, height) != (geometry.width(), geometry.height()):
+            dock.resize(width, height)
+        # While the user is still dragging it, Qt owns the position.
+        if available is None or QApplication.mouseButtons() != Qt.MouseButton.NoButton:
+            return
+        frame = dock.frameGeometry()
+        x = min(max(frame.x(), available.left()), available.right() - frame.width() + 1)
+        y = min(max(frame.y(), available.top()), available.bottom() - frame.height() + 1)
+        if (x, y) != (frame.x(), frame.y()):
+            dock.move(x, y)
 
     def _refresh_panel(self, delay_ms: int = 0):
         """해당 dock의 패널을 강제 재로드해 타이틀바를 복원한다."""

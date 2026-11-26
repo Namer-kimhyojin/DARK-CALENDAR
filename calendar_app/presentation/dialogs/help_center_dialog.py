@@ -478,7 +478,8 @@ class HelpCenterDialog(QDialog):
         footer.addWidget(footer_hint, 1)
 
         close_btn = QPushButton(t("common.close", "닫기"))
-        close_btn.setObjectName("primary_btn")
+        # Reading help commits nothing, so 닫기 is a secondary button.
+        close_btn.setObjectName("ghost_btn")
         close_btn.setProperty("dialogFooter", True)
         close_btn.setFixedWidth(max(92, int(metrics.get("button_min_width", 45)) + 14))
         close_btn.clicked.connect(self.accept)

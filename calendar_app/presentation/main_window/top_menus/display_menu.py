@@ -241,6 +241,17 @@ def build_display_menu(self, top_bar, menu_btn_style, menu_style):
         lambda *args: _toggle_dock(self, "directive_dock", self.act_directive.isChecked())
     )
 
+    # Re-attaching works whatever the magnet setting; enabled while a panel floats.
+    self.panel_menu.addSeparator()
+    self.act_attach_all_panels = self.panel_menu.addAction(
+        t("menu.attach_all_panels", "분리한 패널 모두 붙이기")
+    )
+    set_themed_icon(self.act_attach_all_panels, ICON.DOCK_ATTACH, icon_color)
+    self.act_attach_all_panels.setEnabled(False)
+    self.act_attach_all_panels.triggered.connect(
+        lambda *_args: getattr(self, "attach_all_floating_panels", lambda: None)()
+    )
+
     self.display_menu.addSeparator()
 
     self.display_window_menu = self.display_menu.addMenu(

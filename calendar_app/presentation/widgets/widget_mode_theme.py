@@ -11,6 +11,7 @@ from calendar_app.shared.color_utils import (
     contrasting_text_color,
     hex_to_rgba,
     parse_css_color,
+    readable_accent_fill,
 )
 from calendar_app.shared.theme_snapshot import build_theme_snapshot
 from calendar_app.shared.ui_tokens import get_ui_tokens
@@ -299,6 +300,12 @@ def _harden_widget_readability_uncached(tokens: dict[str, str], base_color: str)
             hardened[key] = _readable(hardened[key], backdrops + [card], 4.5, ink)
     primary_bg = parse_css_color(hardened.get("button_primary_bg", _hex(accent)), _hex(accent))
     hardened["button_primary_text"] = contrasting_text_color(primary_bg, surface=base)
+    if primary_bg.alpha() == 255:
+        # A solid accent button keeps 4.5:1 text: a mid-tone accent such as the
+        # light theme's #d9480f is deepened a step instead of carrying 4.0:1 white.
+        fill, text = readable_accent_fill(primary_bg)
+        hardened["button_primary_bg"] = fill
+        hardened["button_primary_text"] = text
     hover_bg = parse_css_color(hardened.get("button_primary_hover_bg", _hex(accent)), _hex(accent))
     hardened["button_primary_hover_text"] = contrasting_text_color(hover_bg, surface=base)
     return hardened

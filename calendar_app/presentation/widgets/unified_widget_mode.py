@@ -2,6 +2,7 @@
 from collections import Counter
 import contextlib
 import logging
+import re
 import sys
 
 from PyQt6 import sip
@@ -22,6 +23,7 @@ from PyQt6.QtGui import (
     QColor,
     QContextMenuEvent,
     QFont,
+    QIcon,
     QKeySequence,
     QPainter,
     QPen,
@@ -139,6 +141,20 @@ def _safe_text(value) -> str:
 
 def _widget_theme_tokens(host: QWidget) -> dict[str, str]:
     return _resolve_widget_mode_tokens(app=host)
+
+
+def _format_long_date_with_weekday(date: QDate) -> str:
+    """The date spelled out without the year, e.g. "11월 27일 금요일"."""
+    from calendar_app.presentation.widgets.panel_widget_common import (
+        _active_locale,
+        _strip_year_from_qt_date_format,
+    )
+
+    if not isinstance(date, QDate) or not date.isValid():
+        return ""
+    loc = _active_locale()
+    pattern = _strip_year_from_qt_date_format(loc.dateFormat(QLocale.FormatType.LongFormat))
+    return loc.toString(date, pattern).strip(" ,")
 
 
 def _relative_widget_day(date: QDate) -> str:
@@ -274,6 +290,10 @@ def _unified_widget_stylesheet(tokens: dict[str, str]) -> str:
             background: {tk.get("chip_bg", tk.get("hero_bg", tk["section_bg"]))};
             border: 1px solid {tk.get("chip_border", tk.get("hero_border", tk["panel_border"]))};
         }}
+        QToolButton#unified_filter_btn[emptyFilter="true"]:!checked {{
+            color: {tk.get("text_faint", tk["text_secondary"])};
+            font-weight: 500;
+        }}
         QToolButton#unified_filter_compact {{
             text-align: left;
             padding: 5px 10px;
@@ -343,6 +363,11 @@ def _unified_widget_stylesheet(tokens: dict[str, str]) -> str:
             font-weight: 500;
             background: transparent;
             padding: 10px 2px;
+        }}
+        QFrame#unified_feedback_progress {{
+            background: {tk.get("accent", "#ffb86c")};
+            border: none;
+            border-radius: 1px;
         }}
         QFrame#unified_empty_state {{
             background: {tk.get("surface_alt", tk["section_bg"])};
@@ -519,6 +544,43 @@ class _AgendaTitleButton(QPushButton):
 
 
 class AgendaItemWidget(QFrame):
+    _more_btn = None
+    _glyph_label = None
+    _has_glyph = False
+
+    def _show_more_button(self, visible: bool) -> None:
+        # The ⋯ button takes the glyph's place at the end of the row, so a hidden
+        # button leaves no gap and the title keeps the width.
+        button = self._more_btn
+        if button is None or sip.isdeleted(button):
+            return
+        button.setVisible(visible)
+        glyph = self._glyph_label
+        if glyph is not None and not sip.isdeleted(glyph):
+            glyph.setVisible(self._has_glyph and not visible)
+
+    def _sync_more_button(self) -> None:
+        focus = QApplication.focusWidget()
+        focused = focus is not None and (focus is self or self.isAncestorOf(focus))
+        self._show_more_button(self.underMouse() or focused)
+
+    def enterEvent(self, event) -> None:
+        super().enterEvent(event)
+        self._show_more_button(True)
+
+    def leaveEvent(self, event) -> None:
+        super().leaveEvent(event)
+        self._sync_more_button()
+
+    def _on_focus_changed(self, old, new) -> None:
+        # Keyboard focus on any of the row's controls also reveals the button.
+        if sip.isdeleted(self):
+            return
+        for widget in (old, new):
+            if widget is not None and (widget is self or self.isAncestorOf(widget)):
+                self._sync_more_button()
+                return
+
     def _sync_minimum_height(self):
         if sip.isdeleted(self):
             return
@@ -611,14 +673,20 @@ class AgendaItemWidget(QFrame):
             )
         body.addWidget(title_label)
 
-        # Section headings already identify schedules/work. Keep only useful metadata.
+        # The time leads the row in its own column, so the list reads like a timetable.
         time_label = QLabel(_safe_text(time_text), self)
         time_label.setObjectName("agenda_item_time")
         time_label.setVisible(bool(_safe_text(time_text)))
-        if density.key == "compact":
-            layout.addWidget(time_label, 0, Qt.AlignmentFlag.AlignVCenter)
-        else:
-            body.addWidget(time_label)
+        if _safe_text(time_text):
+            # Every row measures the same shape ("오후 00:00"), so the column lines up.
+            shape = re.sub(r"\d", "0", re.sub(r"\d+(?=:)", "00", _safe_text(time_text)))
+            sample = time_label.fontMetrics().horizontalAdvance(shape)
+            time_label.setFixedWidth(sample + 6)
+            time_label.setMinimumHeight(title_label.minimumHeight())
+            time_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+            layout.insertWidget(
+                layout.indexOf(marker_slot) + 1, time_label, 0, Qt.AlignmentFlag.AlignTop
+            )
         if bool(item.get("completed")):
             # A struck title plus the check glyph mark done items; no separate badge.
             done_font = title_label.font()
@@ -647,6 +715,10 @@ class AgendaItemWidget(QFrame):
                 )
             )
             layout.addWidget(more_btn, 0, Qt.AlignmentFlag.AlignTop)
+            # Shown on hover or keyboard focus only, in place of the glyph.
+            more_btn.hide()
+            self._more_btn = more_btn
+            QApplication.instance().focusChanged.connect(self._on_focus_changed)
 
             self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             self.customContextMenuRequested.connect(
@@ -663,6 +735,8 @@ class AgendaItemWidget(QFrame):
                     )
         self.setMinimumHeight(body.minimumSize().height() + density.vertical_margin * 2)
         self._apply_event_identity(item, title_label, glyph_label, marker)
+        self._glyph_label = glyph_label
+        self._has_glyph = not glyph_label.isHidden()
 
     def _apply_event_identity(self, item, title_label, glyph_label, marker):
         """Same event grammar as the main window: colour bar plus meaning glyph.
@@ -1670,11 +1744,22 @@ class UnifiedWidgetWindow(QWidget):
         self.size_grip.editCanceled.connect(self._cancel_placement_edit)
         footer.addWidget(self.size_grip)
         surface_layout.addLayout(footer)
+        # Results and undo take the footer's place instead of adding a row below it.
         self.feedback_label = QLabel(self)
         self.feedback_label.setWordWrap(True)
         self.feedback_label.setObjectName("unified_hint")
+        self.feedback_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.feedback_label.hide()
-        surface_layout.addWidget(self.feedback_label)
+        footer.insertWidget(footer.indexOf(self.undo_btn), self.feedback_label, 1)
+        # Time left before the undo offer goes away.
+        self.feedback_progress = QFrame(self)
+        self.feedback_progress.setObjectName("unified_feedback_progress")
+        self.feedback_progress.setFixedHeight(2)
+        self.feedback_progress.hide()
+        surface_layout.addWidget(self.feedback_progress)
+        self._feedback_tick = QTimer(self)
+        self._feedback_tick.setInterval(100)
+        self._feedback_tick.timeout.connect(self._update_feedback_progress)
         # Reuse existing routes/controls while removing the separate hero/navigation rows.
         # Toolbar: [main] [prev] [date] [next] ... [today] [pin] [customize] [more]
         bar.insertWidget(1, self.previous_week_btn)
@@ -1745,7 +1830,9 @@ class UnifiedWidgetWindow(QWidget):
             self._last_render_key = None
         self._workspace_board_active = board
         display = read_layout_display(self.controller.main_window.settings, spec)
-        self.workspace_overview.setVisible(not free and display.show_overview)
+        # Board columns already show 일정 · 업무 · 지시 with their counts, so the
+        # count cards and the filter tabs would repeat them.
+        self.workspace_overview.setVisible(not free and not board and display.show_overview)
         self.search_input.setVisible(not free and display.search_pinned)
         if board and self._workspace_board is None:
             self._workspace_board = WorkspaceBoard(self)
@@ -1753,6 +1840,10 @@ class UnifiedWidgetWindow(QWidget):
         self.scroll.setVisible(not board)
         if self._workspace_board is not None:
             self._workspace_board.setVisible(board)
+        self._filter_layout_signature = None
+        if board and self._active_filter != "all":
+            self._active_filter = "all"
+            self._sync_filter_buttons()
 
     def _button(self, text, callback):
         button = QToolButton(self)
@@ -2547,13 +2638,33 @@ class UnifiedWidgetWindow(QWidget):
         self._last_render_key = None
         self._refresh_locale_texts()
 
+    def _filter_counts_from(self, items) -> dict[str, int]:
+        counts = {"all": 0, "schedule": 0, "work": 0, "directive": 0}
+        for item in items:
+            if item.get("is_section"):
+                continue
+            counts["all"] += 1
+            if _safe_text(item.get("source")) == "directive":
+                counts["directive"] += 1
+            elif _safe_text(item.get("item_kind")).lower() == "schedule":
+                counts["schedule"] += 1
+            else:
+                counts["work"] += 1
+        return counts
+
     def _sync_filter_buttons(self) -> None:
         labels = self._filter_labels()
+        counts = getattr(self, "_filter_counts", None)
         for mode, btn in self._filter_buttons.items():
             btn.setChecked(mode == self._active_filter)
-            btn.setText(labels[mode])
-            btn.setToolTip(labels[mode])
-            btn.setAccessibleName(labels[mode])
+            # Each tab carries its own count, replacing separate count cards.
+            text = labels[mode] if counts is None else f"{labels[mode]} {counts[mode]}"
+            btn.setText(text)
+            btn.setToolTip(text)
+            btn.setAccessibleName(text)
+            btn.setProperty("emptyFilter", counts is not None and counts[mode] == 0)
+            btn.style().unpolish(btn)
+            btn.style().polish(btn)
         for mode, action in self._compact_filter_actions.items():
             action.setText(labels[mode])
             action.setChecked(mode == self._active_filter)
@@ -2581,9 +2692,10 @@ class UnifiedWidgetWindow(QWidget):
         label_widths = [
             button.fontMetrics().horizontalAdvance(button.text()) + 40 for button in buttons
         ]
+        short_label = getattr(self, "_date_label_short", "") or self.date_picker_btn.text()
         date_width = max(
             110,
-            self.date_picker_btn.fontMetrics().horizontalAdvance(self.date_picker_btn.text()) + 38,
+            self.date_picker_btn.fontMetrics().horizontalAdvance(short_label) + 38,
         )
         # +64 for the previous/next icon buttons beside the date.
         required = sum(label_widths) + date_width + 70 + 64
@@ -2601,27 +2713,39 @@ class UnifiedWidgetWindow(QWidget):
     # Icon buttons that leave the toolbar first when the date would not fit;
     # the 더 보기 menu offers them instead (_add_toolbar_overflow_actions).
     def _toolbar_overflow_order(self):
-        return (self.customize_btn, self.pin_btn, self.today_btn, self.restore_btn)
+        return (self.customize_btn, self.restore_btn, self.pin_btn, self.today_btn)
 
     def _fit_toolbar_date(self, wide: bool, date_width: int) -> None:
         """Keep the whole date readable: move icon buttons into 더 보기 instead."""
         movable = self._toolbar_overflow_order()
         hidden: list[QToolButton] = []
+        short = getattr(self, "_date_label_short", "") or self.date_picker_btn.text()
+        long = getattr(self, "_date_label_long", "") or short
+        metrics = self.date_picker_btn.fontMetrics()
+        long_width = max(date_width, metrics.horizontalAdvance(long) + 38)
+        use_long = wide
         if not wide:
             available = self.toolbar.width() or self.width()
             spacing = self.toolbar.layout().spacing() if self.toolbar.layout() else 2
+            # 꾸미기 and 메인 화면으로 live in 더 보기 below the wide toolbar.
+            hidden = [self.customize_btn, self.restore_btn]
             # prev, next and 더 보기 always stay; every button also takes a spacing.
             fixed = 3 * (32 + spacing)
-            need = fixed + date_width + len(movable) * (32 + spacing)
-            for button in movable:
+            need = fixed + date_width + (len(movable) - len(hidden)) * (32 + spacing)
+            for button in movable[len(hidden) :]:
                 if need <= available:
                     break
                 hidden.append(button)
                 need -= 32 + spacing
+            # Spell the date out ("11월 27일 금요일") when the room allows it.
+            use_long = need + (long_width - date_width) <= available
+            if use_long:
+                date_width = long_width
+        self.date_picker_btn.setText(long if use_long else short)
         for button in movable:
             button.setVisible(button not in hidden)
         self._toolbar_overflow = tuple(hidden)
-        self.date_picker_btn.setMinimumWidth(0 if wide else min(date_width, 240))
+        self.date_picker_btn.setMinimumWidth(0 if wide else min(date_width, 260))
 
     def _update_tab_order(self) -> None:
         controls = [
@@ -2700,8 +2824,10 @@ class UnifiedWidgetWindow(QWidget):
         else:
             self.filter_row.setContentsMargins(0, 4, 0, 4)
             self.filter_row.setSpacing(6)
-        self.agenda_header.setVisible(mode == "inline")
-        signature = (mode, compact_stacked)
+        # The board's columns are the filter: no filter tabs or list heading there.
+        board = bool(getattr(self, "_workspace_board_active", False))
+        self.agenda_header.setVisible(mode == "inline" and not board)
+        signature = (mode, compact_stacked, board)
         if signature == self._filter_layout_signature:
             return
         self._filter_layout_signature = signature
@@ -2733,6 +2859,9 @@ class UnifiedWidgetWindow(QWidget):
                 self.filter_row.addWidget(self.compact_filter_btn, 0, 0)
                 self.filter_row.addWidget(self.filter_actions, 0, 1)
             self.filter_row.setColumnStretch(0, 1)
+        if board:
+            self.filter_choices.hide()
+            self.compact_filter_btn.hide()
         self.filter_actions.show()
         self.filter_section.updateGeometry()
         self._update_tab_order()
@@ -2923,6 +3052,8 @@ class UnifiedWidgetWindow(QWidget):
 
     def update_header(self, target_date: QDate) -> None:
         label = _format_compact_date_with_weekday(target_date)
+        self._date_label_short = label
+        self._date_label_long = _format_long_date_with_weekday(target_date) or label
         self.date_label.setText(label)
         self.date_picker_btn.setText(label)
         self.date_picker_btn.setToolTip(t("widget_mode.pick_date", "날짜 선택"))
@@ -2942,9 +3073,29 @@ class UnifiedWidgetWindow(QWidget):
             self._free_runtime.update_items(self._last_items)
             self._update_tab_order()
 
+    @staticmethod
+    def _done_items_last(items: list[dict[str, object]]) -> list[dict[str, object]]:
+        """Within each section, open items first and done items after them."""
+        ordered: list[dict[str, object]] = []
+        group: list[dict[str, object]] = []
+
+        def flush():
+            ordered.extend(item for item in group if not item.get("completed"))
+            ordered.extend(item for item in group if item.get("completed"))
+            group.clear()
+
+        for item in items:
+            if item.get("is_section"):
+                flush()
+                ordered.append(item)
+            else:
+                group.append(item)
+        flush()
+        return ordered
+
     def _update_main_agenda(self, items: list[dict[str, object]]) -> None:
         context = (self.controller._current_date().toJulianDay(), self._active_filter)
-        self._last_items = [dict(item) for item in items]
+        self._last_items = self._done_items_last([dict(item) for item in items])
         filtered_items = self._filter_items(self._last_items)
         if self._active_filter == "schedule":
             filtered_items = [item for item in filtered_items if not item.get("is_section")]
@@ -2965,6 +3116,10 @@ class UnifiedWidgetWindow(QWidget):
         self._last_render_key = render_key
         visible_items = [item for item in filtered_items if not item.get("is_section")]
         total_items = [item for item in self._last_items if not item.get("is_section")]
+        counts = self._filter_counts_from(self._last_items)
+        if counts != getattr(self, "_filter_counts", None):
+            self._filter_counts = counts
+            self._sync_filter_buttons()
         summary = t(
             "widget_mode.context_summary",
             "{date} · {filter} · {completed} · {count}/{total}개",
@@ -3105,6 +3260,34 @@ class UnifiedWidgetWindow(QWidget):
             empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
             empty.setAccessibleName(empty_text)
             empty_layout.addWidget(empty)
+            searching = not self.search_input.isHidden() and self.search_input.text().strip()
+            upcoming = (
+                self.controller.next_schedule_after(self.controller._current_date())
+                if self._active_filter in {"all", "schedule"} and not searching
+                else None
+            )
+            if upcoming is not None:
+                # An empty day still answers "what is next?" from the loaded range.
+                day, when, name = upcoming
+                text = t(
+                    "widget_mode.next_schedule",
+                    "다음 일정 · {date} {time} {name}",
+                    date=_format_compact_date_with_weekday(day),
+                    time=when,
+                    name=name,
+                ).replace("  ", " ")
+                next_btn = QToolButton(empty_state)
+                next_btn.setObjectName("unified_action_btn")
+                next_btn.setText(text)
+                next_btn.setToolTip(text)
+                next_btn.setAccessibleName(text)
+                next_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+                next_btn.clicked.connect(
+                    lambda _checked=False, target=QDate(day): self.controller.set_target_date(
+                        target
+                    )
+                )
+                empty_layout.addWidget(next_btn, 0, Qt.AlignmentFlag.AlignHCenter)
             if total_items and self._active_filter != "all":
                 explanation = QLabel(
                     t(
@@ -3283,6 +3466,7 @@ class UnifiedWidgetWindow(QWidget):
         menu.setStyleSheet(menu_qss)
         self._add_toolbar_overflow_actions(menu, icon_color)
 
+        self._add_menu_section(menu, t("widget_mode.menu_section_work", "업무"), tokens)
         directive_management_action = menu.addAction(
             _ic(ICON.DIRECTIVE, color=icon_color), t("menu.directive_status", "지시·협조 관리")
         )
@@ -3292,9 +3476,9 @@ class UnifiedWidgetWindow(QWidget):
         refresh_action = menu.addAction(
             _ic(ICON.REFRESH, color=icon_color), t("widget_mode.menu_refresh", "새로고침")
         )
-        self._add_layout_menu(menu)
-        menu.addSeparator()
+        self._add_layout_menu(menu, tokens)
 
+        self._add_menu_section(menu, t("widget_mode.menu_section_window", "창"), tokens)
         window_menu = menu.addMenu(
             _ic(ICON.SCREEN_MGMT, color=icon_color), t("widget_mode.menu_window", "창 관리")
         )
@@ -3360,7 +3544,24 @@ class UnifiedWidgetWindow(QWidget):
         elif selected == recover_action:
             self.controller._handle_screen_change()
 
-    def _add_layout_menu(self, menu: QMenu) -> None:
+    @staticmethod
+    def _add_menu_section(menu: QMenu, text: str, tokens) -> None:
+        """A small muted heading that names a group of menu items."""
+        from PyQt6.QtWidgets import QWidgetAction
+
+        label = QLabel(text, menu)
+        label.setObjectName("unified_menu_section")
+        label.setStyleSheet(
+            f"color: {tokens.get('text_faint', tokens.get('text_secondary', '#999'))};"
+            "font-size: 8pt; font-weight: 600; padding: 6px 12px 2px 12px;"
+            "background: transparent;"
+        )
+        action = QWidgetAction(menu)
+        action.setDefaultWidget(label)
+        action.setEnabled(False)
+        menu.addAction(action)
+
+    def _add_layout_menu(self, menu: QMenu, tokens=None) -> None:
         """배치 > quick switch (Ctrl+1-9), only while layout selection is enabled."""
         from calendar_app.presentation.widgets.widget_layout_presets import (
             SELECTED_LAYOUT_PRESET_KEY,
@@ -3378,7 +3579,10 @@ class UnifiedWidgetWindow(QWidget):
         if not LAYOUT_SELECTION_ENABLED:
             return
         settings = self.controller.main_window.settings
-        layout_menu = menu.addMenu(t("widget_mode.preferences_layout", "배치"))
+        if tokens is not None:
+            self._add_menu_section(menu, t("widget_mode.menu_section_view", "보기"), tokens)
+        layout_title = t("widget_mode.preferences_layout", "배치")
+        layout_menu = menu.addMenu(layout_title)
         current_layout = read_widget_mode_layout_id(settings)
         selected_setup = find_setup(
             read_saved_setups(settings), str(settings.value(SELECTED_SETUP_KEY, "") or "")
@@ -3428,6 +3632,12 @@ class UnifiedWidgetWindow(QWidget):
                     k, c
                 )
             )
+        # The submenu names the layout in use ("배치 · 세로형").
+        current_label = next(
+            (a.text().split("\t")[0] for a in layout_menu.actions() if a.isChecked()), ""
+        )
+        if current_label:
+            layout_menu.setTitle(f"{layout_title} · {current_label}")
 
     def set_data_state(self, state):
         if state != self._data_state:
@@ -3441,7 +3651,25 @@ class UnifiedWidgetWindow(QWidget):
         self.feedback_label.setMaximumHeight(self.feedback_label.fontMetrics().height() * 2 + 4)
         self.feedback_label.show()
         self.undo_btn.setVisible(undo)
-        self._feedback_timer.start(8000 if undo else 4500)
+        # The message stands in for the footer's own controls while it is shown.
+        self.completed_btn.hide()
+        self.count_chip.hide()
+        duration = 8000 if undo else 4500
+        self._feedback_duration = duration
+        self._feedback_timer.start(duration)
+        self.feedback_progress.setVisible(undo)
+        if undo:
+            self._update_feedback_progress()
+            self._feedback_tick.start()
+
+    def _update_feedback_progress(self) -> None:
+        remaining = max(0, self._feedback_timer.remainingTime())
+        duration = max(1, getattr(self, "_feedback_duration", 1))
+        ratio = remaining / duration
+        host = self.feedback_progress.parentWidget() or self
+        self.feedback_progress.setMaximumWidth(max(0, int(host.width() * ratio)))
+        if not self._feedback_timer.isActive():
+            self._feedback_tick.stop()
 
     def _expire_feedback(self) -> None:
         if self.undo_btn.isVisible() and self.undo_btn.hasFocus():
@@ -3451,8 +3679,12 @@ class UnifiedWidgetWindow(QWidget):
 
     def clear_feedback(self) -> None:
         self._feedback_timer.stop()
+        self._feedback_tick.stop()
         self.feedback_label.hide()
+        self.feedback_progress.hide()
         self.undo_btn.hide()
+        self.completed_btn.show()
+        self.count_chip.show()
         if hasattr(self, "controller"):
             self.controller._undo_completion = None
 
@@ -3680,13 +3912,15 @@ class UnifiedWidgetController:
         tokens = _widget_theme_tokens(self.main_window)
         menu = QMenu(self.widget)
         menu.setStyleSheet(menu_stylesheet(tokens))
+        icon_color = tokens.get("text_primary")
         open_action = menu.addAction(
+            _ic(ICON.EDIT, color=icon_color),
             t(
                 "widget_mode.menu_edit_directive"
                 if item.get("source") == "directive"
                 else "widget_mode.menu_edit_task",
                 "열기/수정",
-            )
+            ),
         )
         if read_only:
             open_action.setText(t("dialog.task.calendar_read_only", "읽기 전용 캘린더"))
@@ -3694,6 +3928,9 @@ class UnifiedWidgetController:
         completion_action = None
         if item.get("is_task") and not read_only:
             completion_action = menu.addAction(
+                _ic(
+                    ICON.UNDO if item.get("completed") else ICON.STATUS_COMPLETED, color=icon_color
+                ),
                 t("widget_mode.menu_reopen", "다시 진행")
                 if item.get("completed")
                 else t(
@@ -3701,29 +3938,43 @@ class UnifiedWidgetController:
                     if item.get("source") == "directive"
                     else "widget_mode.menu_complete_task",
                     "완료 처리",
-                )
+                ),
             )
 
         priority_actions = {}
         delete_action = None
         if not read_only:
             menu.addSeparator()
-            priority_menu = menu.addMenu(t("widget_mode.menu_priority", "우선순위"))
-            for key, label in (
+            from calendar_app.presentation.theme.task_glyphs import priority_qicon
+
+            choices = (
                 ("urgent", t("widget_mode.priority_urgent", "긴급")),
                 ("high", t("widget_mode.priority_high", "높음")),
                 ("normal", t("widget_mode.priority_normal", "보통")),
                 ("low", t("widget_mode.priority_low", "낮음")),
-            ):
-                priority_actions[priority_menu.addAction(label)] = key
+            )
+            current = _safe_text(item.get("priority")).lower()
+            current_label = dict(choices).get(current)
+            title = t("widget_mode.menu_priority", "우선순위")
+            # The submenu names the current value and checks it inside.
+            priority_menu = menu.addMenu(
+                priority_qicon(current, tokens) if current_label else QIcon(),
+                f"{title} · {current_label}" if current_label else title,
+            )
+            for key, label in choices:
+                action = priority_menu.addAction(priority_qicon(key, tokens), label)
+                action.setCheckable(True)
+                action.setChecked(key == current)
+                priority_actions[action] = key
             menu.addSeparator()
             delete_action = menu.addAction(
+                _ic(ICON.DELETE, color=tokens.get("danger", icon_color)),
                 t(
                     "widget_mode.menu_delete_directive"
                     if item.get("source") == "directive"
                     else "widget_mode.menu_delete_task",
                     "삭제",
-                )
+                ),
             )
 
         selected = menu.exec(global_pos)
@@ -4413,6 +4664,48 @@ class UnifiedWidgetController:
         while len(self._items_cache) > 21:
             oldest_key = next(iter(self._items_cache))
             self._items_cache.pop(oldest_key, None)
+
+    def next_schedule_after(self, target: QDate):
+        """The first schedule after ``target`` in the loaded calendar range, or None.
+
+        Returns ``(date, time_text, name)``. Only the cached range is searched, so an
+        empty day never triggers a database query.
+        """
+        from calendar_app.domain.widget_workspace import (
+            CALENDAR_SCOPE_KEY,
+            calendar_matches,
+            calendar_scope,
+        )
+
+        cache = getattr(self.main_window, "_latest_calendar_range_data", None)
+        first, last = self._cache_bounds(cache)
+        if not (first.isValid() and last.isValid()) or not isinstance(target, QDate):
+            return None
+        selected_calendars = calendar_scope(self.main_window.settings.value(CALENDAR_SCOPE_KEY, ""))
+        best = None
+        for row in cache.get("rows", []):
+            if not isinstance(row, dict) or not calendar_matches(row, selected_calendars):
+                continue
+            start_qd = _parse_qdate(row.get("deadline") or row.get("target_date"))
+            if not start_qd.isValid() or start_qd <= target:
+                continue
+            key = (
+                _safe_text(row.get("deadline")) or start_qd.toString("yyyy-MM-dd"),
+                int(row.get("id") or 0),
+            )
+            if best is None or key < best[0]:
+                best = (key, start_qd, row)
+        if best is None:
+            return None
+        _key, day, row = best
+        all_day = row.get("all_day") is not None and _schedule_is_all_day(row)
+        when = (
+            t("widget_mode.all_day", "종일")
+            if all_day
+            else _format_widget_datetime_label(row.get("deadline"), reference_date=day)
+        )
+        name = _safe_text(row.get("name")) or t("widget_mode.untitled", "제목 없음")
+        return day, when, name
 
     def _marked_schedule_dates(self) -> frozenset[str]:
         """Days in the cached calendar range that have schedules (yyyy-MM-dd)."""

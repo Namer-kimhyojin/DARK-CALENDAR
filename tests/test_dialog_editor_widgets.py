@@ -669,7 +669,7 @@ class DialogEditorWidgetTests(unittest.TestCase):
             dialog = FocusLogDialog()
         self.addCleanup(_safe_close, dialog)
 
-        self.assertIn("color:", dialog.layout().itemAt(0).widget().styleSheet())
+        self.assertEqual("dialogSubtitle", dialog.layout().itemAt(0).widget().objectName())
         self.assertIn("QTableWidget {", dialog.table.styleSheet())
         button_row = dialog.layout().itemAt(2).layout()
         refresh_btn = button_row.itemAt(1).widget()

@@ -114,6 +114,7 @@ class _IconKeys:
     OPACITY_DOWN: str = "opacity_down"
     MAGNET: str = "magnet"
     MAGNET_OFF: str = "magnet_off"
+    DOCK_ATTACH: str = "dock_attach"
     TOOLBAR: str = "toolbar"
 
     # ── 구글 캘린더 ───────────────────────────────────────────────────────
@@ -274,6 +275,7 @@ ICON_MAPPING: dict[str, tuple[str, str, str]] = {
     ICON.OPACITY_DOWN: ("mdi6.minus-thick", "", "투명도 감소"),
     ICON.MAGNET: ("mdi6.magnet-on", "", "자석/도킹 모드 활성"),
     ICON.MAGNET_OFF: ("mdi6.magnet", "", "자석/도킹 모드 비활성"),
+    ICON.DOCK_ATTACH: ("fa6s.down-left-and-up-right-to-center", "", "메인 창에 다시 붙이기"),
     ICON.TOOLBAR: ("mdi6.dock-top", "", "툴바 표시"),
     # ── 구글 캘린더 ──────────────────────────────────────────────────────────
     ICON.GCAL: ("fa6b.google", "", "Google Calendar"),

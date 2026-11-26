@@ -60,6 +60,7 @@
     "hint_editor": "Elige la pestaña Edición enriquecida o Código HTML para escribir tu mensaje.",
     "html_tip": "Los cambios en la pestaña Código HTML se sincronizan en tiempo real con la pestaña Edición enriquecida.",
     "label_bg": "Imagen de fondo",
+    "label_color": "Color",
     "label_idle_lock": "Bloquear tras inactividad",
     "label_lock": "Ajustes de bloqueo",
     "label_opacity": "Opacidad del fondo",
@@ -1963,6 +1964,7 @@
     "add_directive": "Añadir directiva",
     "add_routine": "Añadir rutina",
     "add_schedule": "Añadir evento",
+    "attach_all_panels": "Acoplar todos los paneles separados",
     "auto_hide_topbar": "Ocultar barra superior automáticamente",
     "autostart": "Iniciar con Windows",
     "away_settings": "Ajustes del modo Ausente",
@@ -2151,6 +2153,7 @@
     "title": "Paleta de comandos"
   },
   "panel": {
+    "all_detached": "Todos los paneles están separados de la ventana principal.",
     "checklist": {
       "locked_next": "Primero desmarca los pasos posteriores",
       "locked_previous": "Primero completa los pasos anteriores",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Agenda de hoy",
     "toolbar": {
       "add": "Añadir elemento",
+      "attach": "Acoplar a la ventana principal",
+      "attach_hint": "Hacer doble clic en el título también lo acopla.",
       "manage": "Gestionar todo",
       "quick_help": "Ayuda rápida"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Incluir completados",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} elementos",
     "customization_intro": "Cambia el diseño, la apariencia y los elementos visibles y revisa la vista previa. El widget no cambiará hasta aplicar.",
+    "customization_intro_short": "El widget no cambia hasta que apliques.",
     "customize": "Personalizar",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Con elementos",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Actualizar",
     "menu_reopen": "Volver a abrir",
     "menu_reserve_space": "Reservar espacio en pantalla",
+    "menu_section_view": "Vista",
+    "menu_section_window": "Ventana",
+    "menu_section_work": "Trabajo",
     "menu_view": "Ajustes de vista",
     "menu_window": "Gestión de ventana",
     "menu_work": "Gestión de tareas",
@@ -4968,6 +4977,7 @@
     "more": "Más",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Siguiente · {date} {time} {name}",
     "next_week": "Próxima semana",
     "opacity": "Opacidad",
     "opacity_help": "Opacidad · Valores bajos muestran el escritorio.",

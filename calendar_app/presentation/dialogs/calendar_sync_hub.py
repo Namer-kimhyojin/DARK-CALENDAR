@@ -318,7 +318,10 @@ class CalendarSyncHub(QDialog):
         self.tabs.currentChanged.connect(lambda: self._refresh())
         root.addWidget(self.tabs, 1)
         footer, close, _ = build_dialog_footer(
-            ok_label=t("outlook.close", "닫기"), cancel_label=None
+            # Closing commits nothing; the accent stays on the page's own action.
+            ok_label=t("outlook.close", "닫기"),
+            cancel_label=None,
+            ok_object_name="ghost_btn",
         )
         footer.insertWidget(
             0,

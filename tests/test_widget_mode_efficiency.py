@@ -34,12 +34,14 @@ def test_header_is_one_row_and_first_item_appears_above_window_midpoint(workspac
         widget.date_picker_btn,
         widget.today_btn,
         widget.pin_btn,
-        widget.customize_btn,
         widget.more_btn,
     ):
         assert widget.toolbar.isAncestorOf(control)
         assert control.isVisible()
         assert control.geometry().bottom() <= widget.toolbar.height()
+    # Below the wide toolbar 꾸미기 and 메인 화면으로 are offered from 더 보기.
+    assert widget.customize_btn in widget._toolbar_overflow
+    assert widget.restore_btn in widget._toolbar_overflow
     assert widget.hero.isHidden()
     assert _rows(widget)[0].mapTo(widget, _rows(widget)[0].rect().topLeft()).y() < 230
     assert widget.clock_label.isVisible()

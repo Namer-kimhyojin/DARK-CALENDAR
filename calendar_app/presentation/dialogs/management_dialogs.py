@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (
     QDialog,
     QFrame,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QLineEdit,
     QMenu,
@@ -324,6 +325,7 @@ class BaseManagementDialog(QDialog):
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self.open_context_menu)
         self.table.horizontalHeader().setStretchLastSection(True)
+        self._fit_columns()
         layout.addWidget(self.table)
         self._empty_label = QLabel(self.table.viewport())
         self._empty_label.setObjectName("managementEmptyState")
@@ -348,6 +350,27 @@ class BaseManagementDialog(QDialog):
         if self.headers and self.headers[0] == "ID":
             self.table.hideColumn(0)
         self._sync_empty_state()
+
+    def _fit_columns(self):
+        """The title column takes the spare width and the deadline shows in full.
+
+        The last column (status) used to stretch while dates were cut to
+        "2021-01-01 ...". Row numbers are hidden: after sorting they showed the
+        source order (1, 3, 2, 4) and meant nothing.
+        """
+        header = self.table.horizontalHeader()
+        labels = list(self.headers)
+        deadline = t("dialog.management.header_deadline")
+        if deadline in labels:
+            sample = self.table.fontMetrics().horizontalAdvance("2026-12-31 23:59")
+            header.resizeSection(labels.index(deadline), sample + 32)
+        for key in ("header_name", "header_content", "header_work_name"):
+            label = t(f"dialog.management.{key}")
+            if label in labels:
+                header.setStretchLastSection(False)
+                header.setSectionResizeMode(labels.index(label), QHeaderView.ResizeMode.Stretch)
+                break
+        self.table.verticalHeader().setVisible(False)
 
     def _sync_empty_state(self):
         label = getattr(self, "_empty_label", None)

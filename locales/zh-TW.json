@@ -60,6 +60,7 @@
     "hint_editor": "選擇「富文字編輯」或「HTML 程式碼」分頁來編寫訊息。",
     "html_tip": "HTML 分頁中的變更會與「富文字編輯」分頁即時同步。",
     "label_bg": "背景圖片",
+    "label_color": "顏色",
     "label_idle_lock": "空閒後鎖定",
     "label_lock": "鎖定設定",
     "label_opacity": "背景不透明度",
@@ -1963,6 +1964,7 @@
     "add_directive": "新增指令",
     "add_routine": "新增例行工作",
     "add_schedule": "新增行程",
+    "attach_all_panels": "附加所有已分離的面板",
     "auto_hide_topbar": "自動隱藏頂端列",
     "autostart": "開機自啟",
     "away_settings": "離開模式設定",
@@ -2151,6 +2153,7 @@
     "title": "命令面板"
   },
   "panel": {
+    "all_detached": "所有面板都已與主視窗分離。",
     "checklist": {
       "locked_next": "請先取消勾選後面的步驟",
       "locked_previous": "請先完成前面的步驟",
@@ -2216,6 +2219,8 @@
     "today_schedule": "今天的行程",
     "toolbar": {
       "add": "新增項目",
+      "attach": "附加到主視窗",
+      "attach_hint": "按兩下標題也可附加。",
       "manage": "管理全部",
       "quick_help": "快速說明"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "包含已完成",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total}項",
     "customization_intro": "變更版面配置、外觀與顯示項目，並查看範例預覽。套用前，目前的小工具保持不變。",
+    "customization_intro_short": "套用之前小工具不會改變。",
     "customize": "自訂外觀",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "有項目",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "重新整理",
     "menu_reopen": "重新開啟",
     "menu_reserve_space": "預留螢幕空間",
+    "menu_section_view": "檢視",
+    "menu_section_window": "視窗",
+    "menu_section_work": "工作",
     "menu_view": "檢視設定",
     "menu_window": "視窗管理",
     "menu_work": "工作管理",
@@ -4968,6 +4977,7 @@
     "more": "更多",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "下一個行程 · {date} {time} {name}",
     "next_week": "下週",
     "opacity": "不透明度",
     "opacity_help": "不透明度 · 數值越低，越能看見桌面。",

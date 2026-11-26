@@ -166,16 +166,18 @@ def test_auto_hide_preference_survives_restart_and_temporary_suppression(top_bar
     assert handle.width() == restarted.contentsRect().width()
     assert restored.handle.isVisible()
 
+    # A detached panel no longer suppresses the bar: it holds the magnet and
+    # lock buttons, the way back to docking.
     dock.setFloating(True)
+    app.processEvents()
+    assert restored.handle.isVisible()
     restored.reveal()
     app.processEvents()
-    assert frame.isHidden() and not restored.handle.isVisible()
-    assert restored.height() == 0
-
-    restarted.toggle_top_bar()  # Unavailable while a panel floats.
-    assert restored.auto_hide
+    assert frame.isVisible()
 
     dock.setFloating(False)
+    app.processEvents()
+    restored._collapse()
     app.processEvents()
     assert frame.isHidden() and restored.handle.isVisible()
 

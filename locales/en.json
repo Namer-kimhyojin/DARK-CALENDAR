@@ -60,6 +60,7 @@
     "hint_editor": "Choose Rich Edit or HTML tab to write your message.",
     "html_tip": "Changes in the HTML tab are synced in real-time with the Rich Edit tab.",
     "label_bg": "Background Image",
+    "label_color": "Color",
     "label_idle_lock": "Lock after idle",
     "label_lock": "Lock Settings",
     "label_opacity": "Background Opacity",
@@ -1963,6 +1964,7 @@
     "add_directive": "Add Directive",
     "add_routine": "Register Routine",
     "add_schedule": "Add Schedule",
+    "attach_all_panels": "Attach all detached panels",
     "auto_hide_topbar": "Auto-hide top bar",
     "autostart": "Auto-launch on Windows Startup",
     "away_settings": "Away Mode Settings",
@@ -2151,6 +2153,7 @@
     "title": "Command Palette"
   },
   "panel": {
+    "all_detached": "All panels are detached from the main window.",
     "checklist": {
       "locked_next": "Uncheck the later steps first",
       "locked_previous": "Complete the previous steps first",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Today's Schedule",
     "toolbar": {
       "add": "Add Item",
+      "attach": "Attach to main window",
+      "attach_hint": "Double-clicking the title also attaches it.",
       "manage": "Manage All",
       "quick_help": "Quick help"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Include completed",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} items",
     "customization_intro": "Change layout, appearance and visible items, then check the sample preview. Your widget stays unchanged until you apply.",
+    "customization_intro_short": "The widget does not change until you apply.",
     "customize": "Customize",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Has items",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Refresh",
     "menu_reopen": "Reopen",
     "menu_reserve_space": "Reserve screen space",
+    "menu_section_view": "View",
+    "menu_section_window": "Window",
+    "menu_section_work": "Work",
     "menu_view": "View settings",
     "menu_window": "Window management",
     "menu_work": "Work management",
@@ -4968,6 +4977,7 @@
     "more": "More",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Next · {date} {time} {name}",
     "next_week": "Next week",
     "opacity": "Opacity",
     "opacity_help": "Opacity · Lower values reveal the desktop.",

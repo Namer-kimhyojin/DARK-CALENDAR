@@ -2269,6 +2269,15 @@ def render_calendar(app):
     sync_selection_bar(app)
     cal_toolbar.addWidget(more_btn)
     more_btn.hide()
+    from calendar_app.presentation.main_window.dock_sections.floating_dock_behavior import (
+        DockAttachButton,
+    )
+
+    # Shown only while the calendar floats: the visible way back into the window.
+    attach_btn = DockAttachButton(icon=_ic(ICON.DOCK_ATTACH, color=_icon_color), size=32)
+    attach_btn.setStyleSheet(icon_btn_style)
+    cal_toolbar.addWidget(attach_btn)
+    attach_btn.bind(getattr(app, "center_dock", None))
 
     cal_toolbar_content = QWidget()
     cal_toolbar_vbox = QVBoxLayout(cal_toolbar_content)

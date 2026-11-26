@@ -60,6 +60,7 @@
     "hint_editor": "اختر علامة التبويب «تحرير منسّق» أو «كود HTML» لكتابة رسالتك.",
     "html_tip": "تتم مزامنة التغييرات في علامة التبويب «كود HTML» فورًا مع علامة التبويب «تحرير منسّق».",
     "label_bg": "صورة الخلفية",
+    "label_color": "اللون",
     "label_idle_lock": "قفل بعد الخمول",
     "label_lock": "إعدادات القفل",
     "label_opacity": "عتامة الخلفية",
@@ -1963,6 +1964,7 @@
     "add_directive": "إضافة توجيه",
     "add_routine": "إضافة روتين",
     "add_schedule": "إضافة موعد",
+    "attach_all_panels": "إرفاق كل اللوحات المنفصلة",
     "auto_hide_topbar": "إخفاء الشريط العلوي تلقائيًا",
     "autostart": "التشغيل التلقائي عند بدء Windows",
     "away_settings": "إعدادات وضع الغياب",
@@ -2151,6 +2153,7 @@
     "title": "لوحة الأوامر"
   },
   "panel": {
+    "all_detached": "كل اللوحات منفصلة عن النافذة الرئيسية.",
     "checklist": {
       "locked_next": "ألغِ تحديد الخطوات اللاحقة أولًا",
       "locked_previous": "أكمل الخطوات السابقة أولًا",
@@ -2216,6 +2219,8 @@
     "today_schedule": "مواعيد اليوم",
     "toolbar": {
       "add": "إضافة عنصر",
+      "attach": "إرفاق بالنافذة الرئيسية",
+      "attach_hint": "النقر المزدوج على العنوان يرفقها أيضًا.",
       "manage": "إدارة الكل",
       "quick_help": "مساعدة سريعة"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "تضمين المكتملة",
     "context_summary": "{date} · {filter} · {completed} · العناصر: {count}/{total}",
     "customization_intro": "غيّر التخطيط والمظهر والعناصر الظاهرة ثم راجع المعاينة. لن تتغير الأداة حتى تطبيق الإعدادات.",
+    "customization_intro_short": "لا تتغير الأداة حتى تطبّق.",
     "customize": "تخصيص",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "توجد عناصر",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "تحديث",
     "menu_reopen": "إعادة الفتح",
     "menu_reserve_space": "حجز مساحة الشاشة",
+    "menu_section_view": "العرض",
+    "menu_section_window": "النافذة",
+    "menu_section_work": "العمل",
     "menu_view": "إعدادات العرض",
     "menu_window": "إدارة النافذة",
     "menu_work": "إدارة العمل",
@@ -4968,6 +4977,7 @@
     "more": "المزيد",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "التالي · {date} {time} {name}",
     "next_week": "الأسبوع القادم",
     "opacity": "العتامة",
     "opacity_help": "العتامة · تكشف القيم المنخفضة عن سطح المكتب.",

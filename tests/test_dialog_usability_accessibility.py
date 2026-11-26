@@ -165,7 +165,7 @@ class DialogUsabilityAccessibilityTests(unittest.TestCase):
         self.assertTrue(dialog.search_input.accessibleName())
         self.assertTrue(dialog.search_input.accessibleDescription())
         self.assertTrue(dialog.nav_list.accessibleName())
-        close_button = dialog.findChild(QPushButton, "primary_btn")
+        close_button = dialog.findChild(QPushButton, "ghost_btn")
         self.assertIsNotNone(close_button)
         self.assertTrue(close_button.property("dialogFooter"))
         self.assertGreaterEqual(close_button.height(), 44)

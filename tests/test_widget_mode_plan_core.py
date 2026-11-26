@@ -127,9 +127,9 @@ def test_deferred_restore_respects_new_toolbar_focus(workspace):
     items = _items()
     items[-1]["title"] = "변경"
     widget.update_agenda(items)
-    widget.customize_btn.setFocus()
+    widget.pin_btn.setFocus()
     _flush()
-    assert widget.customize_btn.hasFocus()
+    assert widget.pin_btn.hasFocus()
 
 
 def test_unchanged_render_keeps_row_objects_and_scroll(workspace):

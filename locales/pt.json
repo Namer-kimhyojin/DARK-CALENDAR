@@ -60,6 +60,7 @@
     "hint_editor": "Escolha a aba Texto formatado ou Código HTML para escrever sua mensagem.",
     "html_tip": "As alterações na aba Código HTML são sincronizadas em tempo real com a aba Texto formatado.",
     "label_bg": "Imagem de fundo",
+    "label_color": "Cor",
     "label_idle_lock": "Bloquear após inatividade",
     "label_lock": "Configurações de bloqueio",
     "label_opacity": "Opacidade de fundo",
@@ -1963,6 +1964,7 @@
     "add_directive": "Adicionar Diretiva",
     "add_routine": "Registrar rotina",
     "add_schedule": "Adicionar evento",
+    "attach_all_panels": "Acoplar todos os painéis separados",
     "auto_hide_topbar": "Ocultar barra superior automaticamente",
     "autostart": "Iniciar com o Windows",
     "away_settings": "Configurações do modo ausente",
@@ -2151,6 +2153,7 @@
     "title": "Paleta de comandos"
   },
   "panel": {
+    "all_detached": "Todos os painéis estão separados da janela principal.",
     "checklist": {
       "locked_next": "Desmarque primeiro as etapas seguintes",
       "locked_previous": "Conclua primeiro as etapas anteriores",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Eventos de hoje",
     "toolbar": {
       "add": "Adicionar",
+      "attach": "Acoplar à janela principal",
+      "attach_hint": "Clicar duas vezes no título também acopla.",
       "manage": "Gerenciar tudo",
       "quick_help": "Ajuda rápida"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Incluir concluídos",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} itens",
     "customization_intro": "Altere o layout, a aparência e os itens visíveis e confira a prévia. O widget só muda quando você aplicar.",
+    "customization_intro_short": "O widget só muda quando você aplicar.",
     "customize": "Personalizar",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Com itens",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Atualizar",
     "menu_reopen": "Reabrir",
     "menu_reserve_space": "Reservar espaço na tela",
+    "menu_section_view": "Exibição",
+    "menu_section_window": "Janela",
+    "menu_section_work": "Trabalho",
     "menu_view": "Configurações de exibição",
     "menu_window": "Gerenciamento da janela",
     "menu_work": "Gerenciamento do trabalho",
@@ -4968,6 +4977,7 @@
     "more": "Mais",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Próximo · {date} {time} {name}",
     "next_week": "Próxima semana",
     "opacity": "Opacidade",
     "opacity_help": "Opacidade · Valores baixos mostram o desktop.",

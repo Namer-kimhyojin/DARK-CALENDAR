@@ -60,6 +60,7 @@
     "hint_editor": "Kies het tabblad Opgemaakte tekst of HTML om je bericht te schrijven.",
     "html_tip": "Wijzigingen in het tabblad HTML worden direct gesynchroniseerd met het tabblad Opgemaakte tekst.",
     "label_bg": "Achtergrondafbeelding",
+    "label_color": "Kleur",
     "label_idle_lock": "Vergrendelen na inactiviteit",
     "label_lock": "Vergrendelopties",
     "label_opacity": "Dekking achtergrond",
@@ -1963,6 +1964,7 @@
     "add_directive": "Instructie toevoegen",
     "add_routine": "Routinetaak toevoegen",
     "add_schedule": "Afspraak toevoegen",
+    "attach_all_panels": "Alle losgemaakte panelen koppelen",
     "auto_hide_topbar": "Bovenbalk automatisch verbergen",
     "autostart": "Starten met Windows",
     "away_settings": "Instellingen afwezigheidsmodus",
@@ -2151,6 +2153,7 @@
     "title": "Opdrachtpalet"
   },
   "panel": {
+    "all_detached": "Alle panelen zijn losgemaakt van het hoofdvenster.",
     "checklist": {
       "locked_next": "Vink eerst de latere stappen uit",
       "locked_previous": "Voltooi eerst de vorige stappen",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Afspraken van vandaag",
     "toolbar": {
       "add": "Item toevoegen",
+      "attach": "Aan hoofdvenster koppelen",
+      "attach_hint": "Dubbelklikken op de titel koppelt het ook.",
       "manage": "Alles beheren",
       "quick_help": "Snelle hulp"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Voltooide opnemen",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} items",
     "customization_intro": "Wijzig indeling, uiterlijk en zichtbare items en bekijk het voorbeeld. De widget blijft ongewijzigd tot je op Toepassen klikt.",
+    "customization_intro_short": "De widget verandert pas als je toepast.",
     "customize": "Aanpassen",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Items aanwezig",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Vernieuwen",
     "menu_reopen": "Heropenen",
     "menu_reserve_space": "Schermruimte reserveren",
+    "menu_section_view": "Weergave",
+    "menu_section_window": "Venster",
+    "menu_section_work": "Werk",
     "menu_view": "Weergave-instellingen",
     "menu_window": "Vensterbeheer",
     "menu_work": "Werkbeheer",
@@ -4968,6 +4977,7 @@
     "more": "Meer",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Volgende · {date} {time} {name}",
     "next_week": "Volgende week",
     "opacity": "Dekking",
     "opacity_help": "Dekking · Lagere waarden tonen het bureaublad.",

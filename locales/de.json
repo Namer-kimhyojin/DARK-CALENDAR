@@ -60,6 +60,7 @@
     "hint_editor": "Wählen Sie „Editor“ oder „HTML“, um die Nachricht zu schreiben.",
     "html_tip": "Änderungen im HTML-Tab werden in Echtzeit mit dem Rich-Text-Tab synchronisiert.",
     "label_bg": "Hintergrundbild",
+    "label_color": "Farbe",
     "label_idle_lock": "Nach Inaktivität sperren",
     "label_lock": "Sperreinstellungen",
     "label_opacity": "Hintergrund-Deckkraft",
@@ -1963,6 +1964,7 @@
     "add_directive": "Anweisung hinzufügen",
     "add_routine": "Routineaufgabe hinzufügen",
     "add_schedule": "Termin hinzufügen",
+    "attach_all_panels": "Alle gelösten Bereiche andocken",
     "auto_hide_topbar": "Obere Leiste automatisch ausblenden",
     "autostart": "Autostart mit Windows",
     "away_settings": "Abwesenheitseinstellungen",
@@ -2151,6 +2153,7 @@
     "title": "Befehlspalette"
   },
   "panel": {
+    "all_detached": "Alle Bereiche sind vom Hauptfenster gelöst.",
     "checklist": {
       "locked_next": "Zuerst die Häkchen bei späteren Schritten entfernen",
       "locked_previous": "Zuerst die vorherigen Schritte abschließen",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Heutige Termine",
     "toolbar": {
       "add": "Eintrag hinzufügen",
+      "attach": "An Hauptfenster andocken",
+      "attach_hint": "Doppelklick auf den Titel dockt ebenfalls an.",
       "manage": "Alle verwalten",
       "quick_help": "Schnellhilfe"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Erledigte einschließen",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} Einträge",
     "customization_intro": "Layout, Darstellung und sichtbare Elemente ändern und in der Vorschau prüfen. Das Widget bleibt bis zum Anwenden unverändert.",
+    "customization_intro_short": "Das Widget ändert sich erst, wenn Sie übernehmen.",
     "customize": "Anpassen",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Einträge vorhanden",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Aktualisieren",
     "menu_reopen": "Wieder öffnen",
     "menu_reserve_space": "Bildschirmplatz reservieren",
+    "menu_section_view": "Ansicht",
+    "menu_section_window": "Fenster",
+    "menu_section_work": "Arbeit",
     "menu_view": "Ansichtseinstellungen",
     "menu_window": "Fensterverwaltung",
     "menu_work": "Arbeitsverwaltung",
@@ -4968,6 +4977,7 @@
     "more": "Mehr",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Als Nächstes · {date} {time} {name}",
     "next_week": "Nächste Woche",
     "opacity": "Deckkraft",
     "opacity_help": "Deckkraft · Niedrigere Werte zeigen den Desktop.",

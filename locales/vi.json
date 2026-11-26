@@ -60,6 +60,7 @@
     "hint_editor": "Chọn tab Soạn thảo hoặc Mã HTML để viết tin nhắn.",
     "html_tip": "Thay đổi trong tab HTML được đồng bộ theo thời gian thực với tab Soạn thảo.",
     "label_bg": "Hình nền",
+    "label_color": "Màu",
     "label_idle_lock": "Khóa khi không hoạt động",
     "label_lock": "Cài đặt khóa",
     "label_opacity": "Độ mờ đục nền",
@@ -1963,6 +1964,7 @@
     "add_directive": "Thêm chỉ thị",
     "add_routine": "Thêm việc thường lệ",
     "add_schedule": "Thêm lịch trình",
+    "attach_all_panels": "Gắn lại tất cả bảng đã tách",
     "auto_hide_topbar": "Tự động ẩn thanh trên",
     "autostart": "Tự khởi chạy cùng Windows",
     "away_settings": "Cài đặt chế độ vắng mặt",
@@ -2151,6 +2153,7 @@
     "title": "Bảng lệnh"
   },
   "panel": {
+    "all_detached": "Tất cả bảng đã tách khỏi cửa sổ chính.",
     "checklist": {
       "locked_next": "Hãy bỏ chọn các bước sau trước",
       "locked_previous": "Hãy hoàn thành các bước trước đó trước",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Lịch trình hôm nay",
     "toolbar": {
       "add": "Thêm mục",
+      "attach": "Gắn lại vào cửa sổ chính",
+      "attach_hint": "Nhấp đúp vào tiêu đề cũng gắn lại.",
       "manage": "Quản lý tất cả",
       "quick_help": "Trợ giúp nhanh"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Bao gồm đã hoàn thành",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} mục",
     "customization_intro": "Thay đổi bố cục, giao diện và mục hiển thị, rồi xem bản xem trước. Tiện ích không thay đổi trước khi áp dụng.",
+    "customization_intro_short": "Tiện ích chỉ thay đổi khi bạn áp dụng.",
     "customize": "Tùy chỉnh",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Có mục",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Làm mới",
     "menu_reopen": "Mở lại",
     "menu_reserve_space": "Dành riêng không gian màn hình",
+    "menu_section_view": "Hiển thị",
+    "menu_section_window": "Cửa sổ",
+    "menu_section_work": "Công việc",
     "menu_view": "Cài đặt hiển thị",
     "menu_window": "Quản lý cửa sổ",
     "menu_work": "Quản lý công việc",
@@ -4968,6 +4977,7 @@
     "more": "Thêm",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Tiếp theo · {date} {time} {name}",
     "next_week": "Tuần sau",
     "opacity": "Độ mờ đục",
     "opacity_help": "Độ mờ đục · Giá trị càng thấp càng thấy màn hình nền.",

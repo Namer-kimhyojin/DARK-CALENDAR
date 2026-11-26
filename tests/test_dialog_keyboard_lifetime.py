@@ -153,7 +153,7 @@ def test_help_search_enter_searches_and_does_not_close(qapp, query, key):
         assert dialog.isVisible()
         expected = "search" if query else dialog._selected_page_id
         assert dialog.page_stack.currentIndex() == dialog._page_indexes[expected]
-        close = dialog.findChild(QPushButton, "primary_btn")
+        close = dialog.findChild(QPushButton, "ghost_btn")
         assert not close.isDefault()
         assert not close.autoDefault()
         QTest.mouseClick(close, Qt.MouseButton.LeftButton)

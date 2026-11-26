@@ -571,20 +571,99 @@ class WindowShellActionsMixin:
         if isinstance(shelf, TopBarShelf):
             self.set_top_bar_auto_hide(not shelf.auto_hide)
 
+    _PANEL_DOCKS = ("left_dock", "center_dock", "routine_dock", "directive_dock")
+
     def _on_any_dock_float_changed(self):
         self._sync_top_bar_visibility()
+        self._sync_detached_panels_ui()
+
+    def attach_all_floating_panels(self, _checked=False):
+        """Put every detached panel back in the main window (works with the magnet off)."""
+        from calendar_app.presentation.main_window.dock_sections.floating_dock_behavior import (
+            attach_dock,
+        )
+
+        attached = False
+        for attr in self._PANEL_DOCKS:
+            attached = attach_dock(getattr(self, attr, None)) or attached
+        if attached:
+            self.raise_()
+            self.activateWindow()
+        self._sync_detached_panels_ui()
+        return attached
+
+    def _sync_detached_panels_ui(self):
+        """Enable "attach all" while a panel floats; explain an emptied main window."""
+        docks = [d for attr in self._PANEL_DOCKS if (d := getattr(self, attr, None)) is not None]
+        any_floating = any(d.isFloating() for d in docks)
+        action = getattr(self, "act_attach_all_panels", None)
+        if action is not None:
+            action.setEnabled(any_floating)
+        shown = [d for d in docks if not d.isHidden()]
+        all_detached = bool(shown) and all(d.isFloating() for d in shown)
+        central = self.centralWidget() if hasattr(self, "centralWidget") else None
+        if central is None or central.objectName() != "CentralWidget":
+            return
+        if all_detached:
+            self._ensure_detached_hint(central)
+            central.setMinimumSize(0, 0)
+            central.setMaximumSize(16777215, 16777215)
+            central.show()
+        elif central.isVisible() or central.maximumWidth() != 0:
+            central.hide()
+            central.setFixedSize(0, 0)
+
+    def _ensure_detached_hint(self, central):
+        """With every panel detached the window body was an empty frame; say why and offer a way back."""
+        if getattr(self, "_detached_hint", None) is not None:
+            return
+        from PyQt6.QtWidgets import QFrame, QLabel, QPushButton, QVBoxLayout
+
+        from calendar_app.shared.color_utils import contrasting_text_color
+        from calendar_app.shared.ui_tokens import get_modal_ui_tokens
+
+        tokens = get_modal_ui_tokens(settings=getattr(self, "settings", None))
+        accent = tokens.get("accent", "#ffb86c")
+        outer = central.layout() or QVBoxLayout(central)
+        outer.setContentsMargins(24, 24, 24, 24)
+        hint = QFrame(central)
+        hint.setObjectName("detachedPanelsHint")
+        hint.setStyleSheet(
+            f"QFrame#detachedPanelsHint {{ background: {tokens.get('bg_main', '#1c140d')};"
+            f" border: 1px solid {tokens.get('border', '#3a2f26')}; border-radius: 10px; }}"
+            f"QLabel#detachedPanelsText {{ color: {tokens.get('text_primary', '#eeeeee')};"
+            " background: transparent; border: none; font-size: 15px; }"
+            f"QPushButton#detachedPanelsAttach {{ background: {accent};"
+            f" color: {contrasting_text_color(accent)}; border: none; border-radius: 8px;"
+            " padding: 10px 20px; font-size: 14px; font-weight: 600; }"
+        )
+        hint.setMinimumWidth(360)
+        layout = QVBoxLayout(hint)
+        layout.setContentsMargins(28, 24, 28, 24)
+        layout.setSpacing(16)
+        text = QLabel(t("panel.all_detached", "모든 패널을 메인 창에서 떼어 놓았습니다."), hint)
+        text.setObjectName("detachedPanelsText")
+        text.setWordWrap(True)
+        text.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(text)
+        button = QPushButton(t("menu.attach_all_panels", "분리한 패널 모두 붙이기"), hint)
+        button.setObjectName("detachedPanelsAttach")
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.clicked.connect(self.attach_all_floating_panels)
+        layout.addWidget(button, 0, Qt.AlignmentFlag.AlignHCenter)
+        outer.addStretch(1)
+        outer.addWidget(hint, 0, Qt.AlignmentFlag.AlignHCenter)
+        outer.addStretch(1)
+        self._detached_hint = hint
 
     def _sync_top_bar_visibility(self):
-        """Keep lock, detached panels, and both top-bar preferences in agreement."""
-        any_floating = any(
-            dock.isFloating()
-            for attr in ("left_dock", "center_dock", "routine_dock", "directive_dock")
-            if (dock := getattr(self, attr, None)) is not None
-        )
+        """Keep the lock and both top-bar preferences in agreement."""
         from calendar_app.presentation.main_window.desktop_lock import full_lock_active
 
         # Layout lock keeps the top bar; only full lock (view only) hides it.
-        suppressed = full_lock_active(self) or any_floating
+        # Detached panels no longer hide it: with the magnet off it held the only
+        # magnet and lock buttons, so a floated panel left no way to turn docking back on.
+        suppressed = full_lock_active(self)
         shelf = getattr(self, "_top_bar_menu_wrapper", None)
         if isinstance(shelf, TopBarShelf):
             shelf.set_suppressed(suppressed)

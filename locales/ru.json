@@ -60,6 +60,7 @@
     "hint_editor": "Напишите сообщение на вкладке «Визуальный редактор» или «HTML-код».",
     "html_tip": "Изменения на вкладке «HTML-код» синхронизируются с визуальным редактором в реальном времени.",
     "label_bg": "Фоновое изображение",
+    "label_color": "Цвет",
     "label_idle_lock": "Блокировать при бездействии",
     "label_lock": "Настройки блокировки",
     "label_opacity": "Непрозрачность фона",
@@ -1963,6 +1964,7 @@
     "add_directive": "Добавить поручение",
     "add_routine": "Добавить регулярную задачу",
     "add_schedule": "Добавить событие",
+    "attach_all_panels": "Прикрепить все отделённые панели",
     "auto_hide_topbar": "Автоскрытие верхней панели",
     "autostart": "Автозапуск с Windows",
     "away_settings": "Настройки режима отсутствия",
@@ -2151,6 +2153,7 @@
     "title": "Палитра команд"
   },
   "panel": {
+    "all_detached": "Все панели отделены от главного окна.",
     "checklist": {
       "locked_next": "Сначала снимите отметки с последующих шагов",
       "locked_previous": "Сначала выполните предыдущие шаги",
@@ -2216,6 +2219,8 @@
     "today_schedule": "События на сегодня",
     "toolbar": {
       "add": "Добавить",
+      "attach": "Прикрепить к главному окну",
+      "attach_hint": "Двойной щелчок по заголовку тоже прикрепляет.",
       "manage": "Управление",
       "quick_help": "Краткая справка"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Включить завершённые",
     "context_summary": "{date} · {filter} · {completed} · элементов: {count}/{total}",
     "customization_intro": "Измените макет, оформление и видимые элементы и проверьте предпросмотр. Виджет не изменится до применения.",
+    "customization_intro_short": "Виджет не изменится, пока вы не примените.",
     "customize": "Оформление",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Есть записи",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Обновить",
     "menu_reopen": "Открыть снова",
     "menu_reserve_space": "Занять место на экране",
+    "menu_section_view": "Вид",
+    "menu_section_window": "Окно",
+    "menu_section_work": "Работа",
     "menu_view": "Настройки вида",
     "menu_window": "Управление окном",
     "menu_work": "Управление работой",
@@ -4968,6 +4977,7 @@
     "more": "Ещё",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Далее · {date} {time} {name}",
     "next_week": "Следующая неделя",
     "opacity": "Непрозрачность",
     "opacity_help": "Непрозрачность · Чем меньше значение, тем лучше виден рабочий стол.",

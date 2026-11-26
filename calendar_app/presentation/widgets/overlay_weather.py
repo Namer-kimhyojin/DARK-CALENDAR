@@ -1180,7 +1180,9 @@ class OverlayWeatherWidget(_BaseOverlayWidget):
         )
         body.setOpenExternalLinks(True)
         root.addWidget(body)
-        footer, close, _ = build_dialog_footer(t("common.close", "닫기"), cancel_label=None)
+        footer, close, _ = build_dialog_footer(
+            t("common.close", "닫기"), cancel_label=None, ok_object_name="ghost_btn"
+        )
         close.clicked.connect(dialog.accept)
         root.addLayout(footer)
         try:

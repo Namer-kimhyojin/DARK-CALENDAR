@@ -60,6 +60,7 @@
     "hint_editor": "Mesajınızı yazmak için Zengin Düzenleme veya HTML Kodu sekmesini seçin.",
     "html_tip": "HTML Kodu sekmesindeki değişiklikler Zengin Düzenleme sekmesiyle gerçek zamanlı olarak senkronize edilir.",
     "label_bg": "Arka Plan Resmi",
+    "label_color": "Renk",
     "label_idle_lock": "Boşta kalınca kilitle",
     "label_lock": "Kilit Ayarları",
     "label_opacity": "Arka Plan Opaklığı",
@@ -1963,6 +1964,7 @@
     "add_directive": "Direktif Ekle",
     "add_routine": "Rutin Ekle",
     "add_schedule": "Etkinlik Ekle",
+    "attach_all_panels": "Ayrılan tüm panelleri bağla",
     "auto_hide_topbar": "Üst çubuğu otomatik gizle",
     "autostart": "Windows ile Başlat",
     "away_settings": "Uzakta Modu Ayarları",
@@ -2151,6 +2153,7 @@
     "title": "Komut Paleti"
   },
   "panel": {
+    "all_detached": "Tüm paneller ana pencereden ayrıldı.",
     "checklist": {
       "locked_next": "Önce sonraki adımların işaretini kaldırın",
       "locked_previous": "Önce önceki adımları tamamlayın",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Bugünün Etkinlikleri",
     "toolbar": {
       "add": "Öğe Ekle",
+      "attach": "Ana pencereye bağla",
+      "attach_hint": "Başlığa çift tıklamak da bağlar.",
       "manage": "Tümünü Yönet",
       "quick_help": "Hızlı yardım"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Tamamlananları dahil et",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} öğe",
     "customization_intro": "Düzeni, görünümü ve görünen öğeleri değiştirip önizlemeyi kontrol edin. Uygulayana kadar widget değişmez.",
+    "customization_intro_short": "Uygulayana kadar widget değişmez.",
     "customize": "Özelleştir",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Öğe var",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Yenile",
     "menu_reopen": "Yeniden aç",
     "menu_reserve_space": "Ekran alanı ayır",
+    "menu_section_view": "Görünüm",
+    "menu_section_window": "Pencere",
+    "menu_section_work": "İş",
     "menu_view": "Görünüm ayarları",
     "menu_window": "Pencere yönetimi",
     "menu_work": "İş yönetimi",
@@ -4968,6 +4977,7 @@
     "more": "Diğer",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Sıradaki · {date} {time} {name}",
     "next_week": "Sonraki hafta",
     "opacity": "Opaklık",
     "opacity_help": "Opaklık · Düşük değerler masaüstünü gösterir.",

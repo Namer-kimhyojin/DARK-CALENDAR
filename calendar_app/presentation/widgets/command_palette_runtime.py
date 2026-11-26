@@ -7,7 +7,7 @@ import re
 from typing import Any
 
 from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QKeyEvent
+from PyQt6.QtGui import QColor, QFont, QKeyEvent
 from PyQt6.QtWidgets import (
     QApplication,
     QFrame,
@@ -16,6 +16,9 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QVBoxLayout,
     QWidget,
 )
@@ -30,6 +33,7 @@ from calendar_app.infrastructure.runtime.keyboard_shortcuts import (
 )
 from calendar_app.presentation.dialogs.dialog_styles import get_dialog_metric_tokens
 from calendar_app.shared.color_utils import parse_css_alpha_to_unit
+from calendar_app.shared.font_weight_policy import semibold_weight
 from calendar_app.shared.icon_map import ICON
 from calendar_app.shared.icon_map import icon as _ic
 from calendar_app.shared.ui_tokens import get_modal_ui_tokens as get_ui_tokens
@@ -42,7 +46,7 @@ _WHITESPACE_RE = re.compile(r"\s+")
 _RECENT_COMMANDS_KEY = "palette_recent_command_ids"
 _RESULT_LIMIT = 9
 _EMPTY_HEIGHT = 132
-_ITEM_HEIGHT = 58
+_ITEM_HEIGHT = 54
 _DEFAULT_COMMAND_IDS = (
     "open_task_dialog",
     "jump_to_today",
@@ -188,6 +192,85 @@ def _build_command_palette_stylesheet(bundle: dict) -> str:
                 font-size: {bundle["caption_px"]}px;
             }}
         """
+
+
+class _PaletteItemDelegate(QStyledItemDelegate):
+    """Title above a quieter description, with the shortcut on the right.
+
+    The item text keeps "title\ndescription [shortcut]" for accessibility; only the
+    painting is split so the two lines no longer read at the same weight.
+    """
+
+    def __init__(self, palette):
+        super().__init__(palette.result_list)
+        self._palette = palette
+
+    def paint(self, painter, option, index):
+        entry = index.data(Qt.ItemDataRole.UserRole)
+        if not isinstance(entry, dict):
+            super().paint(painter, option, index)
+            return
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        opt.text = ""
+        widget = opt.widget
+        style = widget.style() if widget is not None else QApplication.style()
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, widget)
+        rect = style.subElementRect(QStyle.SubElement.SE_ItemViewItemText, opt, widget)
+        bundle = self._palette._style_bundle
+        title = _coerce_text(entry.get("title"))
+        subtitle = _coerce_text(entry.get("subtitle"))
+        shortcut = _coerce_text(entry.get("shortcut"))
+        base = QFont(opt.font)
+        title_font = QFont(base)
+        title_font.setWeight(semibold_weight())
+        small = QFont(base)
+        if base.pixelSize() > 0:
+            small.setPixelSize(max(9, base.pixelSize() - 2))
+        elif base.pointSizeF() > 0:
+            small.setPointSizeF(max(7.0, base.pointSizeF() - 1.5))
+        painter.save()
+        right = rect.right()
+        if shortcut:
+            painter.setFont(small)
+            width = painter.fontMetrics().horizontalAdvance(shortcut)
+            painter.setPen(_palette_qcolor(bundle["hint_text"]))
+            painter.drawText(
+                rect.adjusted(rect.width() - width, 0, 0, 0),
+                int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter),
+                shortcut,
+            )
+            right -= width + 12
+        text_rect = rect.adjusted(0, 0, right - rect.right(), 0)
+        painter.setFont(title_font)
+        title_h = painter.fontMetrics().height()
+        painter.setFont(small)
+        sub_h = painter.fontMetrics().height() if subtitle else 0
+        top = text_rect.top() + max(0, (text_rect.height() - title_h - sub_h - 2) // 2)
+        painter.setFont(title_font)
+        painter.setPen(_palette_qcolor(bundle["item_text"]))
+        painter.drawText(
+            text_rect.left(),
+            top,
+            text_rect.width(),
+            title_h,
+            int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+            painter.fontMetrics().elidedText(title, Qt.TextElideMode.ElideRight, text_rect.width()),
+        )
+        if subtitle:
+            painter.setFont(small)
+            painter.setPen(_palette_qcolor(bundle["list_text"]))
+            painter.drawText(
+                text_rect.left(),
+                top + title_h + 2,
+                text_rect.width(),
+                sub_h,
+                int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter),
+                painter.fontMetrics().elidedText(
+                    subtitle, Qt.TextElideMode.ElideRight, text_rect.width()
+                ),
+            )
+        painter.restore()
 
 
 def _parse_query_mode(text: str) -> tuple[str, str]:
@@ -429,6 +512,7 @@ class CommandPalette(QWidget):
             t("palette.accessible_results_hint", "위아래 화살표로 이동하고 Enter로 실행합니다.")
         )
         self.result_list.setVisible(False)
+        self.result_list.setItemDelegate(_PaletteItemDelegate(self))
         self.container_layout.addWidget(self.result_list)
 
         self.hint_bar = QFrame()
@@ -615,7 +699,7 @@ class CommandPalette(QWidget):
                 command_id="jump_to_today",
                 title=t("shortcut.entries.today.label", "오늘로 이동"),
                 group="Navigate",
-                icon_key=ICON.STATUS_TODAY,
+                icon_key=ICON.GOTO_TODAY,
                 shortcut_id="today",
                 keywords=("today", "calendar"),
             ),
@@ -660,7 +744,7 @@ class CommandPalette(QWidget):
             ),
             dict(
                 command_id="open_pomodoro_settings_dialog",
-                title=t("dialog.pomodoro_settings.title", "Pomodoro 설정"),
+                title=t("dialog.pomodoro_settings.title", "뽀모도로 설정"),
                 group="Focus",
                 icon_key=ICON.POMODORO,
                 keywords=("pomodoro", "timer", "settings"),
@@ -1324,9 +1408,13 @@ class CommandPalette(QWidget):
         self.result_list.setVisible(True)
         self.divider.setVisible(True)
         self.result_list.setCurrentRow(0)
-        visible_count = min(self.result_list.count(), _RESULT_LIMIT)
         extra_preview_height = 20 if self.nlp_preview.isVisible() else 0
-        self.setFixedHeight(min(560, 116 + extra_preview_height + visible_count * _ITEM_HEIGHT))
+        # Only whole rows fit, so the last one is never cut through the middle.
+        # A row is its size hint plus the 2px item margin above and below.
+        row_height = max(_ITEM_HEIGHT, self.result_list.sizeHintForRow(0)) + 4
+        fits = max(1, (560 - 120 - extra_preview_height) // row_height)
+        visible_count = min(self.result_list.count(), _RESULT_LIMIT, fits)
+        self.setFixedHeight(120 + extra_preview_height + visible_count * row_height)
         self._update_hint_label(self._selected_entry())
 
     def _selected_entry(self) -> dict[str, Any] | None:

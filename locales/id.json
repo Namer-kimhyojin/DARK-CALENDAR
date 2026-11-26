@@ -60,6 +60,7 @@
     "hint_editor": "Pilih tab Edit Visual atau Kode HTML untuk menulis pesan Anda.",
     "html_tip": "Perubahan pada tab HTML disinkronkan secara real-time dengan tab Edit Visual.",
     "label_bg": "Gambar Latar Belakang",
+    "label_color": "Warna",
     "label_idle_lock": "Kunci saat menganggur",
     "label_lock": "Pengaturan Kunci",
     "label_opacity": "Opasitas Latar Belakang",
@@ -1963,6 +1964,7 @@
     "add_directive": "Tambah Arahan",
     "add_routine": "Tambah Rutinitas",
     "add_schedule": "Tambah Jadwal",
+    "attach_all_panels": "Pasang semua panel terpisah",
     "auto_hide_topbar": "Sembunyikan otomatis bilah atas",
     "autostart": "Mulai dengan Windows",
     "away_settings": "Pengaturan Mode Tidak di Tempat",
@@ -2151,6 +2153,7 @@
     "title": "Palet Perintah"
   },
   "panel": {
+    "all_detached": "Semua panel terlepas dari jendela utama.",
     "checklist": {
       "locked_next": "Hapus centang langkah berikutnya terlebih dahulu",
       "locked_previous": "Selesaikan langkah sebelumnya terlebih dahulu",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Jadwal Hari Ini",
     "toolbar": {
       "add": "Tambah Item",
+      "attach": "Pasang ke jendela utama",
+      "attach_hint": "Klik dua kali judul juga memasangnya.",
       "manage": "Kelola Semua",
       "quick_help": "Bantuan cepat"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Sertakan yang selesai",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} item",
     "customization_intro": "Ubah tata letak, tampilan dan item yang terlihat, lalu periksa pratinjau. Widget tidak berubah sebelum diterapkan.",
+    "customization_intro_short": "Widget tidak berubah sampai Anda menerapkan.",
     "customize": "Sesuaikan",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Ada item",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Segarkan",
     "menu_reopen": "Buka kembali",
     "menu_reserve_space": "Sisihkan ruang layar",
+    "menu_section_view": "Tampilan",
+    "menu_section_window": "Jendela",
+    "menu_section_work": "Pekerjaan",
     "menu_view": "Pengaturan tampilan",
     "menu_window": "Pengelolaan jendela",
     "menu_work": "Pengelolaan pekerjaan",
@@ -4968,6 +4977,7 @@
     "more": "Lainnya",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Berikutnya · {date} {time} {name}",
     "next_week": "Minggu depan",
     "opacity": "Opasitas",
     "opacity_help": "Opasitas · Nilai lebih rendah menampilkan desktop.",

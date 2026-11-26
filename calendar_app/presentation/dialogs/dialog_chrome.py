@@ -370,7 +370,10 @@ class _DialogChromeController(QObject):
             target.installEventFilter(self)
         dialog.installEventFilter(self)
         self.header.installEventFilter(self)
-        if not (
+        # Message boxes and input prompts fit their text; a resize grip there is noise.
+        if isinstance(dialog, (QMessageBox, QInputDialog)):
+            dialog.setSizeGripEnabled(False)
+        elif not (
             dialog.minimumWidth() == dialog.maximumWidth()
             and dialog.minimumHeight() == dialog.maximumHeight()
         ):

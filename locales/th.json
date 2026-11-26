@@ -60,6 +60,7 @@
     "hint_editor": "เลือก Rich Edit หรือแท็บ HTML เพื่อเขียนข้อความของคุณ",
     "html_tip": "การเปลี่ยนแปลงในแท็บ HTML จะถูกซิงค์แบบเรียลไทม์กับแท็บ Rich Edit",
     "label_bg": "ภาพพื้นหลัง",
+    "label_color": "สี",
     "label_idle_lock": "ล็อกหลังจากไม่ได้ใช้งาน",
     "label_lock": "การตั้งค่าการล็อก",
     "label_opacity": "ความทึบของพื้นหลัง",
@@ -1963,6 +1964,7 @@
     "add_directive": "เพิ่มข้อสั่งการ",
     "add_routine": "เพิ่มกิจวัตร",
     "add_schedule": "เพิ่มกำหนดการ",
+    "attach_all_panels": "ติดแผงที่แยกออกทั้งหมดกลับ",
     "auto_hide_topbar": "ซ่อนแถบด้านบนอัตโนมัติ",
     "autostart": "เริ่มพร้อม Windows",
     "away_settings": "ตั้งค่าโหมดไม่อยู่",
@@ -2151,6 +2153,7 @@
     "title": "แผงคำสั่ง"
   },
   "panel": {
+    "all_detached": "แผงทั้งหมดแยกออกจากหน้าต่างหลักแล้ว",
     "checklist": {
       "locked_next": "ยกเลิกเครื่องหมายของขั้นตอนถัดไปก่อน",
       "locked_previous": "ทำขั้นตอนก่อนหน้าให้เสร็จก่อน",
@@ -2216,6 +2219,8 @@
     "today_schedule": "กำหนดการวันนี้",
     "toolbar": {
       "add": "เพิ่มรายการ",
+      "attach": "ติดกลับที่หน้าต่างหลัก",
+      "attach_hint": "ดับเบิลคลิกที่ชื่อก็ติดกลับได้เช่นกัน",
       "manage": "จัดการทั้งหมด",
       "quick_help": "ช่วยเหลือด่วน"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "รวมรายการที่เสร็จแล้ว",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} รายการ",
     "customization_intro": "เปลี่ยนเลย์เอาต์ รูปลักษณ์ และรายการที่แสดง แล้วตรวจสอบตัวอย่าง วิดเจ็ตจะไม่เปลี่ยนจนกว่าจะนำไปใช้",
+    "customization_intro_short": "วิดเจ็ตจะไม่เปลี่ยนจนกว่าจะกดใช้",
     "customize": "ปรับแต่ง",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "มีรายการ",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "รีเฟรช",
     "menu_reopen": "เปิดใหม่",
     "menu_reserve_space": "จองพื้นที่หน้าจอ",
+    "menu_section_view": "มุมมอง",
+    "menu_section_window": "หน้าต่าง",
+    "menu_section_work": "งาน",
     "menu_view": "ตั้งค่ามุมมอง",
     "menu_window": "จัดการหน้าต่าง",
     "menu_work": "จัดการงาน",
@@ -4968,6 +4977,7 @@
     "more": "เพิ่มเติม",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "ถัดไป · {date} {time} {name}",
     "next_week": "สัปดาห์หน้า",
     "opacity": "ความทึบ",
     "opacity_help": "ความทึบ · ค่าต่ำจะเห็นเดสก์ท็อปด้านหลัง",

@@ -439,6 +439,13 @@ class DialogActionsMixin:
 
         title = t("help.title") or _default_calendar_help_title()
         content = t("help.content") or _default_calendar_help_content()
+        # The window title already names the help; drop the same heading and rule
+        # at the top of the body so it is not said twice.
+        import re
+
+        heading = re.match(r"\s*<h3>(.*?)</h3>\s*(?:<hr\s*/?>)?\s*", content, re.S)
+        if heading and re.sub(r"<[^>]+>", "", heading.group(1)).strip() == title.strip():
+            content = content[heading.end() :]
         range_help = (
             f"<br><br><b>{t('calendar.range_create_help_title', '여러 날 일정 빠르게 만들기')}</b><br>"
             f"{t('calendar.range_create_hint', '빈 날짜를 드래그해 여러 날의 종일 일정을 만드세요.')}<br>"

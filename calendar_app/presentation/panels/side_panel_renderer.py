@@ -766,6 +766,17 @@ class DockTitleBar(QWidget):
             """
         )
 
+        from calendar_app.presentation.main_window.dock_sections.floating_dock_behavior import (
+            DockAttachButton,
+        )
+
+        # Shown only while the panel floats: the visible way back into the window.
+        self._attach_btn = DockAttachButton(
+            self, icon=_toolbar_glyph("fa6s.down-left-and-up-right-to-center")
+        )
+        self._attach_btn.setStyleSheet(icon_btn_style)
+        layout.addWidget(self._attach_btn)
+
         if add_handler:
             add_btn = QPushButton()
             add_btn.setObjectName("panelAddButton")
@@ -799,6 +810,7 @@ class DockTitleBar(QWidget):
 
     def bind_dock(self, dock):
         self._dock_ref = dock
+        self._attach_btn.bind(dock)
 
     def mousePressEvent(self, event: QMouseEvent):
         dock = self._dock()

@@ -60,6 +60,7 @@
     "hint_editor": "리치 편집 또는 HTML 코드를 선택해 메시지를 작성하세요.",
     "html_tip": "HTML 탭의 변경 내용은 실시간으로 리치 편집 탭과 동기화됩니다.",
     "label_bg": "배경 이미지",
+    "label_color": "색",
     "label_idle_lock": "유휴 후 잠금",
     "label_lock": "잠금 설정",
     "label_opacity": "배경 투명도",
@@ -662,7 +663,7 @@
     "font": {
       "apply": "적용",
       "cancel": "취소",
-      "label": "폰트:",
+      "label": "폰트",
       "preview": "가나다 ABC 123 폰트 미리보기",
       "title": "폰트 설정"
     },
@@ -858,7 +859,7 @@
       "run_mode_help": "선택한 모드에 따라 타이머 동작 방식이 결정됩니다.",
       "set_goal": "목표 세션 수",
       "short_break_minutes": "짧은 휴식",
-      "title": "Pomodoro 설정"
+      "title": "뽀모도로 설정"
     },
     "recurrence": {
       "day_label": "지정 일자",
@@ -1448,7 +1449,7 @@
     "stat_current_set": "현재 세트:",
     "stat_month_total": "이번 달",
     "stat_today_total": "오늘",
-    "title": "집중 모드 (Pomodoro Timer)",
+    "title": "집중 모드 (뽀모도로 타이머)",
     "toast_msg": "타이머를 정지하고 {minutes}분 {seconds}초를 업무 기록에 저장했습니다.",
     "toast_title": "집중 모드 종료",
     "view_logs": "집중 기록 보기",
@@ -1955,7 +1956,7 @@
   "magnet": {
     "off": "자석 OFF",
     "on": "자석 ON",
-    "toast_msg_off": "자석 OFF: 패널이 자유롭게 이동되며 자동으로 붙지 않습니다.",
+    "toast_msg_off": "자석 OFF: 패널을 끌면 따로 떼어집니다. 제목을 두 번 클릭하면 다시 붙습니다.",
     "toast_msg_on": "자석 ON: 패널을 가장자리로 이동하면 자동으로 도킹됩니다.",
     "toast_title": "자석 기능 변경"
   },
@@ -1963,6 +1964,7 @@
     "add_directive": "지시사항 등록",
     "add_routine": "일반업무 등록",
     "add_schedule": "일정 등록",
+    "attach_all_panels": "분리한 패널 모두 붙이기",
     "auto_hide_topbar": "상단 바 자동 숨기기",
     "autostart": "윈도우 시작 시 자동 실행",
     "away_settings": "자리비움 설정",
@@ -1986,7 +1988,7 @@
     "display_btn": "화면",
     "exit": "종료",
     "focus_mode": "초집중 모드",
-    "focus_timer_settings": "Pomodoro 설정",
+    "focus_timer_settings": "뽀모도로 설정",
     "focus_view_options": "집중 및 잠금",
     "fullscreen": "전체화면",
     "hide_calendar_toolbar": "캘린더 기능바 표시/숨기기",
@@ -2151,6 +2153,7 @@
     "title": "커맨드 팔레트"
   },
   "panel": {
+    "all_detached": "모든 패널을 메인 창에서 떼어 놓았습니다.",
     "checklist": {
       "locked_next": "이후 단계를 먼저 취소하세요",
       "locked_previous": "이전 단계를 먼저 완료하세요",
@@ -2216,6 +2219,8 @@
     "today_schedule": "오늘 일정",
     "toolbar": {
       "add": "항목 추가",
+      "attach": "메인 창에 다시 붙이기",
+      "attach_hint": "제목을 두 번 클릭해도 다시 붙습니다.",
       "manage": "전체 관리",
       "quick_help": "빠른 도움말"
     }
@@ -3113,7 +3118,7 @@
     "exit": "종료",
     "focus_log": "초집중 모드 기록",
     "focus_mode": "초집중 모드",
-    "focus_timer_settings": "Pomodoro 설정...",
+    "focus_timer_settings": "뽀모도로 설정...",
     "focus_tools": "집중 및 잠금",
     "fullscreen": "전체 화면 전환",
     "lock_behind_icons": "고정 중 바탕화면 아이콘 뒤로 보내기",
@@ -4804,6 +4809,7 @@
     "completed_included": "완료 포함",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total}개",
     "customization_intro": "배치·모양·표시 항목을 바꾸고 예시 일정에서 확인하세요. 적용하기 전까지 현재 위젯은 바뀌지 않습니다.",
+    "customization_intro_short": "적용하기 전까지 위젯은 바뀌지 않습니다.",
     "customize": "꾸미기",
     "customize_help": "배치·표면 모양·시계·글꼴을 바꿉니다",
     "day_has_items": "항목 있음",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "새로고침",
     "menu_reopen": "다시 진행",
     "menu_reserve_space": "화면 공간 확보",
+    "menu_section_view": "보기",
+    "menu_section_window": "창",
+    "menu_section_work": "업무",
     "menu_view": "보기 설정",
     "menu_window": "창 관리",
     "menu_work": "업무 관리",
@@ -4968,6 +4977,7 @@
     "more": "더 보기",
     "more_help": "날짜 이동·업무 관리·창 위치와 모니터 설정 (창을 오른쪽 클릭해도 열립니다)",
     "move_to_monitor": "다른 모니터로 이동",
+    "next_schedule": "다음 일정 · {date} {time} {name}",
     "next_week": "다음 주",
     "opacity": "불투명도",
     "opacity_help": "불투명도 · 낮추면 배경 화면이 비칩니다.",

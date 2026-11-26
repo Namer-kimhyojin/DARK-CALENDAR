@@ -517,9 +517,20 @@ class AwaySettingsDialog(QDialog):
 
         row.addWidget(_vsep())
 
+        color_lbl = QLabel(t("away_settings.label_color", "색"))
+
+        color_lbl.setStyleSheet(self._style_bundle["option_label"])
+
+        row.addWidget(color_lbl)
+
+        # A small square swatch with a label, so it never reads as a second 적용 button.
         self.color_swatch = QPushButton()
 
-        self.color_swatch.setFixedSize(36, 36)
+        self.color_swatch.setObjectName("away_color_swatch")
+
+        self.color_swatch.setFixedSize(28, 28)
+
+        self.color_swatch.setAccessibleName(t("away_settings.tip_color"))
 
         self.color_swatch.setCheckable(False)
 
@@ -793,7 +804,9 @@ class AwaySettingsDialog(QDialog):
         c = self._fmt_color.name()
 
         self.color_swatch.setStyleSheet(
-            f"background: {c}; border: 1px solid {self._style_bundle['swatch_border']}; border-radius: 12px;"
+            f"QPushButton#away_color_swatch {{ background: {c}; min-width: 0; min-height: 0;"
+            f" padding: 0; border: 1px solid {self._style_bundle['swatch_border']};"
+            " border-radius: 6px; }"
         )
 
     def _pick_color(self):

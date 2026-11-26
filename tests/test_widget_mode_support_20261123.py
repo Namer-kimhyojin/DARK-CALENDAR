@@ -295,7 +295,7 @@ def test_widget_menu_keeps_only_items_the_toolbar_lacks(window, monkeypatch):
     captured = {}
 
     def fake_exec(menu, *_args):
-        captured["top"] = [a.text() for a in menu.actions() if not a.isSeparator()]
+        captured["top"] = [a.text() for a in menu.actions() if not a.isSeparator() and a.text()]
         window_menu = next(
             a.menu() for a in menu.actions() if a.menu() is not None and a.text() == "창 관리"
         )

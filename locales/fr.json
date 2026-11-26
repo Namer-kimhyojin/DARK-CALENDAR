@@ -60,6 +60,7 @@
     "hint_editor": "Choisissez l'onglet Texte enrichi ou Code HTML pour rédiger votre message.",
     "html_tip": "Les modifications de l'onglet Code HTML sont synchronisées en temps réel avec l'onglet Texte enrichi.",
     "label_bg": "Image d'arrière-plan",
+    "label_color": "Couleur",
     "label_idle_lock": "Verrouiller si inactif",
     "label_lock": "Paramètres de verrouillage",
     "label_opacity": "Opacité de l'arrière-plan",
@@ -1963,6 +1964,7 @@
     "add_directive": "Ajouter une directive",
     "add_routine": "Ajouter une routine",
     "add_schedule": "Ajouter un événement",
+    "attach_all_panels": "Rattacher tous les panneaux détachés",
     "auto_hide_topbar": "Masquer automatiquement la barre supérieure",
     "autostart": "Lancer avec Windows",
     "away_settings": "Paramètres du mode absence",
@@ -2151,6 +2153,7 @@
     "title": "Palette de commandes"
   },
   "panel": {
+    "all_detached": "Tous les panneaux sont détachés de la fenêtre principale.",
     "checklist": {
       "locked_next": "Décochez d'abord les étapes suivantes",
       "locked_previous": "Terminez d'abord les étapes précédentes",
@@ -2216,6 +2219,8 @@
     "today_schedule": "Événements du jour",
     "toolbar": {
       "add": "Ajouter",
+      "attach": "Rattacher à la fenêtre principale",
+      "attach_hint": "Un double-clic sur le titre le rattache aussi.",
       "manage": "Tout gérer",
       "quick_help": "Aide rapide"
     }
@@ -4804,6 +4809,7 @@
     "completed_included": "Inclure les terminés",
     "context_summary": "{date} · {filter} · {completed} · {count}/{total} éléments",
     "customization_intro": "Modifiez la disposition, l’apparence et les éléments visibles, puis vérifiez l’aperçu. Le widget reste inchangé jusqu’à l’application.",
+    "customization_intro_short": "Le widget ne change pas avant que vous appliquiez.",
     "customize": "Personnaliser",
     "customize_help": "Change the layout, surface, clock and font",
     "day_has_items": "Éléments prévus",
@@ -4955,6 +4961,9 @@
     "menu_refresh": "Rafraîchir",
     "menu_reopen": "Rouvrir",
     "menu_reserve_space": "Réserver de l’espace écran",
+    "menu_section_view": "Affichage",
+    "menu_section_window": "Fenêtre",
+    "menu_section_work": "Travail",
     "menu_view": "Paramètres d’affichage",
     "menu_window": "Gestion de la fenêtre",
     "menu_work": "Gestion du travail",
@@ -4968,6 +4977,7 @@
     "more": "Plus",
     "more_help": "Dates, work management, window position and monitors (also opens on right-click)",
     "move_to_monitor": "Move to another monitor",
+    "next_schedule": "Ensuite · {date} {time} {name}",
     "next_week": "Semaine suivante",
     "opacity": "Opacité",
     "opacity_help": "Opacité · Une valeur basse laisse voir le bureau.",

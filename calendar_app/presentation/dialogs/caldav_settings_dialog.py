@@ -106,6 +106,7 @@ class CalDAVSettingsDialog(QDialog):
         actions.addStretch(1)
         outer.addLayout(actions)
         self.tabs = QTabWidget()
+        self.tabs.currentChanged.connect(lambda _index: self._sync_next_action())
         outer.addWidget(self.tabs, 1)
         connection = QWidget()
         root = QVBoxLayout(connection)
@@ -254,7 +255,10 @@ class CalDAVSettingsDialog(QDialog):
         row.addWidget(self.cancel_delete)
         root.addLayout(row)
         footer, close, _ = build_dialog_footer(
-            ok_label=t("outlook.close", "닫기"), cancel_label=None
+            # Closing commits nothing; the accent stays on the page's own action.
+            ok_label=t("outlook.close", "닫기"),
+            cancel_label=None,
+            ok_object_name="ghost_btn",
         )
         close.clicked.connect(self.accept)
         close.setDefault(False)
@@ -371,9 +375,7 @@ class CalDAVSettingsDialog(QDialog):
         # Before an account is connected the status line already says what to do.
         self.next_step.setVisible(self._recovery["kind"] != "connect")
         self.next_action.setText(self._recovery["label"])
-        self.next_action.setVisible(
-            not busy and self._recovery["kind"] not in {"manage", "wait", "retry"}
-        )
+        self._sync_next_action()
         self.cancel_work.setVisible(busy and self.controller.status != "disconnect")
         worker = getattr(self.controller, "worker", None)
         self.cancel_work.setEnabled(
@@ -383,12 +385,27 @@ class CalDAVSettingsDialog(QDialog):
         )
         self._preview()
 
+    def _sync_next_action(self):
+        # The button only moves to a step; on that step already, it said the tab twice.
+        if getattr(self, "_recovery", None) is None or not hasattr(self, "next_action"):
+            return
+        busy = bool(getattr(self.controller, "busy", False))
+        self.next_action.setVisible(
+            not busy
+            and self._recovery["kind"] not in {"manage", "wait", "retry"}
+            and self.tabs.currentIndex() != self._next_action_tab()
+        )
+
+    def _next_action_tab(self) -> int:
+        kind = self._recovery["kind"]
+        return 2 if kind == "issues" else 1 if kind == "select" else 0
+
     def _next_action(self):
         kind = self._recovery["kind"]
         if kind == "retry":
             self._save_and_sync()
         else:
-            self.tabs.setCurrentIndex(2 if kind == "issues" else 1 if kind == "select" else 0)
+            self.tabs.setCurrentIndex(self._next_action_tab())
             if kind in {"connect", "reconnect"}:
                 self.password.setFocus() if self.username.text() else self.username.setFocus()
 
