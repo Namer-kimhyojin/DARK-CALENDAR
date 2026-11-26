@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "ローカルに一致しないGoogleの予定を検索します（過去6か月）。",
     "issues_scanning": "スキャン中...",
     "issues_select_hint": "項目を選択すると、この問題の詳細とシステムの対応が表示されます。",
+    "issues_selected_actions": "選択した項目",
     "issues_status": "現在の状態",
     "issues_title": "Google同期の問題",
     "issues_type": "種類",

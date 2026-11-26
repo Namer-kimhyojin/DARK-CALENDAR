@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Google'da yerel eşleşme olmayan etkinlikleri bulun (son 6 ay).",
     "issues_scanning": "Taranıyor...",
     "issues_select_hint": "Bu sorunla ve sistemin ne yaptığıyla ilgili ayrıntıları görmek için bir öğe seçin.",
+    "issues_selected_actions": "Seçili öğe",
     "issues_status": "Mevcut Durum",
     "issues_title": "Google Senkronizasyon Sorunu Çözücü",
     "issues_type": "Hedef Türü",

@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Encuentra eventos en Google sin coincidencia local (últimos 6 meses).",
     "issues_scanning": "Escaneando...",
     "issues_select_hint": "Selecciona un elemento para ver los detalles del problema y lo que hizo el sistema.",
+    "issues_selected_actions": "Elemento seleccionado",
     "issues_status": "Estado actual",
     "issues_title": "Solución de problemas de sincronización de Google",
     "issues_type": "Tipo de destino",

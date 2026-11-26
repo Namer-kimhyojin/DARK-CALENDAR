@@ -51,6 +51,7 @@ from PyQt6.QtWidgets import (
 
 from calendar_app.infrastructure.db import checklist_template_repo as checklist_repo
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_editor_styles import (
     build_editor_hint_style,
     build_editor_quick_button_style,
@@ -1129,7 +1130,7 @@ class ChecklistManagerDialog(QDialog):
         if not template:
             return
 
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("checklist_mgr.delete_list_title"),
             t("checklist_mgr.delete_list_confirm", name=template["name"]),
@@ -1323,7 +1324,7 @@ class ChecklistManagerDialog(QDialog):
         if not self.current_template_id or not item_ids or None in item_ids:
             return
 
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("checklist_mgr.delete_items_title"),
             t("checklist_mgr.delete_items_confirm", n=len(selected_rows)),

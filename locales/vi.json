@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Tìm sự kiện trên Google không có bản khớp cục bộ (6 tháng qua).",
     "issues_scanning": "Đang quét...",
     "issues_select_hint": "Chọn một mục để xem chi tiết về sự cố này và những gì hệ thống đã làm.",
+    "issues_selected_actions": "Mục đã chọn",
     "issues_status": "Tình trạng hiện tại",
     "issues_title": "Sự cố đồng bộ Google",
     "issues_type": "Loại",

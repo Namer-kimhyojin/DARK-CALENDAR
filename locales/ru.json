@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Найти в Google события без пары в приложении (за 6 месяцев).",
     "issues_scanning": "Сканирование...",
     "issues_select_hint": "Выберите элемент, чтобы увидеть подробности о проблеме и о действиях системы.",
+    "issues_selected_actions": "Выбранная запись",
     "issues_status": "Текущий статус",
     "issues_title": "Решение проблем синхронизации Google",
     "issues_type": "Тип",

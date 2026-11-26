@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "ابحث عن الأحداث في Google التي ليس لها أي تطابق محلي (آخر 6 أشهر).",
     "issues_scanning": "جارٍ الفحص...",
     "issues_select_hint": "حدد عنصرًا للاطلاع على تفاصيل حول هذه المشكلة وما فعله النظام.",
+    "issues_selected_actions": "العنصر المحدد",
     "issues_status": "الوضع الحالي",
     "issues_title": "حل مشكلات مزامنة Google",
     "issues_type": "نوع العنصر",

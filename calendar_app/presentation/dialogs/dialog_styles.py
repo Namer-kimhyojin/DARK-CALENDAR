@@ -1333,6 +1333,9 @@ def style_dialog_menu(menu, settings=None, **theme) -> None:
 
 def _build_dialog_visual_system(tokens: dict, metrics: dict) -> str:
     """Shared native surface hierarchy used by editors, settings and feedback."""
+    # Windows gives QMessageBox its own system font (Malgun Gothic) and Qt
+    # re-applies it on display changes, so name the user's font here too.
+    family = QGuiApplication.font().family().replace('"', "").replace("\\", "")
     tokens = _opaque_dialog_surfaces(tokens)
     radius = int(metrics["group_radius"])
     return f"""
@@ -1395,8 +1398,8 @@ QPushButton#danger_btn:disabled, QPushButton#ghost_btn:disabled {{
     color: {tokens["button_disabled_text"]};
     border: 1px solid {tokens["button_disabled_border"]};
 }}
-QMessageBox QLabel#qt_msgbox_label {{ font-size: {metrics["base_font_pt"]}px; font-weight: 600; }}
-QMessageBox QLabel#qt_msgbox_informativelabel {{ color: {tokens["text_secondary"]}; font-weight: 400; }}
+QMessageBox QLabel#qt_msgbox_label {{ font-family: "{family}"; font-size: {metrics["base_font_pt"]}px; font-weight: 600; }}
+QMessageBox QLabel#qt_msgbox_informativelabel {{ font-family: "{family}"; color: {tokens["text_secondary"]}; font-weight: 400; }}
 """
 
 

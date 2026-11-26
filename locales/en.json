@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Find events in Google with no local match (last 6 months).",
     "issues_scanning": "Scanning...",
     "issues_select_hint": "Select an item to see details about this issue and what the system did.",
+    "issues_selected_actions": "Selected item",
     "issues_status": "Current Status",
     "issues_title": "Google Sync Issue Resolver",
     "issues_type": "Target Type",

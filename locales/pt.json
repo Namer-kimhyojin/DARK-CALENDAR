@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Encontrar eventos no Google sem correspondência local (últimos 6 meses).",
     "issues_scanning": "Verificando...",
     "issues_select_hint": "Selecione um item para ver detalhes sobre o problema, sua causa e a ação do sistema.",
+    "issues_selected_actions": "Item selecionado",
     "issues_status": "Status atual",
     "issues_title": "Resolução de problemas do Google",
     "issues_type": "Tipo",

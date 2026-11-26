@@ -42,14 +42,14 @@ class OverlayPresetUiServiceTests(unittest.TestCase):
 
     def test_confirm_delete_preset(self):
         with patch.object(
-            ui.QMessageBox,
-            "question",
+            ui,
+            "question_destructive",
             return_value=QMessageBox.StandardButton.Yes,
         ):
             self.assertTrue(ui.confirm_delete_preset(None, "A"))
         with patch.object(
-            ui.QMessageBox,
-            "question",
+            ui,
+            "question_destructive",
             return_value=QMessageBox.StandardButton.No,
         ):
             self.assertFalse(ui.confirm_delete_preset(None, "A"))

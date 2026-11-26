@@ -36,6 +36,13 @@ class KeyDeckStudioTests(unittest.TestCase):
         )
         patcher.start()
         self.addCleanup(patcher.stop)
+        # Page deletion asks through the destructive confirmation.
+        destructive = patch(
+            "calendar_app.presentation.widgets.keydeck.studio.question_destructive",
+            return_value=QMessageBox.StandardButton.Yes,
+        )
+        destructive.start()
+        self.addCleanup(destructive.stop)
         self._app.setProperty(EXITING_PROPERTY, False)
         self.addCleanup(self._app.setProperty, EXITING_PROPERTY, False)
         self.original = m.build_template_deck("macro_3x3")

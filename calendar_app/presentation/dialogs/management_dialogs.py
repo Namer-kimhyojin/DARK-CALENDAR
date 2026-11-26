@@ -40,6 +40,7 @@ from calendar_app.infrastructure.google_sync.helpers import (
 )
 from calendar_app.infrastructure.google_sync.push_queue import gcal_push_queue
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_emoji import apply_dialog_title
 from calendar_app.presentation.dialogs.dialog_styles import (
     apply_common_dialog_style,
@@ -561,7 +562,7 @@ class BaseManagementDialog(QDialog):
 
     def _confirm_purge_from_trash(self) -> bool:
         return (
-            QMessageBox.question(
+            question_destructive(
                 self,
                 t("dialog.management.btn_purge", "Purge"),
                 t(
@@ -574,7 +575,7 @@ class BaseManagementDialog(QDialog):
 
     def _confirm_move_to_trash(self) -> bool:
         return (
-            QMessageBox.question(
+            question_destructive(
                 self,
                 t("dialog.common.delete"),
                 t("dialog.management.trash_move_confirm", "Move selected items to trash?"),

@@ -1107,9 +1107,9 @@ class _FontPickerDialog(QDialog):
         ok_btn = btns.button(QDialogButtonBox.StandardButton.Ok)
         cancel_btn = btns.button(QDialogButtonBox.StandardButton.Cancel)
         if ok_btn is not None:
-            ok_btn.setObjectName("PrimaryBtn")
+            ok_btn.setObjectName("primary_btn")
         if cancel_btn is not None:
-            cancel_btn.setObjectName("SecondaryBtn")
+            cancel_btn.setObjectName("ghost_btn")
         btns.accepted.connect(self.accept)
         btns.rejected.connect(self.reject)
         layout.addWidget(btns)

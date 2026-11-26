@@ -22,6 +22,7 @@ from calendar_app.infrastructure.calendar_sync.repository import (
 )
 from calendar_app.infrastructure.i18n import t
 from calendar_app.infrastructure.ics import ics_fetcher, subscription_http
+from calendar_app.presentation.dialogs import sync_feedback
 from calendar_app.presentation.dialogs.calendar_manager_page import CalendarManagerPage
 from calendar_app.presentation.dialogs.sync_feedback import sync_error_message
 from calendar_app.presentation.main_window import calendar_sync_coordinator as coordinator_module
@@ -324,6 +325,8 @@ def test_delete_conflict_row_offers_reimport_and_reviewed_delete(ui, monkeypatch
         return QMessageBox.StandardButton.Yes
 
     monkeypatch.setattr(QMessageBox, "question", question)
+    # The reviewed delete asks through the destructive confirmation.
+    monkeypatch.setattr(sync_feedback, "question_destructive", question)
     retry.click()
     assert "Edited remotely" in asked[0] and "2026-10-08 14:00" in asked[0]
     conn = sqlite3.connect(path)
@@ -343,6 +346,9 @@ def test_declined_reviewed_delete_changes_nothing(ui, monkeypatch):
     _, host, dialog, controller, path, provider = ui
     _dialog_queue_row(ui, "delete_conflict", _remote_revision(provider))
     monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.No)
+    monkeypatch.setattr(
+        sync_feedback, "question_destructive", lambda *args: QMessageBox.StandardButton.No
+    )
     _buttons(dialog, provider)[0].click()
     conn = sqlite3.connect(path)
     try:

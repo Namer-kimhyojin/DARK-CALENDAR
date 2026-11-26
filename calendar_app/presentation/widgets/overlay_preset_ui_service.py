@@ -7,6 +7,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QComboBox, QInputDialog, QMessageBox
 
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 
 
 def warn_preset(parent, message_key: str, fallback: str, **kwargs) -> None:
@@ -74,7 +75,7 @@ def prompt_new_preset_payload(parent, editor_text: str) -> tuple[str, str] | Non
 
 
 def confirm_delete_preset(parent, name: str) -> bool:
-    reply = QMessageBox.question(
+    reply = question_destructive(
         parent,
         t("widget.preset.delete_title", "Delete Preset"),
         t("widget.preset.delete_confirm", 'Delete preset "{name}"?', name=name),

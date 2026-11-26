@@ -15,6 +15,7 @@ from calendar_app.infrastructure.google_sync.common import is_gcal_enabled
 from calendar_app.infrastructure.google_sync.push_queue import gcal_push_queue
 from calendar_app.infrastructure.i18n import t
 from calendar_app.presentation.dialogs.color_swatch_widget import ColorSwatchPopup
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.widgets.ui_components import DraggableTaskButton
 
 logger = logging.getLogger(__name__)
@@ -513,7 +514,7 @@ class TaskActionsMixin:
             msg = t("dialog.common.delete_confirm")
         msg += "\n" + t("dialog.common.delete_sub_msg")
 
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("dialog.common.delete_title", "삭제 확인"),
             msg,
@@ -585,7 +586,7 @@ class TaskActionsMixin:
             else t("dialog.common.delete_confirm")
         )
 
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("dialog.common.delete_title", "삭제 확인"),
             msg,
@@ -652,7 +653,7 @@ class TaskActionsMixin:
             else t("dialog.common.delete_confirm")
         )
         msg += "\n" + t("dialog.common.delete_sub_msg")
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("dialog.common.delete_title", "삭제 확인"),
             msg,
@@ -756,7 +757,7 @@ class TaskActionsMixin:
             .replace("{date}", date_str)
             .replace("{count}", str(count))
         )
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("dialog.common.delete_all_date_title", "날짜 일정 전체 삭제"),
             msg,

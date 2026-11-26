@@ -100,9 +100,9 @@ class _AwayAdminUnlockDialog(QDialog):
         ok_btn = buttons.button(QDialogButtonBox.StandardButton.Ok)
         cancel_btn = buttons.button(QDialogButtonBox.StandardButton.Cancel)
         if ok_btn is not None:
-            ok_btn.setObjectName("PrimaryBtn")
+            ok_btn.setObjectName("primary_btn")
         if cancel_btn is not None:
-            cancel_btn.setObjectName("SecondaryBtn")
+            cancel_btn.setObjectName("ghost_btn")
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
 

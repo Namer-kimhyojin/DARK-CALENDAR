@@ -1716,7 +1716,7 @@ def _show_subscription_detail(task_row, parent=None):
 
     # Copy button
     copy_btn = QPushButton(t("subscription.action_copy", "내 일정으로 복사"))
-    copy_btn.setObjectName("SecondaryBtn")  # Secondary accent color
+    copy_btn.setObjectName("ghost_btn")  # Secondary accent color
     copy_btn.setMinimumWidth(130)
     copy_btn.setMinimumHeight(36)
 
@@ -1732,7 +1732,7 @@ def _show_subscription_detail(task_row, parent=None):
 
     # Close button
     close_btn = QPushButton(t("common.close", "닫기"))
-    close_btn.setObjectName("PrimaryBtn")
+    close_btn.setObjectName("primary_btn")
     close_btn.setMinimumWidth(80)
     close_btn.setMinimumHeight(36)
     close_btn.clicked.connect(dlg.accept)

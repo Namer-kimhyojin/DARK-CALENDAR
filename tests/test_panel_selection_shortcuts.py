@@ -76,7 +76,7 @@ def test_escape_clears_all_panel_selections_before_a_following_delete(host, task
     QTest.keyClick(host, Qt.Key.Key_Escape)
     assert host.selection_counts == counts
     with (
-        patch.object(actions.QMessageBox, "question") as prompt,
+        patch.object(actions, "question_destructive") as prompt,
         patch.object(actions.db_directive, "delete_directives") as delete,
     ):
         QTest.keyClick(host, Qt.Key.Key_Delete)
@@ -88,7 +88,7 @@ def test_cancelled_mixed_selection_delete_keeps_both_sets_and_does_not_write(hos
     host.selected_task_ids.add(7)
     host.selected_directive_ids.add(9)
     with (
-        patch.object(actions.QMessageBox, "question", return_value=QMessageBox.StandardButton.No),
+        patch.object(actions, "question_destructive", return_value=QMessageBox.StandardButton.No),
         patch.object(actions.db_directive, "delete_directives") as delete,
     ):
         QTest.keyClick(host, Qt.Key.Key_Delete)
@@ -104,7 +104,7 @@ def test_delete_inside_text_input_edits_text_without_deleting_selected_items(hos
     host.editor.setCursorPosition(0)
     host.editor.setFocus()
     QApplication.processEvents()
-    with patch.object(actions.QMessageBox, "question") as prompt:
+    with patch.object(actions, "question_destructive") as prompt:
         QTest.keyClick(host.editor, Qt.Key.Key_Delete)
     assert host.editor.text() == "bc"
     assert host.selected_task_ids == {7}

@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Termine in Google ohne lokale Entsprechung finden (letzte 6 Monate).",
     "issues_scanning": "Wird gescannt...",
     "issues_select_hint": "Eintrag wählen, um Details zu diesem Problem und den Systemaktionen anzuzeigen.",
+    "issues_selected_actions": "Ausgewählter Eintrag",
     "issues_status": "Aktueller Status",
     "issues_title": "Probleme bei der Google-Synchronisierung beheben",
     "issues_type": "Typ",

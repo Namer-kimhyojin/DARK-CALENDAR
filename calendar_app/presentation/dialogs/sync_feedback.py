@@ -9,6 +9,7 @@ import sqlite3
 from calendar_app.application.calendar_sync_contract import CalendarSyncError
 from calendar_app.infrastructure.calendar_sync.status import load_calendar_errors
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 
 _GOOGLE_ERROR_CODES = {
     "account_mismatch",
@@ -559,7 +560,7 @@ def confirm_reviewed_delete(parent, row, provider, zone):
     if not summary:
         return False
     return (
-        QMessageBox.question(
+        question_destructive(
             parent,
             t("sync_delete.force", "그래도 삭제"),
             t(

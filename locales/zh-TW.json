@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "尋找 Google 中無本機相符項的行程（最近 6 個月）。",
     "issues_scanning": "正在掃描...",
     "issues_select_hint": "選擇一個項目以查看該問題的詳情及系統的處理方式。",
+    "issues_selected_actions": "所選項目",
     "issues_status": "目前狀態",
     "issues_title": "Google 同步問題處理",
     "issues_type": "類型",

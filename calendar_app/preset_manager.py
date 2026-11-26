@@ -9,6 +9,7 @@ from PyQt6.QtCore import QByteArray
 from PyQt6.QtWidgets import QInputDialog, QMessageBox
 
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.shared.icon_map import ICON
 from calendar_app.shared.icon_map import icon as _ic
 from calendar_app.shared.theme_settings import opacity_percent_to_byte
@@ -250,7 +251,7 @@ class PresetManager:
         if name not in presets:
             return
 
-        answer = QMessageBox.question(
+        answer = question_destructive(
             self.app,
             t("layout.delete_title"),
             t("layout.delete_confirm", name=name),

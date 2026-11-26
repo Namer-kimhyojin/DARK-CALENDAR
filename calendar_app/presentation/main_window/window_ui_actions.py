@@ -439,10 +439,10 @@ class MainWindowUiActionsMixin:
         cancel_btn = btns.button(QDialogButtonBox.StandardButton.Cancel)
         if ok_btn is not None:
             ok_btn.setText(t("dialog.common.apply", "적용"))
-            ok_btn.setObjectName("PrimaryBtn")
+            ok_btn.setObjectName("primary_btn")
         if cancel_btn is not None:
             cancel_btn.setText(t("common.cancel", "취소"))
-            cancel_btn.setObjectName("SecondaryBtn")
+            cancel_btn.setObjectName("ghost_btn")
         btns.accepted.connect(dlg.accept)
         btns.rejected.connect(dlg.reject)
         layout.addWidget(btns)
@@ -825,15 +825,23 @@ class MainWindowUiActionsMixin:
             QFontComboBox,
             QHBoxLayout,
             QLabel,
-            QPushButton,
             QVBoxLayout,
         )
 
-        from calendar_app.presentation.dialogs.dialog_styles import apply_common_dialog_style
+        from calendar_app.presentation.dialogs.dialog_styles import (
+            apply_common_dialog_style,
+            build_dialog_footer,
+        )
 
         dlg = QDialog(self)
         apply_dialog_title(dlg, t("dialog.font.title"))
-        apply_common_dialog_style(dlg, minimum_width=380, size=(460, 250))
+        # The preview is a theme card, not a fixed dark box that ignored the theme.
+        apply_common_dialog_style(
+            dlg,
+            minimum_width=380,
+            size=(460, 250),
+            extra_stylesheet="QLabel#font_preview { padding: 10px 12px; }",
+        )
 
         layout = QVBoxLayout(dlg)
         layout.setSpacing(14)
@@ -848,9 +856,8 @@ class MainWindowUiActionsMixin:
         layout.addLayout(row1)
 
         preview_lbl = QLabel(t("dialog.font.preview"))
-        preview_lbl.setStyleSheet(
-            "color: #ccc; border: 1px solid #444; border-radius: 4px; padding: 8px; background: #14141c;"
-        )
+        preview_lbl.setObjectName("font_preview")
+        preview_lbl.setProperty("role", "dialogCard")
         layout.addWidget(preview_lbl)
 
         def update_preview():
@@ -863,14 +870,11 @@ class MainWindowUiActionsMixin:
         font_combo.currentFontChanged.connect(lambda _: update_preview())
         update_preview()
 
-        btn_row = QHBoxLayout()
-        ok_btn = QPushButton(t("dialog.font.apply"))
-        ok_btn.setObjectName("PrimaryBtn")
-        cancel_btn = QPushButton(t("dialog.font.cancel"))
-        cancel_btn.setObjectName("SecondaryBtn")
-        btn_row.addStretch()
-        btn_row.addWidget(cancel_btn)
-        btn_row.addWidget(ok_btn)
+        # Shared footer: 적용 is the primary (accent) button and the default.
+        # The old row used legacy names, so 취소 was painted as the primary.
+        btn_row, ok_btn, cancel_btn = build_dialog_footer(
+            t("dialog.font.apply"), t("dialog.font.cancel")
+        )
         layout.addLayout(btn_row)
 
         cancel_btn.clicked.connect(dlg.reject)

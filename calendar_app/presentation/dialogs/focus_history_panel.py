@@ -18,6 +18,7 @@ from PyQt6.QtWidgets import (
 from calendar_app.application import focus_usecases
 from calendar_app.infrastructure.db import legacy_focus_repo
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_editor_styles import (
     build_editor_quick_button_style,
     build_editor_text_style,
@@ -245,7 +246,7 @@ class FocusHistoryPanel(QWidget):
         log_id = item.data(Qt.ItemDataRole.UserRole) if item is not None else None
         if not log_id:
             return
-        answer = QMessageBox.question(
+        answer = question_destructive(
             self,
             t("focus_selector.delete_confirm_title", "기록 삭제"),
             t("focus_selector.delete_confirm_msg", "이 집중 기록을 삭제하시겠습니까?"),

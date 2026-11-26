@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Cari acara di Google tanpa padanan lokal (6 bulan terakhir).",
     "issues_scanning": "Memindai...",
     "issues_select_hint": "Pilih item untuk melihat detail tentang masalah ini dan apa yang dilakukan sistem.",
+    "issues_selected_actions": "Item terpilih",
     "issues_status": "Status Saat Ini",
     "issues_title": "Masalah Sinkronisasi Google",
     "issues_type": "Jenis",

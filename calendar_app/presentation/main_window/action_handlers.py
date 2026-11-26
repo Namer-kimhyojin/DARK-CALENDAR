@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import QApplication, QMessageBox
 
 from calendar_app.app_metadata import APP_NAME
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_router import DialogActionsMixin
 from calendar_app.presentation.main_window.action_handlers_gcal import GCalActionsMixin
 from calendar_app.presentation.main_window.action_handlers_tasks import TaskActionsMixin
@@ -530,7 +531,7 @@ class ActionHandlersMixin(
         from calendar_app.infrastructure.i18n import remove_user_locale_override, t
 
         lang_code = str(self.settings.value("language", "ko") or "ko").strip() or "ko"
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("menu.locale_tools", "로케일 파일 관리"),
             t("menu.locale_reset_confirm", "현재 언어의 사용자 로케일 오버라이드를 삭제할까요?"),

@@ -21,6 +21,7 @@ from PyQt6.QtWidgets import (
 
 from calendar_app.domain.widget_workspace import CALENDAR_SCOPE_KEY, calendar_scope
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_styles import (
     build_dialog_footer,
 )
@@ -365,7 +366,7 @@ class WidgetWorkspacePanel(QWidget):
         profile = self.selected_profile()
         if (
             profile
-            and QMessageBox.question(
+            and question_destructive(
                 self,
                 t("widget_studio.delete_profile", "삭제"),
                 t(

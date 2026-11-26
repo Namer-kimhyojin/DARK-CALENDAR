@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Zoek afspraken in Google zonder lokale tegenhanger (afgelopen 6 maanden).",
     "issues_scanning": "Scannen...",
     "issues_select_hint": "Selecteer een item voor details over dit probleem en de systeemactie.",
+    "issues_selected_actions": "Geselecteerd item",
     "issues_status": "Huidige status",
     "issues_title": "Problemen met Google-synchronisatie oplossen",
     "issues_type": "Type",

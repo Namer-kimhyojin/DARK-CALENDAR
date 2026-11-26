@@ -37,6 +37,7 @@ from calendar_app.domain.policies import routine_policy
 from calendar_app.infrastructure.db import checklist_repo, common_repo, routine_repo, task_repo
 from calendar_app.infrastructure.db import checklist_repository as checklist_template_repo
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_editor_styles import build_task_editor_stylesheet
 from calendar_app.presentation.dialogs.dialog_emoji import apply_dialog_title
 from calendar_app.presentation.dialogs.dialog_styles import (
@@ -1314,7 +1315,7 @@ class UnifiedTaskDialog(BaseTaskDialog):
             return
         if self._is_modify:
             link_id = current_item.data(Qt.ItemDataRole.UserRole)
-            reply = QMessageBox.question(
+            reply = question_destructive(
                 self,
                 t("dialog.checklist.delete_title"),
                 t("dialog.checklist.delete_confirm"),
@@ -2043,7 +2044,7 @@ class UnifiedTaskDialog(BaseTaskDialog):
         )
 
         if moving_off_gcal:
-            reply = QMessageBox.question(
+            reply = question_destructive(
                 self,
                 t("dialog.task.purge_gcal_title", "구글 캘린더에서 제거"),
                 t(

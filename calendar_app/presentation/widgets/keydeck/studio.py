@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
 
 from calendar_app.infrastructure.i18n import t
 from calendar_app.infrastructure.runtime.launcher_asset_store import import_launcher_asset
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_emoji import apply_dialog_title
 from calendar_app.presentation.dialogs.dialog_styles import (
     apply_common_dialog_style,
@@ -630,7 +631,7 @@ class KeyDeckStudioDialog(QDialog):
         if len(pages) <= 1 or not 0 <= index < len(pages):
             return
         if pages[index]["keys"] and self.isVisible():
-            answer = QMessageBox.question(
+            answer = question_destructive(
                 self,
                 t("widget.launcher.studio.delete_page", "페이지 삭제"),
                 t(

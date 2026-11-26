@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "查找 Google 中无本地匹配的日程（最近 6 个月）。",
     "issues_scanning": "正在扫描...",
     "issues_select_hint": "选择一个项目以查看该问题的详情及系统的处理方式。",
+    "issues_selected_actions": "所选项目",
     "issues_status": "当前状态",
     "issues_title": "Google 同步问题处理",
     "issues_type": "类型",

@@ -118,6 +118,10 @@ class ModifyTaskDialogTests(TemporaryDatabaseTestCase):
                 return_value=QMessageBox.StandardButton.Yes,
             ),
             patch(
+                "calendar_app.presentation.dialogs.task_dialog_unified.question_destructive",
+                return_value=QMessageBox.StandardButton.Yes,
+            ),
+            patch(
                 "calendar_app.presentation.dialogs.task_dialog_unified."
                 "task_repo.update_unified_task_with_gcal_delete",
                 return_value=False,

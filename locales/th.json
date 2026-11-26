@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "ค้นหากำหนดการใน Google ที่ไม่มีคู่ในเครื่อง (6 เดือนล่าสุด)",
     "issues_scanning": "กำลังสแกน...",
     "issues_select_hint": "เลือกรายการเพื่อดูรายละเอียดเกี่ยวกับปัญหานี้และสิ่งที่ระบบทำ",
+    "issues_selected_actions": "รายการที่เลือก",
     "issues_status": "สถานะปัจจุบัน",
     "issues_title": "ตัวแก้ปัญหาการซิงค์ Google",
     "issues_type": "ประเภทเป้าหมาย",

@@ -644,6 +644,13 @@ def test_widget_menu_deletes_a_directive_while_the_search_box_has_focus(temp_db,
         "question",
         staticmethod(lambda *_a, **_k: asked.append(1) or QMessageBox.StandardButton.Yes),
     )
+    from calendar_app.presentation.main_window import action_handlers_tasks as _tasks
+
+    monkeypatch.setattr(
+        _tasks,
+        "question_destructive",
+        lambda *_a, **_k: asked.append(1) or QMessageBox.StandardButton.Yes,
+    )
     delete_text = t("widget_mode.menu_delete_directive", "삭제")
     monkeypatch.setattr(
         QMenu,
@@ -720,6 +727,7 @@ def test_widget_delete_restores_the_panel_selection_without_the_deleted_row(
 
     removed = []
     monkeypatch.setattr(QMessageBox, "question", staticmethod(lambda *_a, **_k: reply))
+    monkeypatch.setattr(action_handlers_tasks, "question_destructive", lambda *_a, **_k: reply)
     monkeypatch.setattr(
         action_handlers_tasks,
         "db_directive",

@@ -1563,6 +1563,7 @@
     "issues_scan_orphans_tooltip": "Google में बिना किसी स्थानीय मिलान वाले इवेंट ढूंढें (पिछले 6 महीने)।",
     "issues_scanning": "स्कैन हो रहा है...",
     "issues_select_hint": "इस समस्या और सिस्टम ने क्या किया, इसके बारे में विवरण देखने के लिए एक आइटम का चयन करें।",
+    "issues_selected_actions": "चयनित आइटम",
     "issues_status": "वर्तमान स्थिति",
     "issues_title": "Google सिंक समस्या समाधान",
     "issues_type": "आइटम प्रकार",

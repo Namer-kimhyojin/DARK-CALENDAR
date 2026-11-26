@@ -25,6 +25,7 @@ from PyQt6.QtWidgets import (
 from calendar_app.infrastructure.db import task_repo
 from calendar_app.infrastructure.i18n import t
 from calendar_app.infrastructure.runtime.menu_paths import GOOGLE_SYNC_SETUP_PATH, format_menu_path
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_editor_styles import (
     build_editor_quick_button_style,
     build_editor_text_style,
@@ -318,11 +319,23 @@ class GCalSyncIssuesDialog(QDialog):
         sep.setFrameShape(QFrame.Shape.HLine)
         root.addWidget(sep)
 
-        # 4. Action Buttons
+        # 4. Action Buttons — two rows. Ten buttons in one row were squeezed
+        # until their labels were cut ("재시…", "로컬 유…").
         button_container = QWidget()
-        btn_layout = QHBoxLayout(button_container)
-        btn_layout.setContentsMargins(0, 5, 0, 0)
-        btn_layout.setSpacing(10)
+        rows = QVBoxLayout(button_container)
+        rows.setContentsMargins(0, 5, 0, 0)
+        rows.setSpacing(8)
+        # Row 1: what to do with the selected issue.
+        selection_layout = QHBoxLayout()
+        selection_layout.setSpacing(8)
+        selection_label = QLabel(t("gcal.issues_selected_actions", "선택한 항목"))
+        selection_label.setObjectName("dialogSubtitle")
+        selection_layout.addWidget(selection_label)
+        # Row 2: list-wide actions and closing.
+        btn_layout = QHBoxLayout()
+        btn_layout.setSpacing(8)
+        rows.addLayout(selection_layout)
+        rows.addLayout(btn_layout)
 
         # Group 1: Refresh/Retry
         self.refresh_btn = QPushButton(t("dialog.common.refresh", "새로고침"))
@@ -340,7 +353,7 @@ class GCalSyncIssuesDialog(QDialog):
             t("gcal.issues_retry_tooltip", "문제가 해결되었다면 다시 동기화를 시도합니다.")
         )
         self.retry_btn.clicked.connect(self.retry_selected)
-        btn_layout.addWidget(self.retry_btn)
+        selection_layout.addWidget(self.retry_btn)
 
         # [1] Conflict resolution buttons
         self.keep_local_btn = QPushButton(t("gcal.issues_keep_local", "로컬 유지"))
@@ -352,7 +365,7 @@ class GCalSyncIssuesDialog(QDialog):
         )
         self.keep_local_btn.clicked.connect(self.resolve_keep_local)
         self.keep_local_btn.setEnabled(False)
-        btn_layout.addWidget(self.keep_local_btn)
+        selection_layout.addWidget(self.keep_local_btn)
 
         self.use_remote_btn = QPushButton(t("gcal.issues_use_remote", "구글 버전 적용"))
         self.use_remote_btn.setIcon(_ic(ICON.CLOUD))
@@ -363,9 +376,7 @@ class GCalSyncIssuesDialog(QDialog):
         )
         self.use_remote_btn.clicked.connect(self.resolve_use_remote)
         self.use_remote_btn.setEnabled(False)
-        btn_layout.addWidget(self.use_remote_btn)
-
-        btn_layout.addSpacing(20)
+        selection_layout.addWidget(self.use_remote_btn)
 
         # Orphan scan button
         self.scan_orphan_btn = QPushButton(t("gcal.issues_scan_orphans", "구글 고아 스캔"))
@@ -379,7 +390,6 @@ class GCalSyncIssuesDialog(QDialog):
             )
         )
         self.scan_orphan_btn.clicked.connect(self.run_orphan_scan)
-        btn_layout.addWidget(self.scan_orphan_btn)
 
         # Delete-from-google button (orphan rows only)
         self.delete_remote_btn = QPushButton(t("gcal.issues_delete_remote", "구글에서 삭제"))
@@ -394,7 +404,7 @@ class GCalSyncIssuesDialog(QDialog):
         )
         self.delete_remote_btn.clicked.connect(self.delete_selected_remote)
         self.delete_remote_btn.setEnabled(False)
-        btn_layout.addWidget(self.delete_remote_btn)
+        selection_layout.addWidget(self.delete_remote_btn)
 
         # Group 2: Management
         self.clear_btn = QPushButton(t("gcal.issues_clear", "오류 기록 지우기"))
@@ -408,7 +418,7 @@ class GCalSyncIssuesDialog(QDialog):
             )
         )
         self.clear_btn.clicked.connect(self.clear_selected_error)
-        btn_layout.addWidget(self.clear_btn)
+        selection_layout.addWidget(self.clear_btn)
 
         self.force_ignore_btn = QPushButton(t("gcal.issues_force_ignore", "동기화 포기"))
         self.force_ignore_btn.setIcon(_ic(ICON.STATUS_CANCELED))
@@ -421,8 +431,10 @@ class GCalSyncIssuesDialog(QDialog):
             )
         )
         self.force_ignore_btn.clicked.connect(self.force_ignore_selected)
-        btn_layout.addWidget(self.force_ignore_btn)
+        selection_layout.addWidget(self.force_ignore_btn)
+        selection_layout.addStretch(1)
 
+        btn_layout.addWidget(self.scan_orphan_btn)
         btn_layout.addStretch(1)
 
         # Group 3: Clean up
@@ -807,7 +819,7 @@ class GCalSyncIssuesDialog(QDialog):
         if not event_id:
             return
 
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("gcal.issues_delete_remote", "구글에서 삭제"),
             t(

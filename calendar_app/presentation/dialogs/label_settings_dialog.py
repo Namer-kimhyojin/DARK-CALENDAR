@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
 
 from calendar_app.domain import task_constants
 from calendar_app.infrastructure.i18n import t
+from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
 from calendar_app.presentation.dialogs.dialog_editor_styles import (
     build_editor_quick_button_style,
     build_editor_text_style,
@@ -1016,7 +1017,7 @@ class LabelSettingsDialog(QDialog):
         if idx < 0 or idx >= len(presets):
             return
         name = presets[idx]["name"]
-        reply = QMessageBox.question(
+        reply = question_destructive(
             self,
             t("dialog.label_settings.delete"),
             t("dialog.label_settings.delete_confirm", name=name),

@@ -6,6 +6,8 @@
 
 | 버전 | 일시(KST) | 유형 | 변경 내용 | 이벤트 ID |
 |---|---|---|---|---|
+| 5.8.5 | 2026-11-27T02:30:10.790053+09:00 | change | Dialogs: message boxes use the app font, delete confirmations name the action with a danger button and Cancel as default, font settings shows Apply as the primary button on a theme preview card, sync issue actions split into two readable rows, legacy button names mapped to the shared roles, widget manager title unified | `dialog-finish-20261127` |
+| 5.8.5 | 2026-11-27T01:39:21.825987+09:00 | change | Widget-only mode keeps the whole date in narrow windows by moving toolbar buttons into the more menu, and marks days with schedules by a dot in the week strip and month grid | `widget-mode-glance-20261127` |
 | 5.8.5 | 2026-11-27T00:47:08.513941+09:00 | change | Month chips wrap long titles onto a spare second line with the glyph after the title; empty side panels show a quiet note instead of a bordered card | `month-chip-two-line-titles-20261127` |
 | 5.8.5 | 2026-11-25T09:05:16.386936+09:00 | release | Patch: smoother Korean search typing, dock title bar leak fix, fewer settings reads per refresh, side panel outlines, faster startup | `release-5.8.5` |
 | 5.8.0 | 2026-11-25T09:05:04.697521+09:00 | change | Korean search typing no longer rebuilds panels mid-word; dock title bar leak fixed; theme settings read once per refresh; side panels outlined; calendar built once at startup | `change-20261125-search-panels-startup` |
