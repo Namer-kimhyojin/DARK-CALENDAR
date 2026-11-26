@@ -108,6 +108,8 @@ def _eager_reference(grid, selected):
         opacities=(tokens["_text_opacity"], tokens["_background_opacity"]),
         font_size=tokens["_font_size"],
     )
+    # Days with items carry the same dot and accessible name in both grids.
+    reference._marked_dates = grid._marked_dates
     reference.setSelectedDate(selected)
     state = _month_state(reference)
     reference.deleteLater()

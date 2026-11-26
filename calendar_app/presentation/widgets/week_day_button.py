@@ -18,12 +18,15 @@ class ModernWeekDayButton(QToolButton):
         self._tokens = {}
         self._today = False
         self._selected = False
+        self._marked = False
         self.setAttribute(Qt.WidgetAttribute.WA_Hover)
 
-    def configure(self, weekday, number, tokens, *, today=False, selected=False):
+    def configure(self, weekday, number, tokens, *, today=False, selected=False, marked=False):
         self._weekday, self._number = weekday, str(number)
         self._tokens = dict(tokens)
         self._today, self._selected = today, selected
+        # The dot means "this day has items"; today is shown by an outline.
+        self._marked = bool(marked)
         self.setText(f"{weekday}\n{number}")
         self.update()
 
@@ -62,6 +65,10 @@ class ModernWeekDayButton(QToolButton):
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.setPen(QPen(accent, 1.5))
             painter.drawRoundedRect(tile.adjusted(1, 1, -1, -1), 7, 7)
+        elif self._today and not self._selected:
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.setPen(QPen(accent, 1))
+            painter.drawRoundedRect(tile.adjusted(0.5, 0.5, -0.5, -0.5), 8, 8)
 
         weekday_area = QRectF(3, 4, max(1, self.width() - 6), max(1, self.height() * 0.31))
         number_area = QRectF(
@@ -76,8 +83,11 @@ class ModernWeekDayButton(QToolButton):
 
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(accent)
-        if self._today:
-            painter.drawEllipse(QRectF((self.width() - 3) / 2, self.height() - 7, 3, 3))
+        if self._marked:
+            if not self._selected:
+                painter.setBrush(secondary)
+            painter.drawEllipse(QRectF((self.width() - 4) / 2, self.height() - 8, 4, 4))
+            painter.setBrush(accent)
         if self._selected:
             line_width = min(18, max(6, self.width() * 0.4))
             painter.drawRoundedRect(

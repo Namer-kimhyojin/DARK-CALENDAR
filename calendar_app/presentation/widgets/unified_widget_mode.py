@@ -11,6 +11,7 @@ from PyQt6.QtCore import (
     QLocale,
     QPoint,
     QRect,
+    QRectF,
     QSize,
     Qt,
     QTime,
@@ -18,6 +19,7 @@ from PyQt6.QtCore import (
     pyqtSignal,
 )
 from PyQt6.QtGui import (
+    QColor,
     QContextMenuEvent,
     QFont,
     QKeySequence,
@@ -707,6 +709,37 @@ def _row_event_color(row) -> str | None:
         return None
 
 
+class _MonthDayButton(QToolButton):
+    """Month cell that marks days with items by a small dot under the number."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._marked = False
+        self._dot_color = QColor()
+
+    def set_marked(self, marked: bool, color: QColor) -> None:
+        marked = bool(marked)
+        if marked != self._marked or color != self._dot_color:
+            self._marked = marked
+            self._dot_color = QColor(color)
+            self.update()
+
+    def is_marked(self) -> bool:
+        return self._marked
+
+    def paintEvent(self, event) -> None:
+        super().paintEvent(event)
+        if not self._marked:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(self._dot_color)
+        size = 4.0
+        painter.drawEllipse(QRectF((self.width() - size) / 2, self.height() - size - 3, size, size))
+        painter.end()
+
+
 class _CompactMonthCalendar(QWidget):
     """Transparent six-week month grid using the widget's semantic tokens."""
 
@@ -780,9 +813,10 @@ class _CompactMonthCalendar(QWidget):
         self.day_grid.setContentsMargins(0, 0, 0, 0)
         self.day_grid.setHorizontalSpacing(2)
         self.day_grid.setVerticalSpacing(2)
-        self.day_buttons: list[QToolButton] = []
+        self.day_buttons: list[_MonthDayButton] = []
+        self._marked_dates: frozenset[str] = frozenset()
         for index in range(42):
-            button = QToolButton(self)
+            button = _MonthDayButton(self)
             button.setObjectName("unified_month_day")
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.clicked.connect(lambda _checked=False, idx=index: self._emit_clicked(idx))
@@ -799,6 +833,13 @@ class _CompactMonthCalendar(QWidget):
             return
         self._selected_date = QDate(selected)
         self.update_month(selected)
+
+    def set_marked_dates(self, marked) -> None:
+        """Days (yyyy-MM-dd) that have items; each gets a dot."""
+        marked = frozenset(marked)
+        if marked != self._marked_dates:
+            self._marked_dates = marked
+            self.update_month(self._selected_date, force=True)
 
     def set_theme_tokens(
         self,
@@ -974,6 +1015,17 @@ class _CompactMonthCalendar(QWidget):
             button.setStyleSheet(
                 self._day_stylesheet(day, current_month=selected.month(), today=today)
             )
+            marked = day.toString("yyyy-MM-dd") in self._marked_dates
+            button.set_marked(marked, self._dot_color(day, selected))
+            if marked:
+                button.setAccessibleName(
+                    f"{button.toolTip()} · {t('widget_mode.day_has_items', '항목 있음')}"
+                )
+
+    def _dot_color(self, day: QDate, selected: QDate) -> QColor:
+        tk = self._tokens
+        key = "accent_deep" if day == selected else "text_secondary"
+        return css_to_qcolor(tk.get(key, tk.get("text_secondary", "#71809a")))
 
 
 class CompactCalendarGrid(QWidget):
@@ -987,6 +1039,7 @@ class CompactCalendarGrid(QWidget):
         self._last_render_state = None
         self._display_mode = "week"
         self._selected_date = QDate.currentDate()
+        self._marked_dates: frozenset[str] = frozenset()
         self.setObjectName("unified_calendar_section")
         self._root_layout = QVBoxLayout(self)
         self._root_layout.setContentsMargins(0, 0, 0, 0)
@@ -1034,6 +1087,7 @@ class CompactCalendarGrid(QWidget):
             if self._month_theme is not None:
                 tokens, opacities, font_size = self._month_theme
                 month.set_theme_tokens(tokens, opacities=opacities, font_size=font_size)
+            month._marked_dates = self._marked_dates
             month.setSelectedDate(self._selected_date)
             month.set_render_deferred(self._display_mode != "month")
         return self._month_calendar
@@ -1123,6 +1177,16 @@ class CompactCalendarGrid(QWidget):
             if isinstance(date, QDate) and date.isValid():
                 self.dateClicked.emit(date)
 
+    def set_marked_dates(self, marked) -> None:
+        """Days (yyyy-MM-dd) with items: a dot in the week strip and the month grid."""
+        marked = frozenset(marked)
+        if marked == self._marked_dates:
+            return
+        self._marked_dates = marked
+        if self._month_calendar is not None:
+            self._month_calendar.set_marked_dates(marked)
+        self.update_grid(self._selected_date)
+
     def update_grid(self, selected_date: QDate | None = None) -> None:
         selected = (
             selected_date
@@ -1139,6 +1203,7 @@ class CompactCalendarGrid(QWidget):
             today.toString("yyyy-MM-dd"),
             week_start.toString("yyyy-MM-dd"),
             locale.name(),
+            self._marked_dates,
         )
         if state == self._last_render_state:
             return
@@ -1154,7 +1219,12 @@ class CompactCalendarGrid(QWidget):
                 day.dayOfWeek(), QLocale.FormatType.ShortFormat
             ).strip() or day.toString("ddd")
             button.configure(
-                weekday, day.day(), self._tokens, today=day == today, selected=day == selected
+                weekday,
+                day.day(),
+                self._tokens,
+                today=day == today,
+                selected=day == selected,
+                marked=day.toString("yyyy-MM-dd") in self._marked_dates,
             )
             button.setAccessibleName(_format_compact_date_with_weekday(day))
             button.setToolTip(_format_compact_date_with_weekday(day))
@@ -2515,6 +2585,32 @@ class UnifiedWidgetWindow(QWidget):
             )
             button.setMinimumWidth(32)
             button.setMaximumWidth(label_width if wide else 32)
+        self._fit_toolbar_date(wide, date_width)
+
+    # Icon buttons that leave the toolbar first when the date would not fit;
+    # the 더 보기 menu offers them instead (_add_toolbar_overflow_actions).
+    def _toolbar_overflow_order(self):
+        return (self.customize_btn, self.pin_btn, self.today_btn, self.restore_btn)
+
+    def _fit_toolbar_date(self, wide: bool, date_width: int) -> None:
+        """Keep the whole date readable: move icon buttons into 더 보기 instead."""
+        movable = self._toolbar_overflow_order()
+        hidden: list[QToolButton] = []
+        if not wide:
+            available = self.toolbar.width() or self.width()
+            spacing = self.toolbar.layout().spacing() if self.toolbar.layout() else 2
+            # prev, next and 더 보기 always stay; every button also takes a spacing.
+            fixed = 3 * (32 + spacing)
+            need = fixed + date_width + len(movable) * (32 + spacing)
+            for button in movable:
+                if need <= available:
+                    break
+                hidden.append(button)
+                need -= 32 + spacing
+        for button in movable:
+            button.setVisible(button not in hidden)
+        self._toolbar_overflow = tuple(hidden)
+        self.date_picker_btn.setMinimumWidth(0 if wide else min(date_width, 240))
 
     def _update_tab_order(self) -> None:
         controls = [
@@ -3126,6 +3222,30 @@ class UnifiedWidgetWindow(QWidget):
     def contextMenuEvent(self, event: QContextMenuEvent) -> None:
         self._open_menu(event.globalPos())
 
+    def _add_toolbar_overflow_actions(self, menu: QMenu, icon_color) -> None:
+        """Offer the toolbar buttons that a narrow window moved out of the toolbar."""
+        hidden = getattr(self, "_toolbar_overflow", ())
+        if not hidden:
+            return
+        entries = {
+            self.today_btn: (ICON.GOTO_TODAY, t("widget_mode.today", "오늘")),
+            self.pin_btn: (ICON.ALWAYS_ON_TOP, t("widget_mode.pin", "항상 위")),
+            self.customize_btn: (ICON.DISPLAY_STYLE, t("widget_mode.customize", "꾸미기")),
+            self.restore_btn: (ICON.CALENDAR, t("widget_mode.return_main", "메인 화면으로")),
+        }
+        # Same order as the toolbar, left to right.
+        for button in (self.restore_btn, self.today_btn, self.pin_btn, self.customize_btn):
+            if button not in hidden:
+                continue
+            icon_key, label = entries[button]
+            action = menu.addAction(_ic(icon_key, color=icon_color), label)
+            if button.isCheckable():
+                action.setCheckable(True)
+                action.setChecked(button.isChecked())
+            # click() keeps one code path: the toolbar button's own handler.
+            action.triggered.connect(lambda _checked=False, b=button: b.click())
+        menu.addSeparator()
+
     def _open_menu(self, global_pos) -> None:
         """Right-click / 더 보기 menu (2026-11-23 A안).
 
@@ -3138,6 +3258,7 @@ class UnifiedWidgetWindow(QWidget):
         icon_color = tokens.get("text_primary")
         menu = QMenu(self)
         menu.setStyleSheet(menu_qss)
+        self._add_toolbar_overflow_actions(menu, icon_color)
 
         directive_management_action = menu.addAction(
             _ic(ICON.DIRECTIVE, color=icon_color), t("menu.directive_status", "지시·협조 관리")
@@ -4270,6 +4391,41 @@ class UnifiedWidgetController:
             oldest_key = next(iter(self._items_cache))
             self._items_cache.pop(oldest_key, None)
 
+    def _marked_schedule_dates(self) -> frozenset[str]:
+        """Days in the cached calendar range that have schedules (yyyy-MM-dd)."""
+        from calendar_app.domain.widget_workspace import (
+            CALENDAR_SCOPE_KEY,
+            calendar_matches,
+            calendar_scope,
+        )
+
+        cache = getattr(self.main_window, "_latest_calendar_range_data", None)
+        first, last = self._cache_bounds(cache)
+        if not (first.isValid() and last.isValid()):
+            return frozenset()
+        selected_calendars = calendar_scope(self.main_window.settings.value(CALENDAR_SCOPE_KEY, ""))
+        marked: set[str] = set()
+        for row in cache.get("rows", []):
+            if not isinstance(row, dict) or not calendar_matches(row, selected_calendars):
+                continue
+            start_qd = _parse_qdate(row.get("deadline") or row.get("target_date"))
+            if not start_qd.isValid():
+                continue
+            end_qd = _parse_qdate(
+                row.get("end_date")
+                or row.get("end_time")
+                or row.get("deadline")
+                or row.get("target_date")
+            )
+            if not end_qd.isValid() or end_qd < start_qd:
+                end_qd = start_qd
+            day = max(start_qd, first)
+            stop = min(end_qd, last)
+            while day <= stop:
+                marked.add(day.toString("yyyy-MM-dd"))
+                day = day.addDays(1)
+        return frozenset(marked)
+
     def _schedule_rows_for_date(self, target: QDate) -> list[dict]:
         from calendar_app.domain.widget_workspace import (
             CALENDAR_SCOPE_KEY,
@@ -4496,6 +4652,7 @@ class UnifiedWidgetController:
         self.widget.apply_theme()
         target = self._current_date()
         self.widget.update_header(target)
+        self.widget.cal_grid.set_marked_dates(self._marked_schedule_dates())
         if not self._ensure_cache_coverage(target):
             if self.widget._data_state != "delayed":
                 self.widget.set_data_state("loading")

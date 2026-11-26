@@ -363,6 +363,9 @@ def test_small_window_large_font_keeps_controls_and_rows_separate(workspace, lay
         widget.customize_btn,
         widget.more_btn,
     ]
+    # A narrow toolbar moves some buttons into 더 보기; only shown ones can overlap.
+    controls = [control for control in controls if not control.isHidden()]
+    assert widget.date_picker_btn in controls
     assert all(
         not a.geometry().intersects(b.geometry())
         for a, b in zip(controls, controls[1:], strict=False)

@@ -199,6 +199,9 @@ def test_more_menu_groups_and_retains_management_actions(workspace):
         captured.extend(action.text() for action in menu.actions())
         return None
 
+    # Wide enough that every toolbar button is shown (narrow windows move some into the menu).
+    widget.resize(1080, 600)
+    widget._update_toolbar_labels()
     with patch("calendar_app.presentation.widgets.unified_widget_mode.QMenu.exec", new=execute):
         widget._open_menu(QPoint())
     # Work actions first, then the 창 관리 submenu; toolbar duplicates are gone.

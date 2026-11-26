@@ -4804,6 +4804,7 @@
     "customization_intro": "配置・外観・表示項目を変更し、プレビューで確認します。適用するまで現在のウィジェットは変わりません。",
     "customize": "カスタマイズ",
     "customize_help": "Change the layout, surface, clock and font",
+    "day_has_items": "項目あり",
     "density": "リストの密度",
     "density_comfortable": "ゆったり",
     "density_compact": "コンパクト",

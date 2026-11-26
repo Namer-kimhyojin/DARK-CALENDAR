@@ -303,6 +303,9 @@ def test_widget_menu_keeps_only_items_the_toolbar_lacks(window, monkeypatch):
         return None
 
     monkeypatch.setattr(QMenu, "exec", fake_exec)
+    # Wide enough that every toolbar button is shown (narrow windows move some into the menu).
+    widget.resize(1080, 600)
+    widget._update_toolbar_labels()
     widget._open_menu(widget.mapToGlobal(QPoint(10, 10)))
     top = captured["top"]
     assert len(top) <= 7
