@@ -936,8 +936,7 @@ def _build_panel_empty_state(message, action_label, action_handler):
         f"""
         QFrame#panel_empty_state {{
             background: transparent;
-            border: 1px solid {tokens.get("border_soft", "rgba(255,255,255,0.08)")};
-            border-radius: {tokens.get("radius_md", "8px")};
+            border: none;
         }}
         QLabel#panel_empty_message {{
             color: {tokens.get("text_muted", tokens.get("text_secondary", "#a8afbb"))};
@@ -947,9 +946,10 @@ def _build_panel_empty_state(message, action_label, action_handler):
         QPushButton#panel_empty_action {{
             color: {tokens.get("text_secondary", "#3f4650")};
             background: transparent;
-            border: 1px solid {tokens.get("border", "rgba(0,0,0,0.16)")};
+            border: 1px solid transparent;
             border-radius: {tokens.get("button_radius", "8px")};
-            padding: 4px 10px;
+            padding: 4px 6px;
+            margin-left: -6px;
             font-weight: 500;
         }}
         QPushButton#panel_empty_action:hover {{
@@ -963,14 +963,17 @@ def _build_panel_empty_state(message, action_label, action_handler):
         }}
         """
     )
+    # A quiet note instead of a bordered card: an empty list should not
+    # outweigh the calendar next to it. Message and action stack so a
+    # narrow dock never clips the action.
     layout = QVBoxLayout(frame)
-    layout.setContentsMargins(12, 12, 12, 12)
-    layout.setSpacing(9)
+    layout.setContentsMargins(4, 2, 0, 2)
+    layout.setSpacing(0)
 
     label = QLabel(message)
     label.setObjectName("panel_empty_message")
     label.setWordWrap(True)
-    label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
     label.setAccessibleName(message)
     layout.addWidget(label)
 
@@ -980,7 +983,7 @@ def _build_panel_empty_state(message, action_label, action_handler):
     button.setCursor(Qt.CursorShape.PointingHandCursor)
     button.setAccessibleName(action_label)
     button.clicked.connect(action_handler)
-    layout.addWidget(button, alignment=Qt.AlignmentFlag.AlignCenter)
+    layout.addWidget(button, 0, Qt.AlignmentFlag.AlignLeft)
     return frame
 
 

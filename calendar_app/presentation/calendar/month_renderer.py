@@ -1762,6 +1762,13 @@ def _assign_lane(start_col: int, end_col: int, lane_occupancy: list) -> int:
     return len(lane_occupancy) - 1
 
 
+# Month chip chrome around the title: container margins (3 + 3), title padding
+# (8 + 8) and the 3px colour strip, plus the cell border.
+_CHIP_HORIZONTAL_CHROME = 26
+# Room a trailing glyph takes from the title (glyph plus gap).
+_CHIP_GLYPH_ROOM = 21
+
+
 def render_calendar(app):
     focused = QApplication.focusWidget()
     restore_month_focus = bool(focused and focused.property("monthKeyboardCell"))
@@ -2673,6 +2680,18 @@ def render_calendar(app):
         total_event_slots = max(
             1, (max(0, week_height_hint - chrome_height - 8)) // event_slot_height
         )
+        # Text room inside one month chip: the cell minus the chip container,
+        # the title padding and the colour strip. 0 while the frame has no size.
+        chip_text_width = 0
+        if is_month_mode and cols:
+            center_width = (
+                getattr(app, "center_frame", QWidget()).width()
+                if hasattr(app, "center_frame")
+                else 0
+            )
+            if center_width > 0:
+                usable = center_width - day_margins.left() - day_margins.right()
+                chip_text_width = max(0, usable // cols - _CHIP_HORIZONTAL_CHROME)
 
         for _week_idx, week_dates in enumerate(weeks):
             week_start_qdate = week_dates[0]
@@ -3003,18 +3022,41 @@ def render_calendar(app):
                 ):
                     visible_single_tasks = visible_single_tasks[:-1]
 
+                remaining_single = len(tasks_for_col) - len(visible_single_tasks)
+                total_hidden = hidden_counts_by_col[c] + remaining_single
+                # Empty slots below the last chip let long titles take a second line.
+                spare_slots = (
+                    single_capacity - len(visible_single_tasks)
+                    if is_month_mode and total_hidden == 0
+                    else 0
+                )
+                extra_rows = 0
                 for idx, task in enumerate(visible_single_tasks):
                     title = str(task.get("name") or "").strip()
-                    row = event_base_row + multiday_rows + idx
+                    row = event_base_row + multiday_rows + idx + extra_rows
                     logger.debug(
                         "rendering task %s (%s) at r=%d c=%d", task.get("id"), title, row, c
                     )
                     btn = _build_task_button(task, title, False, True)
-                    btn.set_leading_icon(_task_glyph(task))
+                    glyph = _task_glyph(task)
+                    btn.set_leading_icon(glyph)
+                    row_span = 1
                     if is_month_mode:
                         # The title has priority over the time in narrow cells.
                         # Hover details retain time, priority and source information.
                         btn.set_title_time_hint(_month_start_time(task))
+                        title_metrics = QFontMetrics(btn.title_label.font())
+                        # The title leads; the glyph follows it and drops out first.
+                        btn.set_glyph_trailing(True, title_metrics.horizontalAdvance("가나다라"))
+                        if (
+                            spare_slots > 0
+                            and chip_text_width > 0
+                            and title_metrics.horizontalAdvance(title)
+                            > chip_text_width - (_CHIP_GLYPH_ROOM if glyph is not None else 0)
+                        ):
+                            btn.set_title_lines(2)
+                            row_span = 2
+                            spare_slots -= 1
                     install_hover_info(
                         btn, _build_single_task_tooltip_html(task, _tc), mode="inline_center"
                     )
@@ -3024,13 +3066,14 @@ def render_calendar(app):
                     vbox.setContentsMargins(3, 0, 3, 3)
                     vbox.setSpacing(0)
                     vbox.addWidget(btn)
+                    vbox.addStretch(1)
 
-                    week_grid.addWidget(container, row, c, 1, 1)
-                    if row > max_row_used:
-                        max_row_used = row
+                    week_grid.addWidget(container, row, c, row_span, 1)
+                    extra_rows += row_span - 1
+                    last_row = row + row_span - 1
+                    if last_row > max_row_used:
+                        max_row_used = last_row
 
-                remaining_single = len(tasks_for_col) - len(visible_single_tasks)
-                total_hidden = hidden_counts_by_col[c] + remaining_single
                 if total_hidden > 0:
                     more_btn = QPushButton(
                         t("calendar.more_count_short", "+{count}", count=total_hidden)
@@ -3049,7 +3092,9 @@ def render_calendar(app):
                     vbox.setContentsMargins(0, 0, 0, 0)  # 좌우 패딩 제거하여 정렬
                     vbox.addWidget(more_btn, 0, Qt.AlignmentFlag.AlignLeft)
 
-                    more_row = event_base_row + multiday_rows + len(visible_single_tasks)
+                    more_row = (
+                        event_base_row + multiday_rows + len(visible_single_tasks) + extra_rows
+                    )
                     week_grid.addWidget(container, more_row, c, 1, 1)
                     if more_row > max_row_used:
                         max_row_used = more_row

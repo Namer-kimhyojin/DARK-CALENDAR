@@ -348,6 +348,8 @@ class CalendarViewActionsMixin:
             font_size,
             # render_calendar sizes month and date-week rows from this height.
             center_frame.height() if center_frame is not None else 0,
+            # Month chips choose one or two title lines from the cell width.
+            (center_frame.width() // 24) if center_frame is not None else 0,
         )
 
     def load_center_panel(self, force=True):

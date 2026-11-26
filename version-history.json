@@ -34087,6 +34087,28 @@
         "Standalone.spec": "9f47035061604025c59b9ecbe1a53e3963c9543b257e0165ff1f93aa3106b5b2",
         "version_info.txt": "18b1c102e92f0e0f4bdad72853120cf425ff5eaa0b2876b314cc378a15b8a615"
       }
+    },
+    {
+      "id": "month-chip-two-line-titles-20261127",
+      "created_at": "2026-11-27T00:47:08.513941+09:00",
+      "kind": "change",
+      "previous_version": "5.8.5",
+      "version": "5.8.5",
+      "summary": "Month chips wrap long titles onto a spare second line with the glyph after the title; empty side panels show a quiet note instead of a bordered card",
+      "files": [
+        "calendar_app/presentation/calendar/month_renderer.py",
+        "calendar_app/presentation/main_window/calendar_view_actions.py",
+        "calendar_app/presentation/panels/side_panel_renderer.py",
+        "calendar_app/presentation/widgets/ui_components.py",
+        "tests/test_month_chip_titles.py"
+      ],
+      "scoped_hashes": {
+        "calendar_app/presentation/calendar/month_renderer.py": "1f535cb07d3a98c4ede87a6f730ec8617aea563e96288791dcc7fe69d28b202f",
+        "calendar_app/presentation/main_window/calendar_view_actions.py": "07cd4159cd0f6487c57c69b9de718ab63168929e20b371fadcbf53a6821a7771",
+        "calendar_app/presentation/panels/side_panel_renderer.py": "227825e8bf4cc04467696eb91bd569d79aadec7e882fd0340a5fc60533d3bec6",
+        "calendar_app/presentation/widgets/ui_components.py": "6d9c9d2bee4e786b1d980efd2d33f5d98fe465f04298028d414f944355b491ff",
+        "tests/test_month_chip_titles.py": "28735d753b327a8a7f1f99cdc92a55b4379be8279febfc0d29f60e44c14e7fa7"
+      }
     }
   ],
   "observed_inputs": {
@@ -34527,7 +34549,7 @@
     "calendar_app/presentation/calendar/__init__.py": "f9cbc8953d37a0bd3b111e7ec14dee464b1134c58b2cf260d9feff66be9a749a",
     "calendar_app/presentation/calendar/calendar_controls.py": "3bc390f18031be0332f7d0092cb0adebe66ae081a9b6ffb27418ebcdf992b42c",
     "calendar_app/presentation/calendar/month_navigation.py": "5d813a7e75ef4091085f199d171e1ec7429444c96aa33d9592d397a80a15d3e5",
-    "calendar_app/presentation/calendar/month_renderer.py": "c707038a177d28ea497b8da7e66f6edce21140455dce0c85c6b6640abd9f5d89",
+    "calendar_app/presentation/calendar/month_renderer.py": "1f535cb07d3a98c4ede87a6f730ec8617aea563e96288791dcc7fe69d28b202f",
     "calendar_app/presentation/calendar/selection_bar.py": "8ecfc8f22a66684705eeaa681245c64ffe04af63fbdc1deafa60758dccb43c27",
     "calendar_app/presentation/calendar/week_planner_controller.py": "e24e802ae9a0a94ec92701febb494d1b649970558efb46b4032dd313915b0988",
     "calendar_app/presentation/calendar/week_time_grid.py": "a9ca9571c4df00700eb06381541a43e2fcec4f4b3a2d4280a9a01b97486e91dd",
@@ -34592,7 +34614,7 @@
     "calendar_app/presentation/main_window/caldav_sync_controller.py": "7bfda78e0092c74eefa681939b6ae7928387ef16ed5d2e01575cc65608328680",
     "calendar_app/presentation/main_window/calendar_sync_actions.py": "759d2487e6c7dccce25703e76f0610aa6826987ace87ba9c2a89bc8e5eb569d1",
     "calendar_app/presentation/main_window/calendar_sync_coordinator.py": "30ee0084da5948a93a53dcc1c74cd421552f76488edf27400f0baa7013ddc017",
-    "calendar_app/presentation/main_window/calendar_view_actions.py": "8a3d560e564d7234a2b43615d1025d097e47daf9915c1617efeb4db8f14669e7",
+    "calendar_app/presentation/main_window/calendar_view_actions.py": "07cd4159cd0f6487c57c69b9de718ab63168929e20b371fadcbf53a6821a7771",
     "calendar_app/presentation/main_window/desktop_lock.py": "93e44e5bc86048376854cb1498d8f4cffa2e1a9b1966b5568f77918998cd1e48",
     "calendar_app/presentation/main_window/dock_factory.py": "acde5228a3f478c439f7642301893bc0ce926af296cf7d93c78ee6ccb1e4c4e0",
     "calendar_app/presentation/main_window/dock_sections/__init__.py": "0688f515e70c03b3d1803941105f7af956b75f3fa1d5ebea69f39bbcd25a0086",
@@ -34624,7 +34646,7 @@
     "calendar_app/presentation/main_window/window_shell_actions.py": "7658c23b26eb56a318a1671647abec144a8cfe61c6251cc75b5ef66778c0e93e",
     "calendar_app/presentation/main_window/window_ui_actions.py": "f56574a277b884b813e92e5c5ee685c76be6cef68b3cfcb88e7ee7489211de5a",
     "calendar_app/presentation/panels/__init__.py": "8728ae0813f764d061aae22856b3b347625d698f91ec487bca25463616af3cd9",
-    "calendar_app/presentation/panels/side_panel_renderer.py": "a4cb5e497ba6e837443124475277a9d37152197d910ceef14da9c5ec09d79a66",
+    "calendar_app/presentation/panels/side_panel_renderer.py": "227825e8bf4cc04467696eb91bd569d79aadec7e882fd0340a5fc60533d3bec6",
     "calendar_app/presentation/printing/__init__.py": "37b17cd9a45eae1bb58057fe80104d44f3bc72fadfa258a28853b406c0c7fb80",
     "calendar_app/presentation/printing/calendar_print_renderer.py": "77bddef7e7a91b819fe7f9e92e09a2f1c3305fe7ae1581844c0f3a8e293d5127",
     "calendar_app/presentation/splash_screen.py": "e387e2c1db3b72f3f24b5d14ef9c01162dda2c479b4a7a0c3166480c94df4411",
@@ -34686,7 +34708,7 @@
     "calendar_app/presentation/widgets/panel_widget_style.py": "328ae6932841dd5e40efdbe5973734010b7561591998378dad63da4e17562d06",
     "calendar_app/presentation/widgets/panel_widget_theme.py": "9fd1a51627433b0fc9127025c90ebf223eb5502c32120491acf40c4376aac701",
     "calendar_app/presentation/widgets/schedule_info.py": "4e052cda8a56981aeb23ceeea8ecfcccb179d2f7b2449274ba9140550934b8c7",
-    "calendar_app/presentation/widgets/ui_components.py": "949ca600f9705849a0ff0ac706a4c6743ff882e2016c87ec5a33f08040a3bf1d",
+    "calendar_app/presentation/widgets/ui_components.py": "6d9c9d2bee4e786b1d980efd2d33f5d98fe465f04298028d414f944355b491ff",
     "calendar_app/presentation/widgets/unified_widget_mode.py": "9c79398ff830a814d23584e62f7cf722c59e556b85b818a7e7726fd0ce2b9fda",
     "calendar_app/presentation/widgets/weather_asset_packs.py": "38458fb172f0439b5a63abdca88f2ecd23ef33b91d5ca72f56fdc24981251852",
     "calendar_app/presentation/widgets/weather_design_dialog.py": "d471499fee1033a6f50483641b539486f7e9abd2612346c5bd430a9d1f502627",

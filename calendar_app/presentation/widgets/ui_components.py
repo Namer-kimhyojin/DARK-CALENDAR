@@ -284,7 +284,13 @@ class _ChecklistTextLabel(QLabel):
 
 
 class _ElidingLabel(QLabel):
-    """Single-line label: optional time prefix, optional glyph, elided title."""
+    """Title label: optional time prefix, optional glyph, elided title.
+
+    One line by default. ``set_max_lines(2)`` lets a long title wrap onto a
+    second line (month cells with spare room). ``set_glyph_trailing`` moves
+    the glyph after the title so the title starts at the left edge, and drops
+    it when the cell is too narrow to show the title and the glyph together.
+    """
 
     _GLYPH_GAP = 5
 
@@ -293,6 +299,9 @@ class _ElidingLabel(QLabel):
         self._optional_prefix = ""
         self._prefix_color = None
         self._leading_icon = None
+        self._max_lines = 1
+        self._glyph_trailing = False
+        self._glyph_min_text_width = 0
 
     def set_optional_prefix(self, prefix: str, color=None):
         self._optional_prefix = prefix
@@ -306,11 +315,45 @@ class _ElidingLabel(QLabel):
     def leading_icon(self):
         return self._leading_icon
 
+    def set_max_lines(self, lines: int):
+        lines = max(1, min(2, int(lines)))
+        if lines != self._max_lines:
+            self._max_lines = lines
+            self.updateGeometry()
+            self.update()
+
+    def max_lines(self) -> int:
+        return self._max_lines
+
+    def set_glyph_trailing(self, trailing: bool, min_text_width: int = 0):
+        self._glyph_trailing = bool(trailing)
+        self._glyph_min_text_width = max(0, int(min_text_width))
+        self.update()
+
+    def sizeHint(self):
+        hint = super().sizeHint()
+        if self._max_lines > 1:
+            hint.setHeight(self.fontMetrics().lineSpacing() * self._max_lines + 2)
+        return hint
+
+    def minimumSizeHint(self):
+        hint = super().minimumSizeHint()
+        if self._max_lines > 1:
+            hint.setHeight(self.fontMetrics().lineSpacing() * self._max_lines + 2)
+        return hint
+
     def _glyph_size(self) -> int:
         return max(8, min(16, self.fontMetrics().ascent()))
 
-    def _reserved_glyph_width(self) -> int:
+    def _glyph_shown(self) -> bool:
         if self._leading_icon is None:
+            return False
+        if not self._glyph_trailing:
+            return True
+        return self.width() - self._glyph_size() - self._GLYPH_GAP >= self._glyph_min_text_width
+
+    def _reserved_glyph_width(self) -> int:
+        if not self._glyph_shown():
             return 0
         return self._glyph_size() + self._GLYPH_GAP
 
@@ -321,13 +364,34 @@ class _ElidingLabel(QLabel):
         prefixed = f"{self._optional_prefix} {self.text()}"
         return fm.horizontalAdvance(prefixed) + self._reserved_glyph_width() <= self.width()
 
-    def _display_text(self):
+    def _title_lines(self, width: int) -> list[str]:
+        """The title as at most ``max_lines`` lines, the last one elided."""
         fm = self.fontMetrics()
         text = self.text()
+        if self._max_lines < 2 or fm.horizontalAdvance(text) <= width:
+            return [fm.elidedText(text, Qt.TextElideMode.ElideRight, width)]
+        fit = 0
+        for index in range(1, len(text) + 1):
+            if fm.horizontalAdvance(text[:index]) > width:
+                break
+            fit = index
+        if fit == 0:
+            return [fm.elidedText(text, Qt.TextElideMode.ElideRight, width)]
+        # Korean titles read best broken between words, so break at the last
+        # space unless that would leave the first line nearly empty.
+        space = text.rfind(" ", 0, fit + 1)
+        cut = space if space > fit // 3 else fit
+        first = text[:cut].rstrip()
+        rest = text[cut:].lstrip()
+        if not rest:
+            return [first]
+        return [first, fm.elidedText(rest, Qt.TextElideMode.ElideRight, width)]
+
+    def _display_text(self):
         if self._prefix_fits():
-            return f"{self._optional_prefix} {text}"
+            return f"{self._optional_prefix} {self.text()}"
         width = max(0, self.width() - self._reserved_glyph_width())
-        return fm.elidedText(text, Qt.TextElideMode.ElideRight, width)
+        return "\n".join(self._title_lines(width))
 
     def paintEvent(self, _event):
         from PyQt6.QtCore import QRect
@@ -343,6 +407,9 @@ class _ElidingLabel(QLabel):
         text_color = self.palette().color(self.foregroundRole())
         align = int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         x = rect.left()
+        right = rect.right() + 1
+        glyph_shown = self._glyph_shown()
+        glyph = self._glyph_size()
 
         if self._prefix_fits():
             prefix_w = fm.horizontalAdvance(f"{self._optional_prefix} ")
@@ -354,18 +421,24 @@ class _ElidingLabel(QLabel):
             p.drawText(QRect(x, rect.top(), prefix_w, rect.height()), align, self._optional_prefix)
             p.setFont(self.font())
             x += prefix_w
-        if self._leading_icon is not None:
-            glyph = self._glyph_size()
+        if glyph_shown and not self._glyph_trailing:
             y = rect.top() + (rect.height() - glyph) // 2
             self._leading_icon.paint(p, QRect(x, y, glyph, glyph))
             x += glyph + self._GLYPH_GAP
+        if glyph_shown and self._glyph_trailing:
+            right -= glyph + self._GLYPH_GAP
+
+        remaining = max(0, right - x)
+        lines = self._title_lines(remaining)
+        line_h = fm.lineSpacing() if len(lines) > 1 else rect.height()
+        top = rect.top() + (rect.height() - line_h * len(lines)) // 2
         p.setPen(text_color)
-        remaining = max(0, rect.right() - x + 1)
-        p.drawText(
-            QRect(x, rect.top(), remaining, rect.height()),
-            align,
-            fm.elidedText(self.text(), Qt.TextElideMode.ElideRight, remaining),
-        )
+        for index, line in enumerate(lines):
+            p.drawText(QRect(x, top + index * line_h, remaining, line_h), align, line)
+        if glyph_shown and self._glyph_trailing:
+            first_line_h = fm.lineSpacing() if len(lines) > 1 else rect.height()
+            y = top + (first_line_h - glyph) // 2
+            self._leading_icon.paint(p, QRect(rect.right() + 1 - glyph, y, glyph, glyph))
         p.end()
 
 
@@ -1245,6 +1318,14 @@ class DraggableTaskButton(QFrame):
     def set_leading_icon(self, icon):
         """Show a priority/status/source glyph before the title."""
         self.title_label.set_leading_icon(icon)
+
+    def set_title_lines(self, lines: int):
+        """Allow the title to wrap onto a second line (month cells with spare room)."""
+        self.title_label.set_max_lines(lines)
+
+    def set_glyph_trailing(self, trailing: bool, min_text_width: int = 0):
+        """Put the glyph after the title; hide it when the title would get too narrow."""
+        self.title_label.set_glyph_trailing(trailing, min_text_width)
 
     def set_multiday_segment_shape(self, left_open=False, right_open=False):
         left_open = bool(left_open)
