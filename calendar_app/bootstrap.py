@@ -42,6 +42,7 @@ from calendar_app.infrastructure.runtime.crash_bootstrap import (
     show_database_startup_error as _show_database_startup_error,
 )
 from calendar_app.infrastructure.runtime.qt_startup_options import resolve_qt_startup_options
+from calendar_app.shared.font_weight_policy import enable_semibold_as_bold
 from calendar_app.shared.typography import DEFAULT_UI_FONT
 from calendar_app.shared.value_parsers import as_int
 
@@ -400,6 +401,9 @@ def run(overlay_cls=None, build_ui_font=None) -> int:
         startup_options.source,
         startup_options.reason,
     )
+    # GDI cannot reach separate semibold faces; draw 600 as bold before any
+    # splash, font metric or stylesheet uses it.
+    enable_semibold_as_bold(startup_options.font_engine == "gdi")
     QCoreApplication.setOrganizationName("kimhyojin")
     QCoreApplication.setApplicationName(APP_NAME)
 

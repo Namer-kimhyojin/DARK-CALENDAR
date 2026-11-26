@@ -47,6 +47,7 @@ from calendar_app.presentation.widgets.keydeck.resources import (
     pattern_image,
     source_image,
 )
+from calendar_app.shared.font_weight_policy import adjust_font_weight
 from calendar_app.shared.typography import DEFAULT_UI_FONT, ui_font_families
 
 _NON_WINDOWS_CJK_FAMILIES = ("Apple SD Gothic Neo", "Noto Sans CJK KR")
@@ -150,7 +151,7 @@ def legend_font(pixel_size: float, weight: str = "bold") -> QFont:
     font = QFont()
     font.setFamilies(_font_families())
     font.setPixelSize(max(6, int(round(pixel_size))))
-    font.setWeight(_WEIGHTS.get(weight, QFont.Weight.Bold))
+    font.setWeight(adjust_font_weight(_WEIGHTS.get(weight, QFont.Weight.Bold)))
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     return font
 

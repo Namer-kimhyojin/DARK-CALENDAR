@@ -7,6 +7,8 @@ import math
 from PyQt6.QtCore import QLocale, QSettings
 from PyQt6.QtGui import QFont, QFontMetricsF, QGuiApplication
 
+from calendar_app.shared.font_weight_policy import semibold_weight
+
 DEFAULT_FONT_PT = 11
 # The UI font used when the user never chose one. A Korean font here would draw
 # Vietnamese, Turkish, Chinese, Japanese and Arabic text with mixed fallback glyphs.
@@ -139,6 +141,6 @@ def control_content_height(
             family = str(settings.value("font_family", font.family()) or font.family())
             font.setFamily(family)
         font.setPixelSize(max(1, int(font_px)))
-        font.setWeight(QFont.Weight.DemiBold)
+        font.setWeight(semibold_weight())
         text_height = math.ceil(QFontMetricsF(font).height())
     return max(text_height, int(minimum_outer) - 2 * int(padding_y) - 2)

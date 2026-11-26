@@ -29,6 +29,7 @@ from calendar_app.presentation.widgets.widget_graphic_catalog import (
     COLLECTIONS,
     graphic_collection,
 )
+from calendar_app.shared.font_weight_policy import semibold_weight
 from calendar_app.shared.typography import DEFAULT_UI_FONT, ui_font_families
 
 
@@ -288,7 +289,7 @@ class WidgetGraphicSurface(QWidget):
         font = QFont(self.family)
         font.setFamilies(ui_font_families(self.family))
         font.setPixelSize(max(6, round(size * self.text_scale)))
-        font.setWeight(QFont.Weight.DemiBold if bold else QFont.Weight.Normal)
+        font.setWeight(semibold_weight() if bold else QFont.Weight.Normal)
         return font
 
     def _ink(self, color: str, opacity=1.0) -> QColor:

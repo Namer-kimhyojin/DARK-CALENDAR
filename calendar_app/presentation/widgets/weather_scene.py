@@ -39,6 +39,7 @@ from calendar_app.presentation.widgets.weather_asset_packs import (
     weather_condition_id,
 )
 from calendar_app.presentation.widgets.weather_designs import GIF_WEATHER_SCENE_ID
+from calendar_app.shared.font_weight_policy import semibold_weight
 
 SCENE_IDS = ("air_atmosphere", "soft_object", "editorial_mono", GIF_WEATHER_SCENE_ID)
 _ART_CACHE: OrderedDict[tuple, QPixmap] = OrderedDict()
@@ -358,7 +359,7 @@ class WeatherSceneSurface(QWidget):
     def _font(self, size: float, bold=False) -> QFont:
         font = QFont(self.family)
         font.setPixelSize(max(8, round(size * self.text_scale)))
-        font.setWeight(QFont.Weight.DemiBold if bold else QFont.Weight.Normal)
+        font.setWeight(semibold_weight() if bold else QFont.Weight.Normal)
         return font
 
     def _text(self, painter, text, x, baseline, size, color, *, bold=False, width=None):

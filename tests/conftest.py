@@ -88,6 +88,11 @@ def pytest_runtest_setup(item):
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_teardown(item, nextitem):
     yield
+    # bootstrap.run() under a GDI startup option patches the stylesheet setters
+    # process-wide; later tests assert the plain 600 weights.
+    policy = sys.modules.get("calendar_app.shared.font_weight_policy")
+    if policy is not None:
+        policy.enable_semibold_as_bold(False)
     # Windows a test leaves in reference cycles (closed but never deleted) are freed
     # by the cyclic GC at an arbitrary later moment. Their destroyed slots then run,
     # and one that raised (dialog_lifetime) ended the run inside another module's

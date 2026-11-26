@@ -30,6 +30,7 @@ from calendar_app.shared.calendar_display_settings import (
     weekday_display_flags,
 )
 from calendar_app.shared.color_utils import contrast_safe_color
+from calendar_app.shared.font_weight_policy import semibold_weight
 from calendar_app.shared.typography import get_typography_scale
 from calendar_app.shared.ui_tokens import get_ui_tokens
 
@@ -721,7 +722,7 @@ class WeekTimeGrid(QWidget):
                     date_y += caption_metrics.height() + 2
                 number = self._role_font(
                     "section",
-                    weight=QFont.Weight.DemiBold if current or selected else QFont.Weight.Medium,
+                    weight=semibold_weight() if current or selected else QFont.Weight.Medium,
                 )
                 painter.setFont(number)
                 painter.setPen(active_text if current or selected else primary)
@@ -877,7 +878,7 @@ class WeekTimeGrid(QWidget):
             if completed
             else self._color("text_primary")
         )
-        font = self._role_font(weight=QFont.Weight.DemiBold)
+        font = self._role_font(weight=semibold_weight())
         font.setStrikeOut(completed)
         painter.setFont(font)
         title = str(

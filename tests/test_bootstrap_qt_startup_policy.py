@@ -238,3 +238,22 @@ def test_policy_integration_preserves_failure_boundaries_and_cleanup(failure):
         startup.finalize.assert_called_once_with(
             startup.app, startup.window if failure == "show" else None
         )
+
+
+@pytest.mark.parametrize(
+    ("engine", "expected"), [("gdi", True), ("directwrite", False), (None, False)]
+)
+def test_semibold_as_bold_follows_the_gdi_engine_before_qapplication(engine, expected):
+    options = QtStartupOptions(("AirCalendar.exe",), engine, "fixture", "fixture")
+    seen = []
+    with (
+        _startup() as startup,
+        patch.object(bootstrap, "resolve_qt_startup_options", return_value=options),
+        patch.object(
+            bootstrap,
+            "enable_semibold_as_bold",
+            side_effect=lambda enabled: seen.append((enabled, list(startup.events))),
+        ),
+    ):
+        assert bootstrap.run(overlay_cls=startup.overlay, build_ui_font=Mock()) == 0
+    assert seen == [(expected, [])]

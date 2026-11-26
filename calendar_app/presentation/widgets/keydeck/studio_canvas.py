@@ -22,6 +22,7 @@ from calendar_app.presentation.widgets.keydeck.model import (
     settle_layout,
     snap_u,
 )
+from calendar_app.shared.font_weight_policy import semibold_weight
 
 SELECTION_COLOR = "#3aa0ff"
 _HANDLE = 8.0
@@ -423,7 +424,7 @@ class StudioCanvas(KeyDeckCanvas):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         font = QFont(self.font())
         font.setPixelSize(12)
-        font.setWeight(QFont.Weight.DemiBold)
+        font.setWeight(semibold_weight())
         painter.setFont(font)
         width = QFontMetricsF(font).horizontalAdvance(text) + 28
         pill = QRectF((self.width() - width) / 2.0, 10.0, width, 26.0)

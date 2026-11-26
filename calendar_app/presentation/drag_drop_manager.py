@@ -18,6 +18,7 @@ from PyQt6.QtGui import (
 
 from calendar_app.infrastructure import task_drop_service
 from calendar_app.infrastructure.db import task_repo
+from calendar_app.shared.font_weight_policy import semibold_weight
 from calendar_app.shared.typography import fitted_text_width
 
 # The hint line fits Korean in 137px. Longer translations (vi 169px at 8pt) widen
@@ -153,7 +154,7 @@ def build_task_drag_pixmap(task_ids, task_map=None):
     else:
         title = t("drag.count_title", "{count}개 일정", count=count)
 
-    title_font = _drag_font(11, QFont.Weight.DemiBold)
+    title_font = _drag_font(11, semibold_weight())
     title_metrics = QFontMetrics(title_font)
     title = title_metrics.elidedText(title, Qt.TextElideMode.ElideRight, 142)
     painter.setFont(title_font)

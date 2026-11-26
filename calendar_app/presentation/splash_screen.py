@@ -22,6 +22,7 @@ from calendar_app.infrastructure.i18n import t
 from calendar_app.presentation.dialogs.dialog_styles import get_dialog_theme_tokens
 from calendar_app.shared.brand_assets import brand_mark_pixmap
 from calendar_app.shared.color_utils import composite_color, contrast_safe_color, parse_css_color
+from calendar_app.shared.font_weight_policy import semibold_weight
 from calendar_app.shared.typography import DEFAULT_UI_FONT, ui_text_families
 
 _COMPLETE_HOLD_MS = 100  # hold after reaching 100%
@@ -259,7 +260,7 @@ class SplashScreen(QWidget):
             painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
             painter.drawPixmap(28, 31, 64, 64, self._icon)
         painter.setPen(parse_css_color(tokens["text_primary"]))
-        painter.setFont(QFont(DEFAULT_UI_FONT, 22, QFont.Weight.DemiBold))
+        painter.setFont(QFont(DEFAULT_UI_FONT, 22, semibold_weight()))
         painter.drawText(
             QRectF(108, 32, self.W - 136, 40),
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -276,7 +277,7 @@ class SplashScreen(QWidget):
         painter.setPen(QPen(parse_css_color(tokens["border_soft"]), 1.0))
         painter.drawLine(28, 114, self.W - 28, 114)
 
-        painter.setFont(self._text_font(14, QFont.Weight.DemiBold))
+        painter.setFont(self._text_font(14, semibold_weight()))
         painter.setPen(parse_css_color(tokens["text_primary"]))
         metrics = QFontMetrics(painter.font())
         headline = metrics.elidedText(self._headline_text, Qt.TextElideMode.ElideRight, self.W - 56)
@@ -298,7 +299,7 @@ class SplashScreen(QWidget):
         )
 
         painter.setPen(parse_css_color(tokens["text_muted"]))
-        painter.setFont(QFont(DEFAULT_UI_FONT, 10, QFont.Weight.DemiBold))
+        painter.setFont(QFont(DEFAULT_UI_FONT, 10, semibold_weight()))
         painter.drawText(
             QRectF(28, 205, self.W - 56, 20),
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
