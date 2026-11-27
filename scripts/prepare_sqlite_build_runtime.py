@@ -235,7 +235,15 @@ def _validate_runtime(directory: Path, lock: dict, pin: dict, inputs: dict) -> d
     return report
 
 
-def prepare(directory: Path, architecture: str, *, check_only: bool = False) -> dict:
+def prepare(
+    directory: Path, architecture: str, *, check_only: bool = False, smoke_reused: bool = True
+) -> dict:
+    """Create or reuse the private runtime; ``smoke_reused=False`` is the source-launch path.
+
+    A runtime is published only after both smoke runs pass, and every reuse re-checks
+    each copied file hash and the SQLite DLL the runtime actually loads. Builds keep
+    the default and repeat the smoke runs; source launches skip them on reuse.
+    """
     lock = _read_json(LOCK)
     pin = _pin(lock, architecture)
     if verifier._host_architecture() != architecture:
@@ -287,8 +295,11 @@ def prepare(directory: Path, architecture: str, *, check_only: bool = False) -> 
                 # TemporaryDirectory must not clean the renamed destination.
                 staging.mkdir()
     report = _validate_runtime(directory, lock, pin, inputs)
-    imports = _run_json(directory / "python.exe", ["-c", _IMPORT_SMOKE])
-    smoke = _run_json(directory / "python.exe", ["-c", _SMOKE])
+    if reused and not smoke_reused:
+        imports = smoke = {"skipped": "passed before this runtime was published"}
+    else:
+        imports = _run_json(directory / "python.exe", ["-c", _IMPORT_SMOKE])
+        smoke = _run_json(directory / "python.exe", ["-c", _SMOKE])
     return {
         "passed": True,
         "reused": reused,

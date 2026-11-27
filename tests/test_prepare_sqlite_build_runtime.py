@@ -222,3 +222,42 @@ def test_synthetic_wal_smoke_is_valid_python_and_never_uses_user_profile_paths()
     assert "TemporaryDirectory" in preparation._SMOKE
     assert "APPDATA" not in preparation._SMOKE
     assert "PRAGMA integrity_check" in preparation._SMOKE
+
+
+def _reused_runtime(tmp_path, monkeypatch):
+    inputs = {"python_version": "synthetic"}
+    input_id = hashlib.sha256(
+        json.dumps(inputs, sort_keys=True).encode("utf-8", errors="strict")
+    ).hexdigest()[:24]
+    cache = tmp_path / "runtime cache"
+    (cache / input_id).mkdir(parents=True)
+    (cache / input_id / preparation.RECEIPT).write_text("{}", encoding="utf-8", errors="strict")
+    validated, smoke_runs = [], []
+    monkeypatch.setattr(preparation, "_read_json", lambda _path: {})
+    monkeypatch.setattr(preparation, "_pin", lambda _lock, _arch: {})
+    monkeypatch.setattr(preparation.verifier, "_host_architecture", lambda: "x64")
+    monkeypatch.setattr(preparation, "_inputs", lambda _lock: (inputs, [], tmp_path))
+    monkeypatch.setattr(
+        preparation, "_validate_runtime", lambda *args: validated.append(args) or {"ok": True}
+    )
+    monkeypatch.setattr(
+        preparation, "_run_json", lambda _python, args: smoke_runs.append(args) or {"passed": True}
+    )
+    monkeypatch.setattr(preparation, "_download", lambda _pin: pytest.fail("no download on reuse"))
+    return cache, validated, smoke_runs
+
+
+def test_source_launch_reuse_keeps_file_and_dll_checks_but_skips_smoke_runs(tmp_path, monkeypatch):
+    cache, validated, smoke_runs = _reused_runtime(tmp_path, monkeypatch)
+    report = preparation.prepare(cache, "x64", smoke_reused=False)
+    assert report["passed"] is True and report["reused"] is True
+    assert len(validated) == 1
+    assert smoke_runs == []
+    assert "skipped" in report["synthetic_wal_smoke"]
+
+
+def test_build_reuse_still_repeats_both_smoke_runs(tmp_path, monkeypatch):
+    cache, validated, smoke_runs = _reused_runtime(tmp_path, monkeypatch)
+    report = preparation.prepare(cache, "x64")
+    assert report["reused"] is True and len(validated) == 1
+    assert [args[1] for args in smoke_runs] == [preparation._IMPORT_SMOKE, preparation._SMOKE]

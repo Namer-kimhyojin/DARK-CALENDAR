@@ -58,16 +58,8 @@ _STARTUP_PHASE_SPECS = (
     ("starting_ui", 5, False),
     ("ready", 1, False),
 )
-_STARTUP_PHASE_MIN_MS = {
-    "preparing_runtime": 40,
-    "loading_ui_modules": 80,
-    "loading_font": 30,
-    "initializing_db": 80,
-    "migrating_data": 50,
-    "loading_labels": 20,
-    "starting_ui": 120,
-    "ready": 80,
-}
+# Phases end as soon as their work does: the splash stays up until the main
+# window's first paint and animates its own finish, so no phase is held open.
 _STARTUP_PHASE_SOFT_CAP_RATIO = 0.84
 
 
@@ -257,20 +249,7 @@ def _advance_phase_progress(progress: float, soft_cap: float) -> float:
     return min(soft_cap, progress + step)
 
 
-def _settle_splash_phase(
-    app: QApplication,
-    splash,
-    *,
-    text: str,
-    progress: float,
-    end: float,
-    started_at: float,
-    min_duration_ms: int,
-) -> None:
-    min_duration_s = max(0, int(min_duration_ms)) / 1000.0
-    while time.monotonic() - started_at < min_duration_s:
-        app.processEvents()
-        time.sleep(0.012)
+def _settle_splash_phase(app: QApplication, splash, *, text: str, end: float) -> None:
     splash.set_status(text, end)
     app.processEvents()
 
@@ -284,37 +263,19 @@ def _run_splash_phase(
     end: float,
     work=None,
     threaded: bool = True,
-    min_duration_ms: int = 0,
 ):
-    started_at = time.monotonic()
     progress = max(0.0, start)
     soft_cap = _phase_soft_cap(start, end)
     splash.set_status(text, progress)
     app.processEvents()
 
     if work is None:
-        _settle_splash_phase(
-            app,
-            splash,
-            text=text,
-            progress=progress,
-            end=end,
-            started_at=started_at,
-            min_duration_ms=min_duration_ms,
-        )
+        _settle_splash_phase(app, splash, text=text, end=end)
         return None
 
     if not threaded:
         result = work()
-        _settle_splash_phase(
-            app,
-            splash,
-            text=text,
-            progress=progress,
-            end=end,
-            started_at=started_at,
-            min_duration_ms=min_duration_ms,
-        )
+        _settle_splash_phase(app, splash, text=text, end=end)
         return result
 
     state = {"result": None, "exc": None, "tb": None}
@@ -335,15 +296,7 @@ def _run_splash_phase(
         thread.join(0.015)
         time.sleep(0.005)
 
-    _settle_splash_phase(
-        app,
-        splash,
-        text=text,
-        progress=progress,
-        end=end,
-        started_at=started_at,
-        min_duration_ms=min_duration_ms,
-    )
+    _settle_splash_phase(app, splash, text=text, end=end)
     if state["exc"] is not None:
         raise state["exc"].with_traceback(state["tb"])
     return state["result"]
@@ -570,7 +523,6 @@ def run(overlay_cls=None, build_ui_font=None) -> int:
                 end=end,
                 work=phase.get("work"),
                 threaded=threaded,
-                min_duration_ms=_STARTUP_PHASE_MIN_MS.get(phase_name, 0),
             )
 
         window = window_box["window"]

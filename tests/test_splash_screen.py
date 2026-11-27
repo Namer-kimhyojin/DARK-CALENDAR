@@ -2,18 +2,20 @@
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PyQt6.QtWidgets import QApplication
 
 from calendar_app.bootstrap import (
-    _STARTUP_PHASE_MIN_MS,
+    _STARTUP_PHASE_SPECS,
     _advance_phase_progress,
     _build_startup_phase_ranges,
     _phase_soft_cap,
+    _run_splash_phase,
 )
 from calendar_app.presentation.splash_screen import SplashScreen
 
@@ -122,8 +124,27 @@ class SplashScreenTests(unittest.TestCase):
         self.assertLess(progress, 0.6)
         self.assertAlmostEqual(progress, soft_cap, places=3)
 
-    def test_startup_phase_minimum_holds_stay_below_one_second(self):
-        self.assertLess(sum(_STARTUP_PHASE_MIN_MS.values()), 1000)
+    def test_startup_phases_end_when_their_work_ends(self):
+        statuses = []
+        splash = Mock()
+        splash.set_status.side_effect = lambda text, progress: statuses.append(progress)
+        ranges = _build_startup_phase_ranges()
+        started = time.monotonic()
+        for name, _weight, threaded in _STARTUP_PHASE_SPECS:
+            start, end = ranges[name]
+            result = _run_splash_phase(
+                self._app,
+                splash,
+                text=name,
+                start=start,
+                end=end,
+                work=(lambda phase=name: phase) if name != "ready" else None,
+                threaded=threaded,
+            )
+            self.assertEqual(result, None if name == "ready" else name)
+        # The old per-phase holds added about 0.5 s; finished work now moves on.
+        self.assertLess(time.monotonic() - started, 0.25)
+        self.assertEqual(statuses[-1], 1.0)
 
     def test_finish_hold_starts_only_after_progress_reaches_one(self):
         splash = SplashScreen()

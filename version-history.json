@@ -34469,6 +34469,34 @@
         "calendar_app/presentation/panels/side_panel_renderer.py": "4bbd6404fded6242d72b0be84f8bc8fa3440646a6755fdf1c31469ee76283552",
         "calendar_app/shared/icon_map.py": "ab8cebfdb5b778e9fbbf8e805a182bc700c44fd25f2d7a5db0fb11e325d9853e"
       }
+    },
+    {
+      "id": "startup-time-trim-20261127",
+      "created_at": "2026-11-27T14:16:17.904522+09:00",
+      "kind": "change",
+      "previous_version": "5.8.5",
+      "version": "5.8.5",
+      "summary": "Startup: dev launcher skips repeated smoke runs on a verified runtime; splash phases no longer hold minimum durations",
+      "files": [
+        "TASKS.md",
+        "calendar_app/bootstrap.py",
+        "docs/maintenance/startup-performance-20261127.md",
+        "scripts/prepare_sqlite_build_runtime.py",
+        "scripts/run_development.py",
+        "tests/test_prepare_sqlite_build_runtime.py",
+        "tests/test_run_development.py",
+        "tests/test_splash_screen.py"
+      ],
+      "scoped_hashes": {
+        "TASKS.md": "c0e7f2fe77712c1e2cdf12f2f2b582a740b3e735f183642183c6138acc248ed7",
+        "calendar_app/bootstrap.py": "60b7809bd4a0ccab8c32156a279870cf93003d9d24531cfb90ed112f41a07bf5",
+        "docs/maintenance/startup-performance-20261127.md": "52bd9579f367498bbe5931d31c2c0953c84649da037111e469a70ea3661554e1",
+        "scripts/prepare_sqlite_build_runtime.py": "7c8b3ab2eef6b501df220bec080f33c85cf85513852266e10576d7c0a84fea69",
+        "scripts/run_development.py": "9541d5fc6b8fcdf25791463edd6e55fe84db3e908b89c2626f282762bc57f0b1",
+        "tests/test_prepare_sqlite_build_runtime.py": "700dee2ae3d361fb02c22341ee122ce2097171ee977fbffbc9fffa54bd637ab3",
+        "tests/test_run_development.py": "f3f6e204310482a86b6d2497e2e0a9e58b5c83be1802d5343afce0a89ae10a40",
+        "tests/test_splash_screen.py": "48d448875ba6cb45de2b5d7f29664ab5be9cf5335ff510a87208216fc6dcbe6e"
+      }
     }
   ],
   "observed_inputs": {
@@ -34812,7 +34840,7 @@
     "calendar_app/application/task_management_usecases.py": "e8f118db96bc6b4de44dc28d7f39f30fdb1dcb5825b7cd4ba7f77d39384e39f7",
     "calendar_app/application/task_usecases.py": "73f330d5d4e471d91b63a9b6b0ce0c89b573a10eb15ee89911eff258cf575431",
     "calendar_app/application/week_planner_usecases.py": "b92ea3f7c37d95b195cd57b1f4fdf2004a7999ff413565a7cf27ae771da35b5f",
-    "calendar_app/bootstrap.py": "ba672198313872f2486aa5d3e418d2985b48bbfb1e9fd11fc2fafccc88859156",
+    "calendar_app/bootstrap.py": "60b7809bd4a0ccab8c32156a279870cf93003d9d24531cfb90ed112f41a07bf5",
     "calendar_app/domain/__init__.py": "42f84a2ba28b3ad4dca6aa0db3c1345909123f9fef12eac2fdb014dbb5e55961",
     "calendar_app/domain/beatmaker_looper.py": "eec792f75adeb4c691e3dbc0f563f17d26194a142496948778894a7d68b91128",
     "calendar_app/domain/beatmaker_recording.py": "9e5a7e16777610155d3d1b43c426c5c06b752bd3578904755b5c855062920d50",
@@ -35183,12 +35211,12 @@
     "scripts/native_exception_observer.py": "fa1bd6afacf182c6d174c60aa03da82b2a4dbddbeec6648a12d5059df8802480",
     "scripts/native_release_smoke.py": "c6619b50760a2cb0b7efe7f2024f0e44857ed99910675bf6bf23f75b28c79082",
     "scripts/prepare_native_smoke_baseline.py": "6b0b252336a84c8b8ea7d6227df5cfbfe39e4020be2a36602cad958c7102a2d4",
-    "scripts/prepare_sqlite_build_runtime.py": "1dedc0d6e7328de5d6c17f8f350c762a26088d05515e93008bc75a5749b6732b",
+    "scripts/prepare_sqlite_build_runtime.py": "7c8b3ab2eef6b501df220bec080f33c85cf85513852266e10576d7c0a84fea69",
     "scripts/release_compliance.py": "24e609076c2093bf3e26f47aeb15e4751a344cad3713c8e881513524ec0e49f6",
     "scripts/render_launcher_deck_preview.py": "0a5a1075fdf0eeb171aed93a6ceef96086eb18f37e924d78fffb4ace379be2bb",
     "scripts/render_widget_visual_upgrade_preview.py": "10ab6eaaa79d60961735d72da8e37a82806a743251c165b0e10971d1fc9ee8e0",
     "scripts/reset_release_state.py": "35f6aa8411394f37f3422cdaba97b48989eaa274a714d216029657afec0dcbdb",
-    "scripts/run_development.py": "1e4f490c67bfc8089645922c3d127b0fafc8f7ae5c2ca047d32e8824a7736b6d",
+    "scripts/run_development.py": "9541d5fc6b8fcdf25791463edd6e55fe84db3e908b89c2626f282762bc57f0b1",
     "scripts/run_encoding_guard.py": "62bf1aa40cef15b4f6338956dd50dc267b9edbc619b3bd902fba0b9cdf72916b",
     "scripts/run_quality_gate.py": "0bb32661cde69f98bb5cb40afb13f6a17b4cd60e2c358835d84bdf05993fc199",
     "scripts/sqlite-runtime-lock.json": "47a19778955bb30901df93e7ed130c6de0e6c070b0b41fba7ef4e7b2bfbb02dd",

@@ -28,7 +28,7 @@ def test_delegates_source_arguments_and_working_directory_to_verified_runtime(en
     root, python, prepare, child = environment
     arguments = ["--example", "한글 값", "value with spaces", "literal%value"]
     assert launcher.main(arguments) == 0
-    prepare.assert_called_once_with(root / "build/python-sqlite-x64", "x64")
+    prepare.assert_called_once_with(root / "build/python-sqlite-x64", "x64", smoke_reused=False)
     child.assert_called_once_with([str(python), str(root / "main.py"), *arguments], cwd=root)
     assert python.read_bytes() == b"synthetic executable, never run"
 

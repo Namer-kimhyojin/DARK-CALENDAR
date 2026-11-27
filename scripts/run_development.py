@@ -24,8 +24,10 @@ def main(argv=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
     try:
         architecture = _host_architecture()
+        # A reused runtime passed its smoke runs when it was built; the file and
+        # loaded-DLL checks still run on every launch (about 2 s saved per start).
         prepared = prepare_sqlite_build_runtime.prepare(
-            ROOT / "build" / f"python-sqlite-{architecture}", architecture
+            ROOT / "build" / f"python-sqlite-{architecture}", architecture, smoke_reused=False
         )
         if prepared.get("passed") is not True:
             raise RuntimeError("Private SQLite runtime verification did not pass")
