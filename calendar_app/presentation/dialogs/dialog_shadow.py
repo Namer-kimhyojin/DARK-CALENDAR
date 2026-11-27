@@ -2,7 +2,7 @@
 """A noninteractive outer shadow that leaves each dialog's client layout intact."""
 
 from dataclasses import dataclass
-from math import ceil
+from math import ceil, sqrt
 
 from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QRectF, Qt
@@ -15,6 +15,7 @@ from calendar_app.presentation.dialogs.dialog_lifetime import (
     owning_dialog,
 )
 from calendar_app.shared.app_lifecycle import is_app_exiting
+from calendar_app.shared.color_utils import composite_color, contrast_ratio, parse_css_color
 
 _SPREAD = 28
 _OFFSET_Y = 0
@@ -31,17 +32,16 @@ class ShadowStyle:
     color: tuple[int, int, int]
     strength: int
     exponent: float
-    rim: tuple[int, int, int, int]
 
 
 # A near-black halo reads as dirty on a pale surface, and a soft slate one
 # vanishes on a dark desktop, so each mode gets its own look:
 #   light - cool slate tint, wide and gentle (about a/105 at 3px, a/20 at 20px)
-#   dark  - pure black, deeper and tighter (about a/190 at 3px, a/9 at 20px),
-#           with a light rim so the edge still separates from a black backdrop.
+#   dark  - pure black, deeper and tighter (about a/190 at 3px, a/9 at 20px).
+# The edge itself is the token-derived double hairline below, not the halo.
 SHADOW_STYLES = {
-    "light": ShadowStyle(color=(22, 32, 56), strength=11, exponent=1.0, rim=(15, 23, 42, 40)),
-    "dark": ShadowStyle(color=(0, 0, 0), strength=53, exponent=2.4, rim=(255, 255, 255, 70)),
+    "light": ShadowStyle(color=(22, 32, 56), strength=11, exponent=1.0),
+    "dark": ShadowStyle(color=(0, 0, 0), strength=53, exponent=2.4),
 }
 
 
@@ -49,15 +49,75 @@ def shadow_style(dark: bool) -> ShadowStyle:
     return SHADOW_STYLES["dark" if dark else "light"]
 
 
+# Worst-case desktops a modal may float over. They are contrast references
+# only and never painted; every painted edge color comes from theme tokens.
+_REFERENCE_LIGHT_BACKDROP = QColor(255, 255, 255)
+_REFERENCE_DARK_BACKDROP = QColor(0, 0, 0)
+# WCAG 1.4.11: a boundary needs 3:1 against what it separates.
+EDGE_CONTRAST = 3.0
+_EDGE_MAX_ALPHA = 0.85
+
+
+@dataclass(frozen=True)
+class EdgeStyle:
+    """A 1px double hairline: dark just outside the window, light just inside.
+
+    The dark line separates the window from a bright desktop and the light line
+    separates it from a dark one, so the edge reads over any wallpaper.
+    """
+
+    outer: QColor
+    inner: QColor
+
+
+def _ink_alpha(ink: QColor, under: QColor, against: QColor) -> float:
+    """The faintest alpha at which ``ink`` over ``under`` reaches the edge contrast."""
+    color = QColor(ink)
+    for step in range(256):
+        color.setAlpha(step)
+        if contrast_ratio(composite_color(color, under), against) >= EDGE_CONTRAST:
+            return min(step / 255, _EDGE_MAX_ALPHA)
+    return _EDGE_MAX_ALPHA
+
+
+def window_edge_style(tokens: dict) -> EdgeStyle:
+    """Build the window's double hairline from the dialog's theme tokens."""
+    text = parse_css_color(tokens.get("text_primary"))
+    base = parse_css_color(tokens.get("base_hex"))
+    base.setAlpha(255)
+    surface = composite_color(tokens.get("floating_bg", base), base)
+    dark_ink = min((text, base, surface), key=QColor.lightnessF)
+    light_ink = max((text, surface), key=QColor.lightnessF)
+    dark_ink.setAlpha(255)
+    light_ink.setAlpha(255)
+    outer = QColor(dark_ink)
+    outer.setAlphaF(_ink_alpha(dark_ink, _REFERENCE_LIGHT_BACKDROP, _REFERENCE_LIGHT_BACKDROP))
+    inner = QColor(light_ink)
+    inner.setAlphaF(_ink_alpha(light_ink, surface, _REFERENCE_DARK_BACKDROP))
+    return EdgeStyle(outer=outer, inner=inner)
+
+
 def rounded_window_region(width: int, height: int, radius: int) -> QRegion:
-    """An exact rounded rectangle: two bars plus four corner ellipses."""
-    r = max(0, min(int(radius), int(width) // 2, int(height) // 2))
+    """A rounded rectangle mask that keeps every pixel the true curve touches.
+
+    A mask cannot be antialiased. Built from pixel centres within half a pixel
+    of the curve, it covers the whole antialiased outline, so no desktop shows
+    through the stepped corner; the hairlines painted over the edge then give
+    the corner its smooth look.
+    """
+    width, height = int(width), int(height)
+    r = max(0, min(int(radius), width // 2, height // 2))
     if r <= 0:
-        return QRegion(0, 0, int(width), int(height))
-    d = 2 * r
-    region = QRegion(r, 0, width - d, height).united(QRegion(0, r, width, height - d))
-    for x, y in ((0, 0), (width - d, 0), (0, height - d), (width - d, height - d)):
-        region = region.united(QRegion(x, y, d, d, QRegion.RegionType.Ellipse))
+        return QRegion(0, 0, width, height)
+    reach = (r + 0.5) ** 2
+    region = QRegion(0, r, width, height - 2 * r)
+    for row in range(r):
+        dy = r - (row + 0.5)
+        left = max(0, ceil(r - sqrt(max(0.0, reach - dy * dy)) - 0.5))
+        span = width - 2 * left
+        if span > 0:
+            region = region.united(QRegion(left, row, span, 1))
+            region = region.united(QRegion(left, height - 1 - row, span, 1))
     return region
 
 
@@ -94,6 +154,8 @@ class _DialogShadowSurface(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.radius = 12
         self.dark = False
+        clear = QColor(Qt.GlobalColor.transparent)
+        self.edge = EdgeStyle(outer=clear, inner=QColor(clear))
         self.setStyleSheet("QWidget#CommonDialogShadow { background: transparent; border: none; }")
 
     def paintEvent(self, event):
@@ -128,18 +190,30 @@ class _DialogShadowSurface(QWidget):
                     self.radius + spread,
                     self.radius + spread,
                 )
-        # A shadow alone disappears against a desktop of the same lightness; a
-        # narrow rim in the opposite tone keeps each edge readable.
-        edge = QColor(*style.rim[:3])
-        edge.setAlpha(style.rim[3])
-        painter.setPen(QPen(edge, 2.0))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawRoundedRect(cast.adjusted(-1, -1, 1, 1), self.radius + 1, self.radius + 1)
         # The tool is above its owner on Windows. Clear the whole rounded window
-        # so no text, controls or existing alpha changes.
+        # so no text, controls or existing alpha changes...
         painter.setClipping(False)
         painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
         painter.fillPath(window_path, Qt.GlobalColor.transparent)
+        # ...except the outermost pixel ring. A shadow alone disappears against a
+        # desktop of the same lightness, so two antialiased hairlines straddle
+        # the edge: light on the window's first pixel, dark on the first pixel
+        # outside. Together they also smooth the window mask's stepped corners.
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        radius = float(self.radius)
+        if self.edge.inner.alpha():
+            painter.setPen(QPen(self.edge.inner, 1.0))
+            painter.drawRoundedRect(
+                owner_rect.adjusted(0.5, 0.5, -0.5, -0.5),
+                max(0.0, radius - 0.5),
+                max(0.0, radius - 0.5),
+            )
+        if self.edge.outer.alpha():
+            painter.setPen(QPen(self.edge.outer, 1.0))
+            painter.drawRoundedRect(
+                owner_rect.adjusted(-0.5, -0.5, 0.5, 0.5), radius + 0.5, radius + 0.5
+            )
 
 
 class _DialogShadowController(QObject):
@@ -168,6 +242,7 @@ class _DialogShadowController(QObject):
         metrics = get_dialog_metric_tokens(settings=profile)
         self.surface.radius = max(0, min(_MAX_CORNER_RADIUS, int(metrics["group_radius"])))
         self.surface.dark = QColor(tokens["base_hex"]).lightnessF() < 0.5
+        self.surface.edge = window_edge_style(tokens)
         self.surface.update()
         self._sync_window_mask(dialog)
 

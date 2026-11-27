@@ -612,6 +612,16 @@ def _rgba(color: QColor, alpha_0_to_1: float) -> str:
     return f"rgba({color.red()}, {color.green()}, {color.blue()}, {alpha_i})"
 
 
+def inner_surface_fill(tokens: dict) -> str:
+    """Fill for a card nested inside a bordered frame, in place of a second line.
+
+    Half of ``border_soft`` darkens a light surface and lifts a dark one, so the
+    nested card stays distinct in both modes without drawing its own border.
+    """
+    ink = parse_css_color(tokens.get("border_soft", "rgba(0,0,0,0.10)"))
+    return _rgba(ink, ink.alphaF() / 2)
+
+
 def _format_rgba(r: int, g: int, b: int, alpha_0_to_1: float) -> str:
     alpha = max(0.0, min(1.0, float(alpha_0_to_1)))
     alpha_i = int(round(alpha * 255))
@@ -1383,6 +1393,12 @@ QFrame[role="dialogCard"], QWidget[role="dialogCard"] {{
     background-color: {tokens["content_bg"]};
     border: 1px solid {tokens["border_soft"]};
     border-radius: {radius}px;
+}}
+/* Only the outer card draws a line; a card inside it is set off by fill alone. */
+QFrame[role="dialogCard"] QFrame[role="dialogCard"],
+QWidget[role="dialogCard"] QWidget[role="dialogCard"] {{
+    background-color: {inner_surface_fill(tokens)};
+    border: none;
 }}
 QFrame[role="dialogHeader"], QWidget[role="dialogHeader"] {{
     background: transparent; border: none;

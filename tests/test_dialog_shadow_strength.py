@@ -72,7 +72,8 @@ def test_dark_shadow_still_has_four_visible_edges_on_an_all_black_backdrop(modal
     painter = QPainter(composited)
     painter.drawImage(0, 0, shadow)
     painter.end()
-    contrasts = [max(composited.pixelColor(x, y).getRgb()[:3]) for x, y in _edges(dialog, 1, 1)]
+    # On black, the light hairline on the window's own outermost pixel is the edge.
+    contrasts = [max(composited.pixelColor(x, y).getRgb()[:3]) for x, y in _edges(dialog, 1, 0)]
     assert min(contrasts) >= 15, contrasts
 
 
@@ -259,3 +260,41 @@ def test_rounded_window_region_is_an_exact_rounded_rectangle():
     # A zero radius is the plain rectangle.
     square = rounded_window_region(50, 50, 0)
     assert square.contains(QPoint(0, 0)) and square.contains(QPoint(49, 49))
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_window_edge_is_a_token_double_hairline_that_reads_on_any_desktop(modal, dark):
+    from calendar_app.presentation.dialogs.dialog_shadow import EDGE_CONTRAST, window_edge_style
+    from calendar_app.presentation.dialogs.dialog_styles import dialog_theme_tokens
+    from calendar_app.shared.color_utils import composite_color, contrast_ratio
+
+    dialog, settings, _, _ = modal
+    settings.setValue("text_theme", "dark" if dark else "light")
+    settings.setValue("panel_base_color", "#121827" if dark else "#f6f7fb")
+    controller = dialog._dc_dialog_shadow_controller
+    controller.refresh_style(settings=settings)
+    tokens = dialog_theme_tokens(dialog, settings)
+    edge = window_edge_style(tokens)
+    assert controller.surface.edge == edge
+    white, black = QColor("#ffffff"), QColor("#000000")
+    surface = composite_color(tokens["floating_bg"], tokens["base_hex"])
+    # Dark line outside: 3:1 against a white desktop.
+    assert contrast_ratio(composite_color(edge.outer, white), white) >= EDGE_CONTRAST
+    # Light line inside: the window's rim reaches 3:1 against a black desktop.
+    assert contrast_ratio(composite_color(edge.inner, surface), black) >= EDGE_CONTRAST
+    # Both inks are theme colors (text, base or surface), only their alpha varies.
+    inks = {QColor(c).rgb() for c in (tokens["text_primary"], tokens["base_hex"])}
+    inks.add(surface.rgb())
+    assert edge.outer.rgb() in inks
+    assert edge.inner.alpha() == 0 or edge.inner.rgb() in inks
+
+    image = _render(dialog, 1)
+    y = _SPREAD + dialog.height() // 2
+    outside = image.pixelColor(_SPREAD - 1, y)
+    rim = image.pixelColor(_SPREAD, y)
+    # The dark hairline sits on the first pixel outside, over the shadow.
+    assert outside.alpha() >= edge.outer.alpha() - 2
+    assert outside.lightnessF() <= 0.25
+    # The light hairline (if the theme needs one) sits on the window's first pixel.
+    assert abs(rim.alpha() - edge.inner.alpha()) <= 2
+    assert image.pixelColor(_SPREAD + 1, y).alpha() == 0

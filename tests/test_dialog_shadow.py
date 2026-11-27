@@ -94,7 +94,8 @@ def test_shadow_has_real_outer_pixels_and_a_fully_clear_owner_rect(modal, ratio)
         # inside the rounded window, near but not on the corner
         (_SPREAD + radius, _SPREAD + 1),
         (_SPREAD + 10, middle),
-        (_SPREAD + dialog.width() - 1, middle),
+        # the window's own outermost pixel carries the inner hairline only
+        (_SPREAD + dialog.width() - 2, middle),
     ):
         assert alpha(x, y) == 0
     # The window corner is rounded, so the corner pixel of the old square owner

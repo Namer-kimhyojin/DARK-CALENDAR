@@ -34497,6 +34497,24 @@
         "tests/test_run_development.py": "f3f6e204310482a86b6d2497e2e0a9e58b5c83be1802d5343afce0a89ae10a40",
         "tests/test_splash_screen.py": "48d448875ba6cb45de2b5d7f29664ab5be9cf5335ff510a87208216fc6dcbe6e"
       }
+    },
+    {
+      "id": "dialog-edge-double-hairline-20261127",
+      "created_at": "2026-11-27T15:11:47.222331+09:00",
+      "kind": "change",
+      "previous_version": "5.8.5",
+      "version": "5.8.5",
+      "summary": "모달 외곽을 테마 토큰 기반 1px 이중선과 반 픽셀 넓힌 마스크로 또렷하게, 도움말 센터·중첩 카드 겹선 정리",
+      "files": [
+        "calendar_app/presentation/dialogs/dialog_shadow.py",
+        "calendar_app/presentation/dialogs/dialog_styles.py",
+        "calendar_app/presentation/dialogs/help_center_dialog.py"
+      ],
+      "scoped_hashes": {
+        "calendar_app/presentation/dialogs/dialog_shadow.py": "8a52c983cc6ba44a91c26ae00e51577217f1d8f674ee8638b6eef4d0214b20c1",
+        "calendar_app/presentation/dialogs/dialog_styles.py": "0a505a469813307d6ce9bd6b921d1dfbb7895da1baa7c028284741d4279a8c15",
+        "calendar_app/presentation/dialogs/help_center_dialog.py": "73d365ebd84a8ba54f59b8ac5a41d26e8bb7e13af7954cc0e8a70cba87b9c217"
+      }
     }
   ],
   "observed_inputs": {
@@ -34957,8 +34975,8 @@
     "calendar_app/presentation/dialogs/dialog_emoji.py": "b91fec67aeb0e2aa5a34b5a598f372979affe269be27b3ca98bd09f0df1920c1",
     "calendar_app/presentation/dialogs/dialog_lifetime.py": "cf9c0c062bf58476a12edacb3c817dd126e16d3719d8929213b47e3414ec40e4",
     "calendar_app/presentation/dialogs/dialog_router.py": "009aa3171564e202c4eae705999772b455d2a12fd390a778c86758fa5b8329d9",
-    "calendar_app/presentation/dialogs/dialog_shadow.py": "4b90503c5d9983ecc5aeb2d29a4227b34c7bd9884070c38fd3d63e9d78fd808e",
-    "calendar_app/presentation/dialogs/dialog_styles.py": "ba6c3d2731488b44a9144aecc22beaa20c38cfff6faef0d82d8e0dabb8f46b2f",
+    "calendar_app/presentation/dialogs/dialog_shadow.py": "8a52c983cc6ba44a91c26ae00e51577217f1d8f674ee8638b6eef4d0214b20c1",
+    "calendar_app/presentation/dialogs/dialog_styles.py": "0a505a469813307d6ce9bd6b921d1dfbb7895da1baa7c028284741d4279a8c15",
     "calendar_app/presentation/dialogs/dialog_token_editor_dialog.py": "c1a819416dc44fdd733571bf687794288f66f7eea548b932170d3df421ec1977",
     "calendar_app/presentation/dialogs/directive_dialog.py": "3da4f91d9806e7d8cd553571c787fbe3b9b71e85225644f9f9cd2ace8a45af7a",
     "calendar_app/presentation/dialogs/eod_report_dialog.py": "e92b2a2d7fb8c00431e7b8368e7d441540a48770b47f949a62321cb85c5b2d5c",
@@ -34969,7 +34987,7 @@
     "calendar_app/presentation/dialogs/gcal_auth_worker.py": "91b60dcf5e35858dfc93d48a5b09160f332b7ab83c9c50b7cc74dd46fd7662d2",
     "calendar_app/presentation/dialogs/gcal_settings_dialog.py": "5025085ea02c69cb8bbbb46102a3ff865500978a8efe439f26a2475f0c58e4aa",
     "calendar_app/presentation/dialogs/gcal_sync_issues_dialog.py": "8909c9e3e2b885a6bdac854eeee38046032f12f6bf9e41089bd684aa04675ff5",
-    "calendar_app/presentation/dialogs/help_center_dialog.py": "37ca916b2cf92ba539d05e7a24d08d7cbcf6dceb02d1c0dcfb957db3b062ae39",
+    "calendar_app/presentation/dialogs/help_center_dialog.py": "73d365ebd84a8ba54f59b8ac5a41d26e8bb7e13af7954cc0e8a70cba87b9c217",
     "calendar_app/presentation/dialogs/ics_subscription_dialog.py": "8be8e2e2e6fe85b3b38e164bd0c0ae9cc946e84790e14e1b8d29b11b8200453f",
     "calendar_app/presentation/dialogs/label_settings_dialog.py": "4bf64a028368697aae22b075ae78f77f7e387c3969735dd4364085bd7717b756",
     "calendar_app/presentation/dialogs/management_dialogs.py": "b5243bc607173ee6f9beefb8524a90a96b43489ffc2ab75327d45b49c992f062",

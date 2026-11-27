@@ -33,6 +33,7 @@ from calendar_app.presentation.dialogs.dialog_styles import (
     apply_common_dialog_style,
     get_dialog_metric_tokens,
     get_dialog_theme_tokens,
+    inner_surface_fill,
 )
 from calendar_app.shared.typography import get_typography_scale
 
@@ -151,7 +152,6 @@ class HelpCenterDialog(QDialog):
         sidebar_width = 188
         accent = tokens.get("accent", "#4da6ff")
         accent_soft = tokens.get("accent_soft_bg", tokens.get("surface_hover", "transparent"))
-        accent_border = tokens.get("accent_soft_border", tokens.get("border", "transparent"))
         text_primary = tokens.get("text_primary", "#101318")
         text_secondary = tokens.get("text_secondary", "#3f4650")
         text_muted = tokens.get("text_muted", "#68717d")
@@ -164,6 +164,8 @@ class HelpCenterDialog(QDialog):
         border = tokens.get("border", "rgba(0,0,0,0.12)")
         border_soft = tokens.get("border_soft", border)
         input_bg = tokens.get("input_bg", surface_item)
+        # Nested cards are set off by fill; only the outer frames draw a line.
+        inner_fill = inner_surface_fill(tokens)
 
         self.setObjectName("HelpCenterDialog")
         apply_dialog_title(self, t("shortcut.title", "Air Calendar 도움말 센터"))
@@ -177,7 +179,7 @@ class HelpCenterDialog(QDialog):
             extra_stylesheet=(
                 f"QFrame#helpCenterHeader {{"
                 f"background: {surface_top};"
-                f"border: 1px solid {accent_border};"
+                f"border: 1px solid {border_soft};"
                 f"border-radius: {shell_radius + 2}px;"
                 f"}}"
                 f"QLabel#helpCenterEyebrow {{"
@@ -200,12 +202,12 @@ class HelpCenterDialog(QDialog):
                 f"padding: 0px;"
                 f"}}"
                 f"QFrame#helpCenterBadge {{"
-                f"background: {surface_item};"
-                f"border: 1px solid {border_soft};"
+                f"background: {inner_fill};"
+                f"border: none;"
                 f"}}"
                 f"QFrame#helpCenterBadgeAccent {{"
                 f"background: {accent_soft};"
-                f"border: 1px solid {accent_border};"
+                f"border: none;"
                 f"}}"
                 f"QLabel#helpCenterBadgeText {{"
                 f"color: {text_secondary};"
@@ -230,7 +232,7 @@ class HelpCenterDialog(QDialog):
                 f"}}"
                 f"QFrame#helpCenterSidebar {{"
                 f"background: {surface_alt};"
-                f"border: 1px solid {border};"
+                f"border: 1px solid {border_soft};"
                 f"border-radius: {shell_radius}px;"
                 f"}}"
                 f"QLabel#helpCenterSidebarTitle {{"
@@ -252,12 +254,13 @@ class HelpCenterDialog(QDialog):
                 f"padding: 9px 12px;"
                 f"border-radius: {shell_radius - 2}px;"
                 f"color: {text_secondary};"
-                f"background: {surface_item};"
+                f"background: transparent;"
+                f"border: none;"
                 f"}}"
                 f"QListWidget#helpCenterNav::item:selected {{"
                 f"color: {text_primary};"
                 f"background: {accent_soft};"
-                f"border: 1px solid {accent_border};"
+                f"border: none;"
                 f"}}"
                 f"QListWidget#helpCenterNav::item:hover {{"
                 f"background: {surface_hover};"
@@ -275,8 +278,8 @@ class HelpCenterDialog(QDialog):
                 f"background: transparent;"
                 f"}}"
                 f"QFrame#helpPageHero {{"
-                f"background: {surface_top};"
-                f"border: 1px solid {accent_border};"
+                f"background: {inner_fill};"
+                f"border: none;"
                 f"border-radius: {shell_radius}px;"
                 f"}}"
                 f"QLabel#helpPageEyebrow {{"
@@ -295,8 +298,8 @@ class HelpCenterDialog(QDialog):
                 f"font-size: {typography.body_px}px;"
                 f"}}"
                 f"QFrame#helpSectionSurface {{"
-                f"background: {surface_alt};"
-                f"border: 1px solid {border_soft};"
+                f"background: transparent;"
+                f"border: none;"
                 f"border-radius: {shell_radius - 2}px;"
                 f"}}"
                 f"QLabel#helpSectionTitle {{"
@@ -312,12 +315,12 @@ class HelpCenterDialog(QDialog):
                 f"border-radius: {shell_radius - 4}px;"
                 f"}}"
                 f"QFrame#helpShortcutCard {{"
-                f"background: {surface_item};"
-                f"border: 1px solid {border_soft};"
+                f"background: {inner_fill};"
+                f"border: none;"
                 f"}}"
                 f"QFrame#helpShortcutCardAccent {{"
                 f"background: {accent_soft};"
-                f"border: 1px solid {accent_border};"
+                f"border: none;"
                 f"}}"
                 f"QLabel#helpCardBadge {{"
                 f"color: {accent};"
@@ -585,7 +588,8 @@ class HelpCenterDialog(QDialog):
         frame = QFrame()
         frame.setObjectName("helpSectionSurface")
         layout = QVBoxLayout(frame)
-        layout.setContentsMargins(14, 12, 14, 12)
+        # No frame of its own: the heading and cards sit flush with the hero.
+        layout.setContentsMargins(0, 6, 0, 2)
         layout.setSpacing(10)
 
         title_label = QLabel(title)
