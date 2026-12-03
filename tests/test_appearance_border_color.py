@@ -178,7 +178,9 @@ def test_main_window_keeps_its_panel_separator_rules_after_a_font_change(setting
         settings=settings,
         setStyleSheet=lambda css: applied.setdefault("css", css),
     )
-    monkeypatch.setattr(QApplication.instance(), "setStyleSheet", lambda *_a: None)
+    # On the class: undoing an instance patch leaves the bound original on the
+    # application and hides class-level setStyleSheet wrappers from later tests.
+    monkeypatch.setattr(QApplication, "setStyleSheet", lambda *_a: None)
     monkeypatch.setattr(QApplication.instance(), "setFont", lambda *_a: None)
     window_ui_actions.MainWindowUiActionsMixin.apply_font_settings(
         host, "Malgun Gothic", 11, refresh=False
