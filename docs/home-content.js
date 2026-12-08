@@ -1,6 +1,16 @@
 /* Homepage content for the four supported website languages. */
 window.AirCalendarHomepage = {
   "ko": {
+    "moreAppsEyebrow": "같은 개발자의 다른 앱",
+    "moreAppsTitle": "바탕화면을 조금 더 즐겁게.",
+    "moreAppsBody": "Air Calendar를 만든 개발자의 다른 Windows 앱입니다. 무료 코드를 Microsoft 계정에 등록하면 바로 써 볼 수 있습니다.",
+    "moreAppsPetBody": "바탕화면의 창과 아이콘 위를 작은 캐릭터들이 돌아다니며 함께 놉니다.",
+    "moreAppsLoopBody": "셀을 눌러 비트를 만들고 직접 녹음한 소리로 곡을 완성하는 음악 앱입니다.",
+    "moreAppsOddityBody": "자리를 비운 사이 현재 화면이 녹아내리거나 물에 잠기는 Windows 화면보호기입니다.",
+    "moreAppsHome": "홈페이지",
+    "moreAppsPromo": "무료 코드 등록",
+    "moreAppsNote": "무료 코드는 수량이나 기간이 끝나면 예고 없이 닫힐 수 있습니다.",
+    "moreAppsFooter": "다른 앱",
     "exploreEyebrow": "화면으로 살펴보기",
     "syncEyebrow": "필요할 때, 필요한 연결만",
     "faqEyebrow": "설치와 데이터",
@@ -141,6 +151,16 @@ window.AirCalendarHomepage = {
     "desktopDemoCaption": "달력 이동 → 패널 개별 이동 → 자석 모드 → 배경 투명도"
   },
   "en": {
+    "moreAppsEyebrow": "More from the developer",
+    "moreAppsTitle": "A little more fun on your desktop.",
+    "moreAppsBody": "Other Windows apps from the developer of Air Calendar. Redeem a free code to your Microsoft account and try them right away.",
+    "moreAppsPetBody": "Small characters roam across your windows and icons and play together on your desktop.",
+    "moreAppsLoopBody": "Tap cells to build beats and turn sounds you record into a song. No music skills needed.",
+    "moreAppsOddityBody": "A Windows screensaver that melts, floods and breaks your current screen while you are away.",
+    "moreAppsHome": "Website",
+    "moreAppsPromo": "Redeem free code",
+    "moreAppsNote": "Free codes may close without notice when they run out or the offer ends.",
+    "moreAppsFooter": "More apps",
     "exploreEyebrow": "A closer look",
     "syncEyebrow": "Connect what you use",
     "faqEyebrow": "Installation and your data",
@@ -281,6 +301,16 @@ window.AirCalendarHomepage = {
     "desktopDemoCaption": "Move the calendar → Move a panel → Snap together → Adjust opacity"
   },
   "ja": {
+    "moreAppsEyebrow": "同じ開発者のアプリ",
+    "moreAppsTitle": "デスクトップをもう少し楽しく。",
+    "moreAppsBody": "Air Calendarの開発者が作ったWindowsアプリです。無料コードをMicrosoftアカウントに登録すると、すぐに試せます。",
+    "moreAppsPetBody": "小さなキャラクターたちがウィンドウやアイコンの上を歩き回って遊びます。",
+    "moreAppsLoopBody": "セルをタップしてビートを作り、録音した音で曲を仕上げる音楽アプリです。",
+    "moreAppsOddityBody": "席を外している間、今の画面が溶けたり水に沈んだりするWindowsスクリーンセーバーです。",
+    "moreAppsHome": "ホームページ",
+    "moreAppsPromo": "無料コードを登録",
+    "moreAppsNote": "無料コードは数量や期間が終わると予告なく終了する場合があります。",
+    "moreAppsFooter": "ほかのアプリ",
     "exploreEyebrow": "実際の画面から",
     "syncEyebrow": "必要な連携だけ",
     "faqEyebrow": "インストールとデータ",
@@ -421,6 +451,16 @@ window.AirCalendarHomepage = {
     "desktopDemoCaption": "カレンダーの移動 → パネルの個別移動 → 結合 → 透明度の調整"
   },
   "zh": {
+    "moreAppsEyebrow": "同一开发者的其他应用",
+    "moreAppsTitle": "让桌面多一点乐趣。",
+    "moreAppsBody": "Air Calendar 开发者制作的其他 Windows 应用。将免费兑换码添加到 Microsoft 账户即可立即试用。",
+    "moreAppsPetBody": "小角色们在窗口和图标上四处走动，一起玩耍。",
+    "moreAppsLoopBody": "点按格子制作节拍，用自己录制的声音完成一首曲子。",
+    "moreAppsOddityBody": "离开期间让当前屏幕融化、被水淹没的 Windows 屏幕保护程序。",
+    "moreAppsHome": "官网",
+    "moreAppsPromo": "兑换免费代码",
+    "moreAppsNote": "免费兑换码在数量或期限结束后可能会不经通知关闭。",
+    "moreAppsFooter": "其他应用",
     "exploreEyebrow": "看看实际界面",
     "syncEyebrow": "只连接你需要的",
     "faqEyebrow": "安装与数据",

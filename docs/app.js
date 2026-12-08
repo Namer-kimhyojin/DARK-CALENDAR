@@ -11,7 +11,7 @@
     releaseSourceUrl: "https://github.com/Namer-kimhyojin/DARK-CALENDAR/releases/tag/v5.8.5",
     licenseUrl: "https://github.com/Namer-kimhyojin/DARK-CALENDAR/blob/v5.8.5/LICENSE",
     thirdPartyNoticesUrl: "https://github.com/Namer-kimhyojin/DARK-CALENDAR/blob/v5.8.5/THIRD_PARTY_NOTICES.md",
-    eventUrl: "https://account.microsoft.com/billing/redeem?mstoken=FXJK9-Y7MKP-KX97V-CTHRK-X2MMZ",
+    eventUrl: "https://go.microsoft.com/fwlink/?LinkId=532540&mstoken=WDPX6-Q26HH-7TY7C-DTTG2-FCR9Z",
     event: { enabled: true }
   };
 
