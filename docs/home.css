@@ -363,6 +363,18 @@ dialog::backdrop { background: #20132fbb; backdrop-filter: blur(6px); }
 .lightbox-caption { margin-top: 20px; }
 .lightbox-caption h2 { font-size: 21px; margin-top: 8px; }
 .lightbox-caption > p:last-child { font-size: 12px; color: var(--muted); margin-top: 7px; }
+/* Other apps by the same developer. */
+.more-apps { border-top: 1px solid var(--line); }
+.more-apps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; padding: 0; list-style: none; }
+.more-app { display: flex; flex-direction: column; border-top: 1px solid var(--line-strong); padding-top: 20px; }
+.more-app h3 { color: var(--text); font-size: 18px; font-weight: 650; margin-bottom: 8px; }
+.more-app p { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+.more-app-links { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: auto; }
+.more-app-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--muted-strong); }
+.more-app-links a:hover, .more-app-links a:focus-visible { color: var(--accent); }
+.more-app-links .more-app-promo { color: var(--accent); }
+.more-apps-note { color: var(--muted); font-size: 12px; margin-top: 24px; }
+@media (max-width: 960px) { .more-apps-grid { grid-template-columns: 1fr; gap: 22px; } }
 @media (min-width: 1440px) { :root { --max-width: 1440px; } }
 @media (max-width: 1120px) { .desktop-nav { gap: 17px; } .header-inner { gap: 18px; } .desktop-nav a { font-size: 12px; } .header-actions { gap: 10px; } .hero-intro { gap: 40px; } .sync-overview { gap: 40px; } }
 @media (max-width: 960px) {
