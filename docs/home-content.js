@@ -1,6 +1,7 @@
 /* Homepage content for the four supported website languages. */
 window.AirCalendarHomepage = {
   "ko": {
+    "moreAppsFreeTag": "기간 한정 무료 코드",
     "moreAppsEyebrow": "같은 개발자의 다른 앱",
     "moreAppsTitle": "바탕화면을 조금 더 즐겁게.",
     "moreAppsBody": "Air Calendar를 만든 개발자의 다른 Windows 앱입니다. 무료 코드를 Microsoft 계정에 등록하면 바로 써 볼 수 있습니다.",
@@ -151,6 +152,7 @@ window.AirCalendarHomepage = {
     "desktopDemoCaption": "달력 이동 → 패널 개별 이동 → 자석 모드 → 배경 투명도"
   },
   "en": {
+    "moreAppsFreeTag": "Limited-time free code",
     "moreAppsEyebrow": "More from the developer",
     "moreAppsTitle": "A little more fun on your desktop.",
     "moreAppsBody": "Other Windows apps from the developer of Air Calendar. Redeem a free code to your Microsoft account and try them right away.",
@@ -301,6 +303,7 @@ window.AirCalendarHomepage = {
     "desktopDemoCaption": "Move the calendar → Move a panel → Snap together → Adjust opacity"
   },
   "ja": {
+    "moreAppsFreeTag": "期間限定の無料コード",
     "moreAppsEyebrow": "同じ開発者のアプリ",
     "moreAppsTitle": "デスクトップをもう少し楽しく。",
     "moreAppsBody": "Air Calendarの開発者が作ったWindowsアプリです。無料コードをMicrosoftアカウントに登録すると、すぐに試せます。",
@@ -451,6 +454,7 @@ window.AirCalendarHomepage = {
     "desktopDemoCaption": "カレンダーの移動 → パネルの個別移動 → 結合 → 透明度の調整"
   },
   "zh": {
+    "moreAppsFreeTag": "限时免费兑换码",
     "moreAppsEyebrow": "同一开发者的其他应用",
     "moreAppsTitle": "让桌面多一点乐趣。",
     "moreAppsBody": "Air Calendar 开发者制作的其他 Windows 应用。将免费兑换码添加到 Microsoft 账户即可立即试用。",

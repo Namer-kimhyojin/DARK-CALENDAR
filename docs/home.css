@@ -364,17 +364,27 @@ dialog::backdrop { background: #20132fbb; backdrop-filter: blur(6px); }
 .lightbox-caption h2 { font-size: 21px; margin-top: 8px; }
 .lightbox-caption > p:last-child { font-size: 12px; color: var(--muted); margin-top: 7px; }
 /* Other apps by the same developer. */
-.more-apps { border-top: 1px solid var(--line); }
-.more-apps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 0; padding: 0; list-style: none; }
-.more-app { display: flex; flex-direction: column; border-top: 1px solid var(--line-strong); padding-top: 20px; }
-.more-app h3 { color: var(--text); font-size: 18px; font-weight: 650; margin-bottom: 8px; }
-.more-app p { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
-.more-app-links { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: auto; }
+.more-apps { background: var(--bg-soft); border-block: 1px solid var(--line); }
+.more-apps-inner { max-width: var(--max-width); margin: auto; padding: 96px var(--gutter); }
+.more-apps .section-heading h2 { color: var(--text); }
+.more-apps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.more-app { display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: 0 10px 30px rgba(60, 30, 100, .08); transition: border-color .18s ease, transform .18s ease; }
+.more-app:hover { border-color: var(--accent); }
+.more-app-shot { display: block; aspect-ratio: 16 / 10; background: var(--preview-fill); border-bottom: 1px solid var(--line); }
+.more-app-shot img { width: 100%; height: 100%; object-fit: cover; }
+.more-app-body { display: flex; flex: 1; flex-direction: column; gap: 14px; padding: 22px 22px 18px; }
+.more-app-title { display: flex; align-items: center; gap: 12px; }
+.more-app-title img { width: 44px; height: 44px; border-radius: 10px; flex: none; }
+.more-app h3 { color: var(--text); font-size: 19px; font-weight: 700; line-height: 1.25; }
+.more-app-tag { color: var(--accent); font-size: 12px; font-weight: 650; margin-top: 2px; }
+.more-app-body > p { color: var(--muted-strong); font-size: 14px; }
+.more-app-promo { margin-top: auto; width: 100%; min-height: 46px; justify-content: space-between; }
+.more-app-links { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .more-app-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--muted-strong); }
 .more-app-links a:hover, .more-app-links a:focus-visible { color: var(--accent); }
-.more-app-links .more-app-promo { color: var(--accent); }
-.more-apps-note { color: var(--muted); font-size: 12px; margin-top: 24px; }
-@media (max-width: 960px) { .more-apps-grid { grid-template-columns: 1fr; gap: 22px; } }
+.more-apps-note { color: var(--muted); font-size: 12px; margin-top: 22px; }
+@media (max-width: 960px) { .more-apps-inner { padding-block: 70px; } .more-apps-grid { grid-template-columns: 1fr; gap: 18px; max-width: 560px; } }
+@media (prefers-reduced-motion: no-preference) { .more-app:hover { transform: translateY(-2px); } }
 @media (min-width: 1440px) { :root { --max-width: 1440px; } }
 @media (max-width: 1120px) { .desktop-nav { gap: 17px; } .header-inner { gap: 18px; } .desktop-nav a { font-size: 12px; } .header-actions { gap: 10px; } .hero-intro { gap: 40px; } .sync-overview { gap: 40px; } }
 @media (max-width: 960px) {
