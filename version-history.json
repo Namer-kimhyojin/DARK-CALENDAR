@@ -35323,6 +35323,24 @@
         "Standalone.spec": "9f47035061604025c59b9ecbe1a53e3963c9543b257e0165ff1f93aa3106b5b2",
         "version_info.txt": "18b1c102e92f0e0f4bdad72853120cf425ff5eaa0b2876b314cc378a15b8a615"
       }
+    },
+    {
+      "id": "widget-display-network-recovery-20261211",
+      "created_at": "2026-12-11T19:04:04.078349+09:00",
+      "kind": "change",
+      "previous_version": "5.9.0",
+      "version": "5.9.0",
+      "summary": "바탕화면 위젯: 모니터 분리·해상도 변경 시 화면 안으로 옮기고 재연결 시 원래 자리로 복귀, 날씨는 네트워크 복구 즉시 재시도",
+      "files": [
+        "calendar_app/presentation/widgets/overlay_manager.py",
+        "calendar_app/presentation/widgets/overlay_weather.py",
+        "tests/test_widget_display_network_recovery.py"
+      ],
+      "scoped_hashes": {
+        "calendar_app/presentation/widgets/overlay_manager.py": "1aa29dc9bf014a94d00b69ccbd7bd189500769e9b22745d2bf0be52affedab20",
+        "calendar_app/presentation/widgets/overlay_weather.py": "5a44646593ea853401d93aead420563b9c9cf44d67805ca7633c5c5251d9d50f",
+        "tests/test_widget_display_network_recovery.py": "026c45536ba3440a13385ef818488f06a1805c5a6df8053e32a0fdf78ff403ae"
+      }
     }
   ],
   "observed_inputs": {
@@ -35904,7 +35922,7 @@
     "calendar_app/presentation/widgets/overlay_display_presets.py": "fe781e27343a3b90deabdf98bfc37e33fdd8117f78c36faa159b64c98a62b991",
     "calendar_app/presentation/widgets/overlay_launcher_deck.py": "ae6546a7a84618939d7d9d1ee966a1146f51e63318c29c9dd3f14c04f7524b73",
     "calendar_app/presentation/widgets/overlay_loop_deck.py": "0e4ccd1d37ace25b4b217f5b61226d6d57334be60037b02b58564d153e428d58",
-    "calendar_app/presentation/widgets/overlay_manager.py": "f3209c6e5bd0317222a233f22212b45a2d5150dccad26f0be4f6f90e3a54749c",
+    "calendar_app/presentation/widgets/overlay_manager.py": "1aa29dc9bf014a94d00b69ccbd7bd189500769e9b22745d2bf0be52affedab20",
     "calendar_app/presentation/widgets/overlay_manager_dialog.py": "e99ae8f6c3ca64a7536ad16e0b649f312fe93a0d7dff5c03915f573f193d0373",
     "calendar_app/presentation/widgets/overlay_measure_utils.py": "ad5d5a8405176584369812ff21f0f5a354d3b0cf2ce79469ecf2760cad43bd15",
     "calendar_app/presentation/widgets/overlay_preset_logic.py": "9ecfe76d3af29d2a7381880be64f4595b43213b285fd8cee91c4873e0d747dd3",
@@ -35916,7 +35934,7 @@
     "calendar_app/presentation/widgets/overlay_template_utils.py": "a3ac6871e8436bdc9b2038e140cc17b76651da8f5de3febf9899fce861ef6f96",
     "calendar_app/presentation/widgets/overlay_template_validation.py": "ace0033f843f45348e4a89ed64aeaf82947a9373d8f488b197ff07fadd5f44b4",
     "calendar_app/presentation/widgets/overlay_text.py": "27e6bacb59ac591f3977e8c07678d694b33350ec8c2b96ccb09d0419d0134da3",
-    "calendar_app/presentation/widgets/overlay_weather.py": "86683deadfcf13d667fbb0385e5b49a9ac66ffa99568382d1cfc8d7848c25436",
+    "calendar_app/presentation/widgets/overlay_weather.py": "5a44646593ea853401d93aead420563b9c9cf44d67805ca7633c5c5251d9d50f",
     "calendar_app/presentation/widgets/overlay_widgets.py": "95116419b8fafc865d1b7319ce3c705eee0a6f7d27053361a6098478f2f2c1e3",
     "calendar_app/presentation/widgets/panel_widget_common.py": "3f682e11eac29604f43fd2e36b654ee6ed116b1f58996fd6ac82c7bd05e7c259",
     "calendar_app/presentation/widgets/panel_widget_style.py": "328ae6932841dd5e40efdbe5973734010b7561591998378dad63da4e17562d06",

@@ -36,7 +36,7 @@ import threading
 from typing import TYPE_CHECKING
 import weakref
 
-from PyQt6.QtCore import QPoint
+from PyQt6.QtCore import QPoint, QRect, QTimer
 from PyQt6.QtWidgets import QApplication, QDialog, QInputDialog, QLineEdit, QMenu, QMessageBox
 
 from calendar_app.infrastructure.i18n import t
@@ -191,6 +191,131 @@ class OverlayWidgetManager:
         self._listeners: list = []
         self._workspace_service = None
         self._counters.update(self._read_audio_counters())
+        # id → (home position, position we moved it to) while its monitor is missing
+        self._displaced: dict[str, tuple[QPoint, QPoint]] = {}
+        self._screen_refit_timer: QTimer | None = None
+        self._screen_signals: list[tuple[object, object]] = []
+        self._watch_screens()
+
+    # ------------------------------------------------------------------
+    # Monitor changes (unplug, resolution, taskbar) while widgets are shown
+    # ------------------------------------------------------------------
+
+    _SCREEN_REFIT_DELAY_MS = 400
+
+    def _watch_screens(self) -> None:
+        app = QApplication.instance()
+        if app is None or not hasattr(app, "screenAdded"):
+            return
+        timer = QTimer()
+        timer.setSingleShot(True)
+        timer.setInterval(self._SCREEN_REFIT_DELAY_MS)
+        timer.timeout.connect(self._weak_slot(self.refit_widgets_to_screens))
+        self._screen_refit_timer = timer
+        self._connect_screen_signal(app.screenAdded, self._on_screen_added)
+        self._connect_screen_signal(app.screenRemoved, self._schedule_screen_refit)
+        for screen in app.screens():
+            self._watch_screen_area(screen)
+
+    @staticmethod
+    def _weak_slot(method):
+        # Qt would otherwise keep a replaced or closed manager alive through the app object.
+        ref = weakref.WeakMethod(method)
+
+        def relay(*args):
+            target = ref()
+            if target is not None:
+                target(*args)
+
+        return relay
+
+    def _connect_screen_signal(self, signal, slot) -> None:
+        slot = self._weak_slot(slot)
+        try:
+            signal.connect(slot)
+        except (RuntimeError, TypeError):
+            return
+        self._screen_signals.append((signal, slot))
+
+    def _watch_screen_area(self, screen) -> None:
+        signal = getattr(screen, "availableGeometryChanged", None)
+        if signal is not None:
+            self._connect_screen_signal(signal, self._schedule_screen_refit)
+
+    def _on_screen_added(self, screen) -> None:
+        self._watch_screen_area(screen)
+        self._schedule_screen_refit()
+
+    def _schedule_screen_refit(self, *_args) -> None:
+        # Windows reports a display change as several add/remove/area signals; settle first.
+        if self._screen_refit_timer is not None and not self._closed:
+            self._screen_refit_timer.start()
+
+    def _stop_watching_screens(self) -> None:
+        if self._screen_refit_timer is not None:
+            self._screen_refit_timer.stop()
+        for signal, slot in self._screen_signals:
+            with contextlib.suppress(RuntimeError, TypeError):
+                signal.disconnect(slot)
+        self._screen_signals.clear()
+
+    @staticmethod
+    def _screen_areas() -> list[QRect]:
+        areas = []
+        for screen in QApplication.screens():
+            with contextlib.suppress(RuntimeError):
+                area = QRect(screen.availableGeometry())
+                if not area.isEmpty():
+                    areas.append(area)
+        return areas
+
+    def refit_widgets_to_screens(self) -> None:
+        """Bring widgets left on a missing monitor back, and return them when it reappears.
+
+        The saved position stays the home position until the user moves the widget,
+        so reconnecting the monitor puts it back where it was.
+        """
+        if self._closed:
+            return
+        areas = self._screen_areas()
+        if not areas:
+            return  # All displays are off (sleep or lid); keep everything where it is.
+        for iid, widget in list(self._widgets.items()):
+            try:
+                if not widget.isVisible() or getattr(widget, "_drag_offset", None) is not None:
+                    continue
+                pos = widget.pos()
+                displaced = self._displaced.get(iid)
+                if displaced is not None and pos != displaced[1]:
+                    self._displaced.pop(iid, None)  # The user placed it on purpose.
+                    displaced = None
+                if displaced is not None:
+                    home = QRect(displaced[0], widget.size())
+                    if any(area.contains(home) for area in areas):
+                        widget.move(displaced[0])
+                        self._displaced.pop(iid, None)
+                    continue
+                center = widget.frameGeometry().center()
+                if any(area.contains(center) for area in areas):
+                    continue
+                target = widget._clamp_restored_position(pos)
+                if target != pos:
+                    widget.move(target)
+                    self._displaced[iid] = (QPoint(pos), QPoint(widget.pos()))
+            except RuntimeError:
+                self._displaced.pop(iid, None)  # Deleted while the display changed.
+            except Exception:
+                logger.exception("Failed to keep overlay widget %r on screen", iid)
+
+    def _save_home_positions(self) -> None:
+        for iid, (home, placed) in list(self._displaced.items()):
+            widget = self._widgets.get(iid)
+            if widget is None:
+                continue
+            with contextlib.suppress(Exception):
+                if widget.pos() == placed:
+                    widget._set("pos_x", home.x())
+                    widget._set("pos_y", home.y())
 
     def workspace_service(self):
         """One owner-scoped workspace runtime, shared by every management entry."""
@@ -518,6 +643,7 @@ class OverlayWidgetManager:
         if self._meta.get(inst_id, {}).get("type") in _AUDIO_WIDGET_TYPES:
             self._persist_audio_counters()
         self._pending.pop(inst_id, None)
+        self._displaced.pop(inst_id, None)
         widget = self._widgets.pop(inst_id, None)
         if widget is not None:
             widget.set_enabled(False)
@@ -1025,6 +1151,7 @@ class OverlayWidgetManager:
         for widget in self._widgets.values():
             with contextlib.suppress(Exception):
                 widget.save_position()
+        self._save_home_positions()
         self._save()
         with contextlib.suppress(Exception):
             self._settings().sync()
@@ -1033,6 +1160,7 @@ class OverlayWidgetManager:
         """Persist widgets, then stop their timers/network work without disabling them."""
 
         self._closed = True
+        self._stop_watching_screens()
         if self._workspace_service is not None:
             self._workspace_service.shutdown()
         self.save_all()
