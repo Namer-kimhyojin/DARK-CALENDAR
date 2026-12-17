@@ -1,0 +1,37 @@
+name: Cleanup Actions storage
+
+# 수동 실행 전용: Actions 탭 > Cleanup Actions storage > Run workflow
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete all artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" --jq '.artifacts[].id' > artifacts.txt
+          echo "artifacts: $(wc -l < artifacts.txt)"
+          while read -r id; do
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null || echo "skip artifact $id"
+          done < artifacts.txt
+
+      - name: Delete completed workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CURRENT: ${{ github.run_id }}
+        run: |
+          gh api --paginate "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[] | select(.status=="completed") | .id' > runs.txt
+          echo "runs: $(wc -l < runs.txt)"
+          while read -r id; do
+            [ "$id" = "$CURRENT" ] && continue
+            gh api -X DELETE "repos/$REPO/actions/runs/$id" >/dev/null || echo "skip run $id"
+          done < runs.txt
