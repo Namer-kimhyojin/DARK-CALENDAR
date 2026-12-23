@@ -12,7 +12,7 @@ import math
 import time
 
 from PyQt6.QtCore import QEvent, QObject, QPoint, QSize, Qt, QTimer, QUrl, QUrlQuery
-from PyQt6.QtNetwork import QNetworkReply, QNetworkRequest
+from PyQt6.QtNetwork import QNetworkInformation, QNetworkReply, QNetworkRequest
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -77,6 +77,7 @@ _NETWORK_TIMEOUT_MS = 10_000  # abort reply after 10 s
 # A city lookup waiting for the first paint still runs if no paint arrives in time.
 _FIRST_PAINT_FALLBACK_MS = 2_000
 _APP_HOMEPAGE = "https://namer-kimhyojin.github.io/DARK-CALENDAR/"
+_RECONNECT_RETRY_MS = 1500
 _MET_USER_AGENT = f"AirCalendar/{APP_VERSION} {_APP_HOMEPAGE}".encode("utf-8", errors="strict")
 
 
@@ -200,6 +201,7 @@ class OverlayWeatherWidget(_BaseOverlayWidget):
         self._retry_timer.setSingleShot(True)
         self._retry_timer.timeout.connect(self.request_update)
         self._failure_count = 0
+        self._reachability_watched = False
         self._request_key: tuple[str, str] | None = None
         self._status_text = ""
         self._rate_limited_until = 0.0
@@ -402,6 +404,7 @@ class OverlayWeatherWidget(_BaseOverlayWidget):
         if self._weather_data.get("temp") != "--":
             self._status_text = t("widget.weather.stale", "이전 날씨 표시 · {error}", error=msg)
         if retry_seconds is not None and self._runtime_active:
+            self._watch_network_reachability()
             self._failure_count += 1
             delay = max(retry_seconds, min(60 * 2 ** min(self._failure_count - 1, 4), 900))
             self._retry_timer.start(delay * 1000)
@@ -409,6 +412,35 @@ class OverlayWeatherWidget(_BaseOverlayWidget):
                 "widget.weather.retry_in", "{min}분 후 재시도", min=math.ceil(delay / 60)
             )
         self._refresh_face()
+
+    def _watch_network_reachability(self) -> None:
+        """Retry soon after the OS reports the network back, not after the full backoff.
+
+        Loaded lazily on the first failed request so a healthy start pays nothing.
+        """
+        if self._reachability_watched:
+            return
+        self._reachability_watched = True
+        try:
+            info = QNetworkInformation.instance()
+            if info is None and QNetworkInformation.loadDefaultBackend():
+                info = QNetworkInformation.instance()
+            if info is None or not info.supports(QNetworkInformation.Feature.Reachability):
+                return
+            info.reachabilityChanged.connect(self._on_network_reachability_changed)
+        except (AttributeError, RuntimeError, TypeError):
+            logger.debug("Network reachability is unavailable for weather retries", exc_info=True)
+
+    def _on_network_reachability_changed(self, reachability) -> None:
+        if reachability != QNetworkInformation.Reachability.Online:
+            return
+        if not self._runtime_active or not self._weather_data.get("error"):
+            return
+        if not self._retry_timer.isActive() or self._rate_limited_until > time.monotonic():
+            return  # No pending retry, or the service asked us to wait (429/403).
+        # DNS and the route usually settle a moment after the adapter reports online.
+        self._failure_count = 0
+        self._retry_timer.start(_RECONNECT_RETRY_MS)
 
     def _geocode_location(self, name: str) -> None:
         """Resolve a city using the bundled GeoNames dataset."""
