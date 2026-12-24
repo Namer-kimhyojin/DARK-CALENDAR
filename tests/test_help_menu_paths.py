@@ -101,6 +101,7 @@ TOP_MENU_HOST_SLOTS = (
     "open_label_settings_dialog",
     "open_away_settings_dialog",
     "open_daily_summary_dialog",
+    "open_backup_dialog",
     "sync_calendars",
     "open_calendar_sync_hub",
     "open_calendar_management",

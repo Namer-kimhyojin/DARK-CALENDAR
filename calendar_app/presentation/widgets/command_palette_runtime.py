@@ -895,6 +895,13 @@ class CommandPalette(QWidget):
                 keywords=("away", "idle", "lock"),
             ),
             dict(
+                command_id="open_backup_dialog",
+                title=t("backup.title", "백업 및 복원"),
+                group="Settings",
+                icon_key=ICON.SAVE,
+                keywords=("backup", "restore", "export", "백업", "복원", "이전"),
+            ),
+            dict(
                 command_id="open_font_settings_dialog",
                 title=t("dialog.font.title", "폰트 설정"),
                 group="Settings",

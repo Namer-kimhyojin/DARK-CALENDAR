@@ -6,6 +6,9 @@ in WAL mode. A snapshot is kept only when the copy passes ``PRAGMA quick_check``
 a damaged source never rotates good snapshots out. Restore never deletes data: the
 damaged file and its WAL/SHM companions are renamed aside before a verified copy
 takes their place.
+
+The same copy and swap serve the user's own backup file. A restore chosen in the app
+is only prepared while the database is in use and is applied at the next start.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ _STAMP_FORMAT = "%Y%m%d-%H%M%S"
 # A stale WAL applied to a restored file would corrupt it again, so companions
 # always move together with the damaged database.
 _COMPANION_SUFFIXES = ("-wal", "-shm", "-journal")
+_REQUIRED_TABLES = {"unified_task", "calendar"}
 
 
 def backup_dir(db_path) -> Path:
@@ -142,8 +146,23 @@ def restore_latest_backup(db_path, *, now: datetime | None = None) -> Path | Non
         return None
     staged = db_path.with_name(db_path.name + ".restoring")
     _copy_verified(candidate, staged)
+    archive = _replace_database(db_path, staged, "corrupt", now)
+    logger.warning(
+        "Database restored from snapshot %s; damaged file kept as %s",
+        candidate.name,
+        archive.name,
+    )
+    return candidate
+
+
+def _replace_database(db_path: Path, staged: Path, label: str, now: datetime | None) -> Path:
+    """Put ``staged`` in place of the closed database and return where the old one went.
+
+    The old database and its companions are kept as ``<name>.<label>-<stamp>``; any
+    failure moves them back.
+    """
     stamp = (now or datetime.now()).strftime(_STAMP_FORMAT)
-    archive_base = db_path.with_name(f"{db_path.name}.corrupt-{stamp}")
+    archive_base = db_path.with_name(f"{db_path.name}.{label}-{stamp}")
     archive = archive_base
     suffixes = (*_COMPANION_SUFFIXES, "")
     moved: list[tuple[Path, Path]] = []
@@ -172,9 +191,104 @@ def restore_latest_backup(db_path, *, now: datetime | None = None) -> Path | Non
         with contextlib.suppress(OSError):
             staged.unlink()
         raise
-    logger.warning(
-        "Database restored from snapshot %s; damaged file kept as %s",
-        candidate.name,
-        archive.name,
-    )
-    return candidate
+    return archive
+
+
+def _is_app_database(path: Path) -> bool:
+    """Whether a file is a healthy database of this app, without changing it."""
+    if not _passes_quick_check(path):
+        return False
+    try:
+        conn = sqlite3.connect(f"{Path(path).resolve().as_uri()}?mode=ro", uri=True)
+    except sqlite3.Error:
+        return False
+    try:
+        names = {
+            row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        }
+        return names >= _REQUIRED_TABLES
+    except sqlite3.Error:
+        return False
+    finally:
+        conn.close()
+
+
+def export_backup(db_path, target) -> Path:
+    """Save the whole database as one verified file the user chose."""
+    db_path, target = Path(db_path), Path(target)
+    if _same_file(db_path, target):
+        raise ValueError("A backup cannot replace the database in use")
+    _copy_verified(db_path, target)
+    return target
+
+
+def pending_restore_path(db_path) -> Path:
+    return Path(f"{db_path}.restore-pending")
+
+
+def stage_restore(db_path, source) -> None:
+    """Prepare ``source`` to replace the database at the next start.
+
+    Raises ``ValueError`` when the file is not a healthy database of this app.
+    """
+    db_path, source = Path(db_path), Path(source)
+    if _same_file(db_path, source) or not _is_app_database(source):
+        raise ValueError("Not a usable backup file")
+    pending = pending_restore_path(db_path)
+    _copy_verified(source, pending)
+    try:
+        _settle_google_changes(pending)
+    except BaseException:
+        discard_pending_restore(db_path)
+        raise
+
+
+def discard_pending_restore(db_path) -> None:
+    with contextlib.suppress(FileNotFoundError):
+        pending_restore_path(db_path).unlink()
+
+
+def apply_pending_restore(db_path, *, now: datetime | None = None) -> bool:
+    """Swap in a prepared restore before the database is opened.
+
+    The replaced database is kept as ``<name>.before-restore-<stamp>``.
+    """
+    db_path = Path(db_path)
+    pending = pending_restore_path(db_path)
+    if not pending.is_file():
+        return False
+    if not _is_app_database(pending):
+        logger.error("Prepared restore file is damaged; keeping the current database")
+        discard_pending_restore(db_path)
+        return False
+    archive = _replace_database(db_path, pending, "before-restore", now)
+    logger.info("Database restored from a backup file; previous file kept as %s", archive.name)
+    return True
+
+
+def _same_file(first: Path, second: Path) -> bool:
+    try:
+        return first.samefile(second)
+    except OSError:
+        return os.path.normcase(first.absolute()) == os.path.normcase(second.absolute())
+
+
+def _settle_google_changes(path: Path) -> None:
+    """An old copy must not send its old edits and deletions to Google again.
+
+    The next sync reads Google in full and brings linked events up to date. Items
+    that never reached Google stay queued so that they are not lost.
+    """
+    conn = sqlite3.connect(str(path))
+    try:
+        with conn:
+            conn.execute(
+                "UPDATE unified_task SET gcal_dirty=0 "
+                "WHERE gcal_event_id IS NOT NULL AND trim(gcal_event_id) != ''"
+            )
+            if conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='gcal_delete_queue'"
+            ).fetchone():
+                conn.execute("DELETE FROM gcal_delete_queue")
+    finally:
+        conn.close()

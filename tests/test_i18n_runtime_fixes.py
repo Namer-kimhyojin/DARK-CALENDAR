@@ -357,6 +357,7 @@ class _MenuHost(QWidget):
         "open_label_settings_dialog",
         "open_away_settings_dialog",
         "open_daily_summary_dialog",
+        "open_backup_dialog",
         "open_calendar_management",
         "open_calendar_sync_hub",
         "open_calendar_sync_issues",

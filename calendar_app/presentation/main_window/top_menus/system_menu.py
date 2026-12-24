@@ -61,6 +61,10 @@ def build_system_menu(self, top_bar, menu_btn_style="", menu_style=""):
         self.open_daily_summary_dialog,
     )
     set_themed_icon(act_daily, ICON.STATUS_TODAY, icon_color)
+    act_backup = self.sys_menu.addAction(
+        t("menu.backup", "백업 및 복원..."), self.open_backup_dialog
+    )
+    set_themed_icon(act_backup, ICON.SAVE, icon_color)
     self.sys_menu.addSeparator()
 
     # Compatibility attribute names remain; all common actions are provider-neutral.
