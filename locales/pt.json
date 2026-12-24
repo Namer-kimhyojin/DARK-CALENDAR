@@ -89,6 +89,26 @@
     "tip_size": "Tamanho da fonte do texto selecionado (pt)",
     "title": "Configurações do modo ausente"
   },
+  "backup": {
+    "automatic": "Backups automáticos",
+    "confirm": "Restaurar o backup \"{name}\"?\nAs alterações feitas depois do backup sumirão do aplicativo, que será reiniciado.",
+    "confirm_action": "Restaurar e reiniciar",
+    "file_type": "Backup do Air Calendar",
+    "invalid": "Este não é um arquivo de backup do Air Calendar ou está danificado.",
+    "privacy": "O arquivo contém os detalhes dos eventos e os endereços de assinatura sem proteção. Guarde-o em um lugar seguro.",
+    "restore_automatic": "Restaurar este backup",
+    "restore_failed": "Não foi possível restaurar. Os dados atuais continuam em uso.",
+    "restore_file": "Restaurar de um arquivo...",
+    "restore_heading": "Restauração",
+    "restore_hint": "Substitui os dados atuais pelo backup e reinicia o aplicativo. Os dados substituídos ficam guardados à parte na pasta de dados.",
+    "restored": "Backup restaurado.",
+    "save": "Salvar arquivo de backup...",
+    "save_failed": "Não foi possível salvar o backup. Verifique o local e o espaço livre.",
+    "save_heading": "Backup",
+    "save_hint": "Salva eventos, tarefas, instruções e listas de verificação em um único arquivo. Em um novo PC, restaure a partir deste arquivo. Configurações de exibição, widgets (inclusive o texto escrito neles) e logins de contas não são incluídos.",
+    "saved": "Backup salvo: {name}",
+    "title": "Backup e restauração"
+  },
   "beatmaker": {
     "bank": "Banco de instrumentos",
     "bank_drums": "Bateria",
@@ -242,6 +262,10 @@
       "header": "Só no topo",
       "hidden": "Oculto"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Vale para eventos sem alarme próprio. Eventos de dia inteiro tocam com referência às 9h, e calendários ocultos não tocam.",
+    "section": "Alarmes padrão"
   },
   "calendar_controls": {
     "default_accessible": "Calendário padrão para novos eventos",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Ímã LIGADO: os painéis se encaixam automaticamente ao serem levados até as bordas.",
     "toast_title": "Modo ímã alterado"
   },
+  "meeting": {
+    "join": "Entrar na reunião",
+    "label": "Reunião"
+  },
   "menu": {
     "add_directive": "Adicionar Diretiva",
     "add_routine": "Registrar rotina",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Ocultar barra superior automaticamente",
     "autostart": "Iniciar com o Windows",
     "away_settings": "Configurações do modo ausente",
+    "backup": "Backup e restauração...",
     "calendar_load_error": "Falha ao carregar os calendários",
     "calendar_manage": "Gerenciar calendários...",
     "calendar_visibility": "Mostrar/ocultar calendários",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Use as setas para mover e Enter para executar.",
     "accessible_search": "Pesquise ou crie comandos e eventos.",
     "accessible_search_hint": "Comece com > para comandos, + para criar ou / para pesquisar itens existentes.",
+    "create_routine": "Criar rotina: {title}",
     "create_schedule": "Criar evento: {title}",
     "default_time": "{time} (padrão)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Rotina",
       "schedule": "Evento"
     },
+    "repeat_preview": "Rotina: [{title}] - {rule}, confirme no editor",
     "sync_google": "Sincronizar Google Agenda agora",
     "task_registered": "Registrado: {title}",
     "theme_dark": "Tema: mudar para o modo escuro",

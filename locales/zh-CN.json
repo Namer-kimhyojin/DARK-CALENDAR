@@ -89,6 +89,26 @@
     "tip_size": "所选文本字体大小 (pt)",
     "title": "离开模式设置"
   },
+  "backup": {
+    "automatic": "自动备份",
+    "confirm": "要恢复备份“{name}”吗？\n备份之后的更改将从应用中消失，应用会重新启动。",
+    "confirm_action": "恢复并重新启动",
+    "file_type": "Air Calendar 备份",
+    "invalid": "这不是 Air Calendar 备份文件，或文件已损坏。",
+    "privacy": "文件中直接包含日程内容和订阅地址，请妥善保管。",
+    "restore_automatic": "恢复到此时间点",
+    "restore_failed": "恢复失败，将继续使用现有数据。",
+    "restore_file": "从备份文件恢复...",
+    "restore_heading": "恢复",
+    "restore_hint": "用备份内容替换当前数据并重新启动应用。替换前的数据会单独保留在数据文件夹中。",
+    "restored": "已从备份恢复。",
+    "save": "保存备份文件...",
+    "save_failed": "无法保存备份。请检查保存位置和剩余空间。",
+    "save_heading": "备份",
+    "save_hint": "将日程、任务、指示事项和检查清单保存为一个文件。在新电脑上可用此文件恢复。不包含显示设置、小组件（包括其中的文字）和账号登录信息。",
+    "saved": "已保存备份：{name}",
+    "title": "备份与恢复"
+  },
   "beatmaker": {
     "bank": "乐器组",
     "bank_drums": "鼓",
@@ -242,6 +262,10 @@
       "header": "仅顶部",
       "hidden": "隐藏"
     }
+  },
+  "calendar_alarms": {
+    "hint": "适用于未单独设置提醒的日程。全天日程以上午9点为基准提醒，已隐藏的日历不会提醒。",
+    "section": "默认提醒"
   },
   "calendar_controls": {
     "default_accessible": "新日程的默认日历",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "磁吸开启：面板移到边缘时会自动停靠。",
     "toast_title": "磁吸模式已更改"
   },
+  "meeting": {
+    "join": "加入会议",
+    "label": "会议"
+  },
   "menu": {
     "add_directive": "添加指令",
     "add_routine": "添加例行任务",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "自动隐藏顶栏",
     "autostart": "开机自启",
     "away_settings": "离开模式设置",
+    "backup": "备份与恢复...",
     "calendar_load_error": "加载日历失败",
     "calendar_manage": "管理日历...",
     "calendar_visibility": "显示/隐藏日历",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "使用方向键移动，按 Enter 执行。",
     "accessible_search": "搜索或创建命令和日程。",
     "accessible_search_hint": "输入 > 查找命令，+ 新建项目，/ 搜索现有项目。",
+    "create_routine": "新建例行任务：{title}",
     "create_schedule": "新建日程：{title}",
     "default_time": "{time}（默认）",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "例行任务",
       "schedule": "日程"
     },
+    "repeat_preview": "例行任务：[{title}] - {rule}，在编辑窗口确认后添加",
     "sync_google": "同步：立即更新 Google 日历",
     "task_registered": "已添加：{title}",
     "theme_dark": "主题：切换到深色模式",

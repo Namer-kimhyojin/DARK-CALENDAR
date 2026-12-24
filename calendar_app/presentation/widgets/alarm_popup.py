@@ -717,16 +717,14 @@ class AlarmPopupWindow(QWidget):
         return QColor(self._style_bundle["accent"])
 
     def _refresh_time_label(self) -> None:
-        if self._task.get("all_day"):
-            # The alarm's 9 a.m. reference is not a start time to count down to.
-            self._time_label.setText(t("tooltip.all_day", "종일"))
-            self._time_label.setStyleSheet(_alarm_time_label_style("default", self._style_bundle))
-            return
         now = datetime.now()
         delta = self._deadline_dt - now
         total_mins = int(delta.total_seconds() / 60)
         loc = QLocale()
-        if total_mins > 0:
+        if self._task.get("all_day"):
+            # The alarm's 9 a.m. reference is not a start time to count down to.
+            state, text = "default", t("tooltip.all_day", "종일")
+        elif total_mins > 0:
             state = "default"
             if total_mins < 60:
                 text = t("alarm_popup.time_remaining", "{mins}분 후").replace(

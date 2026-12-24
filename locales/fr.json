@@ -89,6 +89,26 @@
     "tip_size": "Taille du texte sélectionné (pt)",
     "title": "Paramètres du mode absence"
   },
+  "backup": {
+    "automatic": "Sauvegardes automatiques",
+    "confirm": "Restaurer la sauvegarde « {name} » ?\nLes modifications ultérieures disparaîtront de l’application, qui va redémarrer.",
+    "confirm_action": "Restaurer et redémarrer",
+    "file_type": "Sauvegarde Air Calendar",
+    "invalid": "Ce fichier n’est pas une sauvegarde Air Calendar ou il est endommagé.",
+    "privacy": "Le fichier contient en clair les détails des événements et les adresses d’abonnement. Conservez-le en lieu sûr.",
+    "restore_automatic": "Restaurer cette sauvegarde",
+    "restore_failed": "La restauration a échoué. Vos données actuelles restent utilisées.",
+    "restore_file": "Restaurer depuis un fichier...",
+    "restore_heading": "Restauration",
+    "restore_hint": "Remplace les données actuelles par la sauvegarde et redémarre l’application. Les données remplacées sont conservées séparément dans le dossier de données.",
+    "restored": "Sauvegarde restaurée.",
+    "save": "Enregistrer une sauvegarde...",
+    "save_failed": "Impossible d’enregistrer la sauvegarde. Vérifiez l’emplacement et l’espace libre.",
+    "save_heading": "Sauvegarde",
+    "save_hint": "Enregistre les événements, les tâches, les consignes et les listes de contrôle dans un seul fichier. Sur un nouveau PC, restaurez vos données à partir de ce fichier. Les réglages d’affichage, les widgets (y compris le texte saisi) et les connexions aux comptes ne sont pas inclus.",
+    "saved": "Sauvegarde enregistrée : {name}",
+    "title": "Sauvegarde et restauration"
+  },
   "beatmaker": {
     "bank": "Banque d'instruments",
     "bank_drums": "Batterie",
@@ -242,6 +262,10 @@
       "header": "Haut seulement",
       "hidden": "Masqué"
     }
+  },
+  "calendar_alarms": {
+    "hint": "S’applique aux événements sans alarme propre. Les événements sur la journée sonnent par rapport à 9 h et les calendriers masqués ne sonnent pas.",
+    "section": "Alarmes par défaut"
   },
   "calendar_controls": {
     "default_accessible": "Calendrier par défaut des événements",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Aimant ACTIVÉ : les panneaux s'ancrent automatiquement lorsqu'ils sont déplacés vers les bords.",
     "toast_title": "Mode aimant modifié"
   },
+  "meeting": {
+    "join": "Rejoindre la réunion",
+    "label": "Réunion"
+  },
   "menu": {
     "add_directive": "Ajouter une directive",
     "add_routine": "Ajouter une routine",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Masquer automatiquement la barre supérieure",
     "autostart": "Lancer avec Windows",
     "away_settings": "Paramètres du mode absence",
+    "backup": "Sauvegarde et restauration...",
     "calendar_load_error": "Échec chargement calendriers",
     "calendar_manage": "Gérer les calendriers...",
     "calendar_visibility": "Montrer/Masquer calendriers",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Flèches pour naviguer, Entrée pour lancer.",
     "accessible_search": "Rechercher ou créer commandes et événements.",
     "accessible_search_hint": "Commencez par > pour les commandes, + pour créer ou / pour chercher des éléments.",
+    "create_routine": "Créer une routine : {title}",
     "create_schedule": "Créer un événement : {title}",
     "default_time": "{time} (par défaut)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Routine",
       "schedule": "Événement"
     },
+    "repeat_preview": "Routine : [{title}] - {rule}, à confirmer dans l’éditeur",
     "sync_google": "Synchronisation : mettre à jour Google Agenda maintenant",
     "task_registered": "Ajouté : {title}",
     "theme_dark": "Thème : Passer en mode sombre",

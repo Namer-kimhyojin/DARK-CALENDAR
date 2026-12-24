@@ -89,6 +89,26 @@
     "tip_size": "所選文字字型大小 (pt)",
     "title": "離開模式設定"
   },
+  "backup": {
+    "automatic": "自動備份",
+    "confirm": "要還原備份「{name}」嗎？\n備份之後的變更會從應用程式中消失，應用程式會重新啟動。",
+    "confirm_action": "還原並重新啟動",
+    "file_type": "Air Calendar 備份",
+    "invalid": "這不是 Air Calendar 備份檔案，或檔案已損毀。",
+    "privacy": "檔案中直接包含行程內容和訂閱網址，請妥善保管。",
+    "restore_automatic": "還原到此時間點",
+    "restore_failed": "還原失敗，將繼續使用現有資料。",
+    "restore_file": "從備份檔案還原...",
+    "restore_heading": "還原",
+    "restore_hint": "以備份內容取代目前的資料並重新啟動應用程式。取代前的資料會另外保留在資料資料夾中。",
+    "restored": "已從備份還原。",
+    "save": "儲存備份檔案...",
+    "save_failed": "無法儲存備份。請檢查儲存位置和剩餘空間。",
+    "save_heading": "備份",
+    "save_hint": "將行程、工作、指示事項和檢查清單儲存為一個檔案。在新電腦上可用此檔案還原。不包含顯示設定、小工具（包括其中的文字）和帳號登入資訊。",
+    "saved": "已儲存備份：{name}",
+    "title": "備份與還原"
+  },
   "beatmaker": {
     "bank": "樂器組",
     "bank_drums": "鼓組",
@@ -242,6 +262,10 @@
       "header": "僅上方",
       "hidden": "隱藏"
     }
+  },
+  "calendar_alarms": {
+    "hint": "適用於未另外設定提醒的行程。全天行程以上午9點為基準提醒，已隱藏的行事曆不會提醒。",
+    "section": "預設提醒"
   },
   "calendar_controls": {
     "default_accessible": "新行程的預設行事曆",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "磁吸開啟：面板移到邊緣時會自動停靠。",
     "toast_title": "磁吸模式已變更"
   },
+  "meeting": {
+    "join": "加入會議",
+    "label": "會議"
+  },
   "menu": {
     "add_directive": "新增指令",
     "add_routine": "新增例行工作",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "自動隱藏頂端列",
     "autostart": "開機自啟",
     "away_settings": "離開模式設定",
+    "backup": "備份與還原...",
     "calendar_load_error": "載入行事曆失敗",
     "calendar_manage": "管理行事曆...",
     "calendar_visibility": "顯示/隱藏行事曆",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "使用方向鍵移動，按 Enter 執行。",
     "accessible_search": "搜尋或建立命令與行程。",
     "accessible_search_hint": "以 > 搜尋命令、+ 建立新項目、/ 搜尋現有項目。",
+    "create_routine": "新增例行工作：{title}",
     "create_schedule": "新增行程：{title}",
     "default_time": "{time}（預設）",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "例行工作",
       "schedule": "行程"
     },
+    "repeat_preview": "例行工作：[{title}] - {rule}，在編輯視窗確認後新增",
     "sync_google": "同步：立即更新 Google 日曆",
     "task_registered": "已新增：{title}",
     "theme_dark": "主題：切換至深色模式",

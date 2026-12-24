@@ -96,7 +96,7 @@ class ManualBackupTests(TemporaryDatabaseTestCase):
 
     def test_other_and_damaged_files_are_refused(self):
         text = self.db.with_name("text.db")
-        text.write_text("not a database", encoding="utf-8")
+        text.write_text("not a database", encoding="utf-8", errors="strict")
         other = self.db.with_name("other.db")
         conn = sqlite3.connect(other)
         conn.execute("CREATE TABLE notes (id INTEGER)")

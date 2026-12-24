@@ -89,6 +89,26 @@
     "tip_size": "Ukuran font teks yang dipilih (pt)",
     "title": "Pengaturan Mode Tidak di Tempat"
   },
+  "backup": {
+    "automatic": "Cadangan otomatis",
+    "confirm": "Pulihkan cadangan '{name}'?\nPerubahan setelah cadangan ini akan hilang dari aplikasi, dan aplikasi akan dimulai ulang.",
+    "confirm_action": "Pulihkan dan Mulai Ulang",
+    "file_type": "Cadangan Air Calendar",
+    "invalid": "Ini bukan file cadangan Air Calendar atau file rusak.",
+    "privacy": "File berisi detail jadwal dan alamat langganan apa adanya, jadi simpan di tempat yang aman.",
+    "restore_automatic": "Pulihkan Cadangan Ini",
+    "restore_failed": "Pemulihan gagal. Data yang ada tetap digunakan.",
+    "restore_file": "Pulihkan dari File Cadangan...",
+    "restore_heading": "Pemulihan",
+    "restore_hint": "Mengganti data saat ini dengan cadangan lalu memulai ulang aplikasi. Data yang diganti tetap disimpan terpisah di folder data.",
+    "restored": "Berhasil dipulihkan dari cadangan.",
+    "save": "Simpan File Cadangan...",
+    "save_failed": "Cadangan tidak dapat disimpan. Periksa lokasi dan ruang kosong.",
+    "save_heading": "Cadangan",
+    "save_hint": "Menyimpan jadwal, tugas, arahan, dan daftar periksa dalam satu file. Di PC baru, pulihkan dari file ini. Pengaturan tampilan, widget (termasuk teks di dalamnya), dan login akun tidak disertakan.",
+    "saved": "Cadangan disimpan: {name}",
+    "title": "Cadangan & Pemulihan"
+  },
   "beatmaker": {
     "bank": "Bank instrumen",
     "bank_drums": "Drum",
@@ -242,6 +262,10 @@
       "header": "Atas saja",
       "hidden": "Tersembunyi"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Berlaku untuk jadwal tanpa alarm sendiri. Jadwal sepanjang hari berbunyi berdasarkan pukul 09.00, dan kalender tersembunyi tidak berbunyi.",
+    "section": "Alarm default"
   },
   "calendar_controls": {
     "default_accessible": "Kalender default untuk acara baru",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Magnet NYALA: Panel otomatis menempel saat digeser ke tepi.",
     "toast_title": "Mode Magnet Berubah"
   },
+  "meeting": {
+    "join": "Gabung Rapat",
+    "label": "Rapat"
+  },
   "menu": {
     "add_directive": "Tambah Arahan",
     "add_routine": "Tambah Rutinitas",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Sembunyikan otomatis bilah atas",
     "autostart": "Mulai dengan Windows",
     "away_settings": "Pengaturan Mode Tidak di Tempat",
+    "backup": "Cadangan & Pemulihan...",
     "calendar_load_error": "Gagal memuat kalender",
     "calendar_manage": "Kelola Kalender...",
     "calendar_visibility": "Tampil/Sembunyikan Kalender",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Tombol panah untuk pindah dan Enter untuk menjalankan.",
     "accessible_search": "Cari atau buat perintah dan jadwal.",
     "accessible_search_hint": "Mulailah dengan > untuk perintah, + untuk membuat, atau / untuk mencari item yang ada.",
+    "create_routine": "Buat Rutinitas: {title}",
     "create_schedule": "Buat Jadwal: {title}",
     "default_time": "{time} (default)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Rutinitas",
       "schedule": "Jadwal"
     },
+    "repeat_preview": "Rutinitas: [{title}] - {rule}, konfirmasi di editor",
     "sync_google": "Sinkronisasi: Perbarui Google Calendar sekarang",
     "task_registered": "Ditambahkan: {title}",
     "theme_dark": "Tema: Ubah ke Mode Gelap",

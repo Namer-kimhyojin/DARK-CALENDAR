@@ -89,6 +89,26 @@
     "tip_size": "Selected text font size (pt)",
     "title": "Away Mode Settings"
   },
+  "backup": {
+    "automatic": "Automatic backups",
+    "confirm": "Restore the backup '{name}'?\nChanges made after this backup will disappear from the app, and the app will restart.",
+    "confirm_action": "Restore and Restart",
+    "file_type": "Air Calendar backup",
+    "invalid": "This is not an Air Calendar backup file, or the file is damaged.",
+    "privacy": "The file contains your schedule details and subscription addresses as is, so keep it somewhere safe.",
+    "restore_automatic": "Restore This Backup",
+    "restore_failed": "The restore failed. Your existing data is still in use.",
+    "restore_file": "Restore from Backup File...",
+    "restore_heading": "Restore",
+    "restore_hint": "Replaces your current data with the backup and restarts the app. The replaced data is kept separately in the data folder.",
+    "restored": "Restored from the backup.",
+    "save": "Save Backup File...",
+    "save_failed": "The backup could not be saved. Check the location and free space.",
+    "save_heading": "Backup",
+    "save_hint": "Saves your schedules, tasks, directives and checklists in one file. Restore from this file on a new PC. Display settings, widgets (including text written in them) and account sign-ins are not included.",
+    "saved": "Backup saved: {name}",
+    "title": "Backup & Restore"
+  },
   "beatmaker": {
     "bank": "Instrument bank",
     "bank_drums": "Drums",
@@ -242,6 +262,10 @@
       "header": "Top only",
       "hidden": "Hidden"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Used for schedules without their own alarm. All-day events ring relative to 9 AM, and hidden calendars do not ring.",
+    "section": "Default alarms"
   },
   "calendar_controls": {
     "default_accessible": "Default calendar for new events",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Magnet ON: Panels will auto-dock when moved to edges.",
     "toast_title": "Magnet Mode Changed"
   },
+  "meeting": {
+    "join": "Join Meeting",
+    "label": "Meeting"
+  },
   "menu": {
     "add_directive": "Add Directive",
     "add_routine": "Register Routine",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Auto-hide top bar",
     "autostart": "Auto-launch on Windows Startup",
     "away_settings": "Away Mode Settings",
+    "backup": "Backup & Restore...",
     "calendar_load_error": "Failed to load calendars",
     "calendar_manage": "Manage Calendars...",
     "calendar_visibility": "Show/Hide Calendars",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Use the arrow keys to move and Enter to run.",
     "accessible_search": "Search or create commands and schedules.",
     "accessible_search_hint": "Start with > for commands, + to create, or / to search existing items.",
+    "create_routine": "Create Routine: {title}",
     "create_schedule": "Create Schedule: {title}",
     "default_time": "{time} (default)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Routine",
       "schedule": "Schedule"
     },
+    "repeat_preview": "Routine: [{title}] - {rule}, confirm in the editor",
     "sync_google": "Sync: Update Google Calendar now",
     "task_registered": "Registered: {title}",
     "theme_dark": "Theme: Change to Dark Mode",

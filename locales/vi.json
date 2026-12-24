@@ -89,6 +89,26 @@
     "tip_size": "Cỡ chữ văn bản đã chọn (pt)",
     "title": "Cài đặt chế độ vắng mặt"
   },
+  "backup": {
+    "automatic": "Bản sao lưu tự động",
+    "confirm": "Khôi phục bản sao lưu '{name}'?\nCác thay đổi sau bản sao lưu sẽ biến mất khỏi ứng dụng và ứng dụng sẽ khởi động lại.",
+    "confirm_action": "Khôi phục và khởi động lại",
+    "file_type": "Bản sao lưu Air Calendar",
+    "invalid": "Đây không phải là tệp sao lưu Air Calendar hoặc tệp bị hỏng.",
+    "privacy": "Tệp chứa nguyên văn nội dung lịch trình và địa chỉ đăng ký, hãy cất giữ ở nơi an toàn.",
+    "restore_automatic": "Khôi phục bản này",
+    "restore_failed": "Không thể khôi phục. Dữ liệu hiện có vẫn được sử dụng.",
+    "restore_file": "Khôi phục từ tệp sao lưu...",
+    "restore_heading": "Khôi phục",
+    "restore_hint": "Thay dữ liệu hiện tại bằng bản sao lưu và khởi động lại ứng dụng. Dữ liệu bị thay được giữ riêng trong thư mục dữ liệu.",
+    "restored": "Đã khôi phục từ bản sao lưu.",
+    "save": "Lưu tệp sao lưu...",
+    "save_failed": "Không thể lưu bản sao lưu. Hãy kiểm tra vị trí lưu và dung lượng trống.",
+    "save_heading": "Sao lưu",
+    "save_hint": "Lưu lịch trình, công việc, chỉ thị và danh sách kiểm tra vào một tệp. Trên PC mới, hãy khôi phục từ tệp này. Cài đặt hiển thị, tiện ích (kể cả nội dung viết trong đó) và thông tin đăng nhập không được bao gồm.",
+    "saved": "Đã lưu bản sao lưu: {name}",
+    "title": "Sao lưu và khôi phục"
+  },
   "beatmaker": {
     "bank": "Bộ nhạc cụ",
     "bank_drums": "Trống",
@@ -242,6 +262,10 @@
       "header": "Chỉ trên cùng",
       "hidden": "Ẩn"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Áp dụng cho lịch trình chưa đặt báo thức riêng. Lịch trình cả ngày báo theo mốc 9 giờ sáng, lịch đã ẩn sẽ không báo.",
+    "section": "Báo thức mặc định"
   },
   "calendar_controls": {
     "default_accessible": "Lịch mặc định cho sự kiện mới",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Nam châm BẬT: Các bảng sẽ tự động gắn vào cạnh khi được kéo tới đó.",
     "toast_title": "Chế độ nam châm đã thay đổi"
   },
+  "meeting": {
+    "join": "Tham gia cuộc họp",
+    "label": "Cuộc họp"
+  },
   "menu": {
     "add_directive": "Thêm chỉ thị",
     "add_routine": "Thêm việc thường lệ",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Tự động ẩn thanh trên",
     "autostart": "Tự khởi chạy cùng Windows",
     "away_settings": "Cài đặt chế độ vắng mặt",
+    "backup": "Sao lưu và khôi phục...",
     "calendar_load_error": "Không tải được lịch",
     "calendar_manage": "Quản lý lịch...",
     "calendar_visibility": "Hiện/ẩn lịch",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Dùng phím mũi tên để di chuyển, Enter để chạy.",
     "accessible_search": "Tìm hoặc tạo lệnh và lịch trình.",
     "accessible_search_hint": "Gõ > để tìm lệnh, + để tạo mới, / để tìm mục hiện có.",
+    "create_routine": "Tạo việc thường lệ: {title}",
     "create_schedule": "Tạo lịch trình: {title}",
     "default_time": "{time} (mặc định)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Việc thường lệ",
       "schedule": "Lịch trình"
     },
+    "repeat_preview": "Việc thường lệ: [{title}] - {rule}, xác nhận trong cửa sổ nhập",
     "sync_google": "Đồng bộ: Cập nhật Google Calendar ngay",
     "task_registered": "Đã thêm: {title}",
     "theme_dark": "Chủ đề: Chuyển sang chế độ tối",

@@ -89,6 +89,26 @@
     "tip_size": "Tamaño de fuente del texto seleccionado (pt)",
     "title": "Ajustes del modo Ausente"
   },
+  "backup": {
+    "automatic": "Copias automáticas",
+    "confirm": "¿Restaurar la copia «{name}»?\nLos cambios posteriores a la copia desaparecerán de la aplicación y esta se reiniciará.",
+    "confirm_action": "Restaurar y reiniciar",
+    "file_type": "Copia de Air Calendar",
+    "invalid": "No es una copia de Air Calendar o el archivo está dañado.",
+    "privacy": "El archivo contiene los detalles de los eventos y las direcciones de suscripción tal cual. Guárdalo en un lugar seguro.",
+    "restore_automatic": "Restaurar esta copia",
+    "restore_failed": "No se pudo restaurar. Se siguen usando los datos actuales.",
+    "restore_file": "Restaurar desde un archivo...",
+    "restore_heading": "Restaurar",
+    "restore_hint": "Sustituye los datos actuales por la copia y reinicia la aplicación. Los datos sustituidos se conservan aparte en la carpeta de datos.",
+    "restored": "Se restauró la copia de seguridad.",
+    "save": "Guardar copia de seguridad...",
+    "save_failed": "No se pudo guardar la copia. Comprueba la ubicación y el espacio libre.",
+    "save_heading": "Copia de seguridad",
+    "save_hint": "Guarda los eventos, las tareas, las instrucciones y las listas de verificación en un solo archivo. En un PC nuevo, restaura desde este archivo. No incluye los ajustes de pantalla, los widgets (ni el texto escrito en ellos) ni los inicios de sesión.",
+    "saved": "Copia guardada: {name}",
+    "title": "Copia de seguridad y restauración"
+  },
   "beatmaker": {
     "bank": "Banco de instrumentos",
     "bank_drums": "Batería",
@@ -242,6 +262,10 @@
       "header": "Solo arriba",
       "hidden": "Oculto"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Se aplican a los eventos sin alarma propia. Los eventos de todo el día suenan con referencia a las 9:00 y los calendarios ocultos no suenan.",
+    "section": "Alarmas predeterminadas"
   },
   "calendar_controls": {
     "default_accessible": "Predeterminado para nuevos eventos",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Imán activado: los paneles se acoplan automáticamente al moverlos a los bordes.",
     "toast_title": "Modo imán cambiado"
   },
+  "meeting": {
+    "join": "Unirse a la reunión",
+    "label": "Reunión"
+  },
   "menu": {
     "add_directive": "Añadir directiva",
     "add_routine": "Añadir rutina",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Ocultar barra superior automáticamente",
     "autostart": "Iniciar con Windows",
     "away_settings": "Ajustes del modo Ausente",
+    "backup": "Copia de seguridad y restauración...",
     "calendar_load_error": "Error al cargar calendarios",
     "calendar_manage": "Gestionar calendarios...",
     "calendar_visibility": "Mostrar/ocultar calendarios",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Usa las flechas para moverte y Intro para ejecutar.",
     "accessible_search": "Buscar o crear comandos y eventos.",
     "accessible_search_hint": "Empieza con > para comandos, + para crear o / para buscar elementos existentes.",
+    "create_routine": "Crear rutina: {title}",
     "create_schedule": "Crear evento: {title}",
     "default_time": "{time} (predeterminado)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Rutina",
       "schedule": "Evento"
     },
+    "repeat_preview": "Rutina: [{title}] - {rule}, confirma en el editor",
     "sync_google": "Sincronizar Google Calendar ahora",
     "task_registered": "Añadido: {title}",
     "theme_dark": "Tema: cambiar al modo oscuro",
