@@ -2,6 +2,7 @@
 import os
 import types
 import unittest
+from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -9,6 +10,7 @@ from PyQt6.QtCore import QDate, QSettings
 from PyQt6.QtWidgets import QApplication, QWidget
 
 from calendar_app.infrastructure.db import database_unified, search_repo, task_repo
+from calendar_app.presentation.dialogs.task_dialog_unified import UnifiedTaskDialog
 from calendar_app.presentation.main_window.app_window import OverlayApp
 from calendar_app.presentation.widgets.command_palette import CommandPalette
 from tests.support import TemporaryDatabaseTestCase
@@ -223,6 +225,75 @@ class CommandPaletteTests(TemporaryDatabaseTestCase):
         rows = search_repo.search_unified_tasks("default time review")
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["deadline"], f"{entry['params']['date']} 09:00:00")
+
+    def _create_from_text(self, text):
+        host = _PaletteHost()
+        self.addCleanup(host.close)
+        palette = CommandPalette(parent=host)
+        self.addCleanup(palette.close)
+        action_host = _ActionHost()
+        palette.execute_command.connect(
+            lambda command_id, params: OverlayApp.handle_palette_command(
+                action_host, command_id, params
+            )
+        )
+        palette._on_search_changed(f"+{text}")
+        entry = palette._result_entries[0]
+        self.assertEqual("create", entry["kind"])
+        palette._dispatch_entry(entry)
+        return entry, action_host
+
+    def test_time_range_is_previewed_and_saved(self):
+        entry, _host = self._create_from_text("내일 오후 3시~5시 범위회의")
+        self.assertIn("15:00 ~ 17:00", entry["subtitle"])
+        [row] = search_repo.search_unified_tasks("범위회의")
+        day = entry["params"]["date"]
+        self.assertEqual((f"{day} 15:00:00", f"{day} 17:00:00"), (row["deadline"], row["end_date"]))
+
+    def test_day_range_is_saved_as_an_all_day_schedule(self):
+        entry, _host = self._create_from_text("내일부터 3일간 출장여행")
+        self.assertIn("종일", entry["subtitle"])
+        [row] = search_repo.search_unified_tasks("출장여행")
+        self.assertEqual(1, row["all_day"])
+        self.assertEqual(f"{entry['params']['end_date']} 00:00:00", row["end_date"])
+
+    def test_repeat_opens_the_routine_editor_and_saves_nothing_yet(self):
+        calls = []
+        with patch.object(
+            _ActionHost,
+            "open_task_dialog",
+            lambda _self, *args, **kwargs: calls.append((args, kwargs)),
+            create=True,
+        ):
+            entry, _host = self._create_from_text("매주 월요일 10시 팀회의")
+        self.assertIn("월", entry["subtitle"])
+        [(args, kwargs)] = calls
+        self.assertEqual(1, args[0].dayOfWeek())
+        self.assertEqual("routine", kwargs["task_type"])
+        self.assertEqual(
+            {
+                "name": "10:00 팀회의",
+                "cycle_type": "weekly",
+                "recurrence": "mode=weekly;weekday=0",
+            },
+            kwargs["prefill_dict"],
+        )
+        self.assertEqual([], search_repo.search_unified_tasks("팀회의"))
+
+    def test_routine_editor_takes_the_prefilled_repeat(self):
+        dialog = UnifiedTaskDialog(
+            initial_date=QDate(2026, 12, 25),
+            task_type="routine",
+            prefill_dict={
+                "name": "정산",
+                "cycle_type": "monthly",
+                "recurrence": "mode=day_of_month;slot=1;day=25",
+            },
+        )
+        self.addCleanup(dialog.close)
+        self.assertTrue(dialog.repeat_task_radio.isChecked())
+        self.assertEqual("monthly", dialog._routine_cycle_type)
+        self.assertIn("day=25", dialog._routine_recurrence)
 
     def test_palette_exit_commands_use_confirmed_application_exit_path(self):
         exit_calls = []

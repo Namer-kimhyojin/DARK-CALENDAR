@@ -9,11 +9,13 @@ Architecture
   ``deadline`` is in the future (or near-past), and whose computed alarm
   trigger time has just passed.
 - Already-fired alarms are tracked in a ``set`` (``_fired``) keyed by
-  ``(task_id, alarm_offset_mins)`` so they never re-fire within the same
-  session.
-- Snoozed alarms are re-queued via a ``dict`` (``_snoozed``) mapping
-  ``(task_id, offset_mins)`` → re-fire monotonic timestamp.
+  ``(task_id, offset_mins, event_time)``. The event time is part of the key, so an
+  event moved to another time rings again at the new time.
+- Snoozed alarms are re-queued via a ``dict`` (``_snoozed``) mapping that key to
+  the local time to ring again. Fired and snoozed state survive a restart in the
+  ``fired_alarms`` table.
 - When confirmed the entry is added to ``_confirmed`` and never fires again.
+- An item without its own ``alarm_time`` uses its calendar's default alarms.
 
 ``alarm_time`` DB format: comma-separated integer minutes-before-deadline,
   e.g. ``"10,60,1440"`` means fire 10 min, 1 h, and 1 day before deadline.
@@ -23,17 +25,20 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 import logging
-import time
 import weakref
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSlot
 
+from calendar_app.domain.alarm_policy import alarm_anchor, effective_alarm, parse_alarm_offsets
 from calendar_app.infrastructure.i18n import t
 from calendar_app.shared.qt_lifetime import call_when_destroyed
 
 logger = logging.getLogger(__name__)
 
-_AlarmKey = tuple[int, int]  # (task_id, offset_mins)
+_AlarmKey = tuple[int, int, str]  # (task_id, offset_mins, event_time)
+
+_TIME_FORMAT = "%Y-%m-%d %H:%M"
+_STAMP_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 # How often to poll (ms).  1 minute is accurate enough for minute-granular alarms.
 _POLL_INTERVAL_MS = 60_000
@@ -45,6 +50,13 @@ _GRACE_PAST_SECS = 7200
 # How far into the future to consider: only the next poll interval.
 # Keeps alarms from firing early; grace window covers missed/past alarms.
 _LOOK_AHEAD_SECS = _POLL_INTERVAL_MS // 1000  # 60 s
+
+
+def _parse_stamp(value: object) -> datetime | None:
+    try:
+        return datetime.strptime(str(value or "")[:19], _STAMP_FORMAT)
+    except ValueError:
+        return None
 
 
 def _forget_popup(popups: list, ref) -> None:
@@ -68,8 +80,10 @@ class TaskAlarmChecker(QObject):
         self._app = app
         self._fired: set[_AlarmKey] = set()
         self._confirmed: set[_AlarmKey] = set()
-        # snoozed: key → monotonic timestamp when to re-fire
-        self._snoozed: dict[_AlarmKey, float] = {}
+        # snoozed: key → local time to ring again
+        self._snoozed: dict[_AlarmKey, datetime] = {}
+        # Rows from versions that did not store the event time: (task_id, offset) → fired at
+        self._legacy_fired: dict[tuple[int, int], datetime] = {}
         # Active popup windows (kept alive while visible)
         self._active_popups: list = []
 
@@ -97,8 +111,19 @@ class TaskAlarmChecker(QObject):
             for row in fired:
                 tid = row.get("task_id")
                 offs = row.get("offset_mins")
-                if tid is not None and offs is not None:
-                    self._fired.add((tid, offs))
+                if tid is None or offs is None:
+                    continue
+                event_time = row.get("event_time")
+                if not event_time:
+                    self._legacy_fired[(tid, offs)] = (
+                        _parse_stamp(row.get("fired_at")) or datetime.now()
+                    )
+                    continue
+                key = (tid, offs, event_time)
+                self._fired.add(key)
+                snooze_until = _parse_stamp(row.get("snooze_until"))
+                if snooze_until is not None:
+                    self._snoozed[key] = snooze_until
         except Exception:
             logger.exception("TaskAlarmChecker._load_fired_alarms failed")
 
@@ -125,7 +150,6 @@ class TaskAlarmChecker(QObject):
         from calendar_app.infrastructure.db import db_repository_unified as repo
 
         now = datetime.now()
-        mono_now = time.monotonic()
 
         # Fetch tasks with alarm_time set and a future (or near-past) deadline
         tasks = self._fetch_alarm_tasks(repo, now)
@@ -134,25 +158,17 @@ class TaskAlarmChecker(QObject):
             task_id = task.get("id")
             if task_id is None:
                 continue
-            deadline_str = task.get("deadline") or task.get("end_date") or ""
-            if not deadline_str:
+            deadline_dt = alarm_anchor(task)
+            if deadline_dt is None:
                 continue
-            try:
-                deadline_dt = datetime.strptime(deadline_str[:16], "%Y-%m-%d %H:%M")
-            except ValueError:
-                # All-day tasks store only "YYYY-MM-DD" — treat as 09:00 that day
-                try:
-                    deadline_dt = datetime.strptime(deadline_str[:10], "%Y-%m-%d").replace(hour=9)
-                except ValueError:
-                    continue
 
-            alarm_raw = task.get("alarm_time") or ""
+            alarm_raw = effective_alarm(task.get("alarm_time"), task.get("calendar_default_alarms"))
             offsets = self._parse_offsets(alarm_raw)
             if not offsets:
                 continue
 
             status = str(task.get("status") or "").lower()
-            if status in ("done", "completed", "cancelled", "archived"):
+            if status in ("done", "completed", "cancelled", "canceled", "archived"):
                 continue
 
             # Collect all due offsets for this task, then show only the one
@@ -162,24 +178,31 @@ class TaskAlarmChecker(QObject):
             # (e.g. app was restarted after missing both a 60-min and 10-min alarm).
             due_this_task: list[tuple[float, _AlarmKey]] = []  # (abs_delta, key)
 
+            event_time = deadline_dt.strftime(_TIME_FORMAT)
             for offset_mins in offsets:
-                key: _AlarmKey = (task_id, offset_mins)
+                key: _AlarmKey = (task_id, offset_mins, event_time)
                 if key in self._confirmed:
                     continue
-                if key in self._fired:
-                    # Check if it was snoozed and now due again
-                    if key in self._snoozed:
-                        if mono_now < self._snoozed[key]:
-                            continue  # still snoozing
+                if key in self._snoozed:
+                    snooze_until = self._snoozed[key]
+                    if now < snooze_until:
+                        continue  # still snoozing
+                    late_secs = (now - snooze_until).total_seconds()
+                    if late_secs > _GRACE_PAST_SECS and deadline_dt < now:
+                        # The app was closed long past the snooze and the event is over.
                         del self._snoozed[key]
-                        # Fall through to show again
-                    else:
                         continue
+                    due_this_task.append((late_secs, key))
+                    continue
+                if key in self._fired:
+                    continue
 
                 try:
                     trigger_dt = deadline_dt - timedelta(minutes=offset_mins)
                 except OverflowError:
                     logger.warning("Ignoring overflowing alarm offset for task %s", task_id)
+                    continue
+                if self._fired_by_older_version(key, trigger_dt):
                     continue
                 delta_secs = (now - trigger_dt).total_seconds()
 
@@ -196,17 +219,17 @@ class TaskAlarmChecker(QObject):
             # Write to DB first so a crash between here and in-memory update
             # doesn't leave fired alarms unrecorded across restarts.
             for _, key in due_this_task:
-                repo.record_fired_alarm(key[0], key[1])
+                repo.record_fired_alarm(*key)
                 self._fired.add(key)
+                self._snoozed.pop(key, None)
             self._show_popup(task, deadline_dt, best_key)
 
     # ------------------------------------------------------------------
     # DB query
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _fetch_alarm_tasks(repo, now: datetime) -> list:
-        """Return unified_task rows that have alarm_time set."""
+    def _fetch_alarm_tasks(self, repo, now: datetime) -> list:
+        """Return items with alarms, including those that inherit a calendar default."""
         try:
             from calendar_app.infrastructure.db.common_repo import get_connection
 
@@ -215,21 +238,28 @@ class TaskAlarmChecker(QObject):
                 return []
             cur = conn.cursor()
             # Look at tasks whose deadline is within the next 8 days
-            # (furthest alarm is 1 week = 7 days before deadline)
+            # (furthest alarm is 1 week = 7 days before deadline).
             look_ahead = (now + timedelta(days=8)).strftime("%Y-%m-%d %H:%M")
-            look_back = (now - timedelta(hours=2)).strftime("%Y-%m-%d %H:%M")
+            # A whole day back: an all-day event is stored at 00:00 but rings by day.
+            look_back = (now - timedelta(seconds=_GRACE_PAST_SECS)).strftime("%Y-%m-%d")
+            # A repeatedly snoozed alarm outlives the look-back window.
+            snoozed_ids = sorted({key[0] for key in self._snoozed})
+            marks = ",".join("?" for _ in snoozed_ids)
             cur.execute(
-                """
-                SELECT *
-                FROM unified_task
-                WHERE alarm_time IS NOT NULL
-                  AND trim(alarm_time) != ''
-                  AND deadline >= ?
-                  AND deadline <= ?
-                  AND (status IS NULL OR status NOT IN ('done','completed','cancelled'))
-                ORDER BY deadline ASC
+                f"""
+                SELECT u.*, c.default_alarms AS calendar_default_alarms
+                FROM unified_task u
+                LEFT JOIN calendar c
+                  ON c.id = COALESCE(u.calendar_id, 'gcal::' || u.gcal_source_calendar_id)
+                 AND c.is_visible = 1 AND c.is_active = 1 AND u.type = 'schedule'
+                WHERE (trim(COALESCE(u.alarm_time, '')) != ''
+                       OR trim(COALESCE(c.default_alarms, '')) != '')
+                  AND ((u.deadline >= ? AND u.deadline <= ?) OR u.id IN ({marks}))
+                  AND (u.status IS NULL
+                       OR u.status NOT IN ('done','completed','cancelled','canceled'))
+                ORDER BY u.deadline ASC
                 """,
-                (look_back, look_ahead),
+                (look_back, look_ahead, *snoozed_ids),
             )
             return [dict(row) for row in cur.fetchall()]
         except Exception:
@@ -240,19 +270,14 @@ class TaskAlarmChecker(QObject):
     # Helpers
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _parse_offsets(raw: str) -> list[int]:
-        result = []
-        for part in str(raw).split(","):
-            part = part.strip()
-            if part.isdigit():
-                try:
-                    result.append(int(part))
-                except ValueError:
-                    # isdigit() also accepts superscript digits; Python's
-                    # integer parser additionally rejects excessively long input.
-                    continue
-        return result
+    _parse_offsets = staticmethod(parse_alarm_offsets)
+
+    def _fired_by_older_version(self, key: _AlarmKey, trigger_dt: datetime) -> bool:
+        """Rows without an event time count only for the time they actually rang at."""
+        fired_at = self._legacy_fired.get(key[:2])
+        if fired_at is None:
+            return False
+        return trigger_dt <= fired_at + timedelta(seconds=2 * _LOOK_AHEAD_SECS)
 
     # ------------------------------------------------------------------
     # Popup display
@@ -305,7 +330,11 @@ class TaskAlarmChecker(QObject):
         self._snoozed.pop(key, None)
 
     def _on_snoozed(self, task_id: int, key: _AlarmKey, minutes: int) -> None:
-        self._snoozed[key] = time.monotonic() + minutes * 60
+        from calendar_app.infrastructure.db import db_repository_unified as repo
+
+        until = datetime.now() + timedelta(minutes=minutes)
+        self._snoozed[key] = until
+        repo.snooze_fired_alarm(*key, until.strftime(_STAMP_FORMAT))
 
     def _on_completed(self, task_id: int) -> None:
         """Mark task as completed and clear fired history."""
@@ -318,6 +347,7 @@ class TaskAlarmChecker(QObject):
             to_remove = [k for k in self._fired if k[0] == task_id]
             for k in to_remove:
                 self._fired.discard(k)
+                self._snoozed.pop(k, None)
             self._app.show_toast(
                 t("common.notification", "알림"),
                 t("alarm_popup.status_updated", "작업이 완료되었습니다."),

@@ -651,6 +651,8 @@ def initialize_unified_database(*, raise_on_error=False):
             # Attendee / attachment sync (Phase 3 - item 9)
             ("attendees_json", "TEXT"),
             ("attachments_json", "TEXT"),
+            # Join link of an online meeting, as reported by the calendar service
+            ("meeting_url", "TEXT"),
             # task tags (routine classification)
             ("tags", "TEXT"),
         ]
@@ -797,6 +799,22 @@ def initialize_unified_database(*, raise_on_error=False):
                 logger.info("Added column access_role to calendar")
             except sqlite3.OperationalError:
                 pass
+        if "default_alarms" not in calendar_cols:
+            try:
+                cur.execute("ALTER TABLE calendar ADD COLUMN default_alarms TEXT")
+                logger.info("Added column default_alarms to calendar")
+            except sqlite3.OperationalError:
+                pass
+
+        # An alarm belongs to one event time; rows without it predate this column.
+        fired_alarm_cols = get_table_columns(cur, "fired_alarms")
+        for col_name in ("event_time", "snooze_until"):
+            if col_name not in fired_alarm_cols:
+                try:
+                    cur.execute(f"ALTER TABLE fired_alarms ADD COLUMN {col_name} TEXT")
+                    logger.info("Added column %s to fired_alarms", col_name)
+                except sqlite3.OperationalError:
+                    pass
 
         # Backfill calendar.access_role from gcal_subscription for rows migrated without it
         try:
