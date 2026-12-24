@@ -89,6 +89,26 @@
     "tip_size": "Schriftgröße der Auswahl (pt)",
     "title": "Einstellungen für den Abwesenheitsmodus"
   },
+  "backup": {
+    "automatic": "Automatische Sicherungen",
+    "confirm": "Sicherung „{name}“ wiederherstellen?\nSpätere Änderungen verschwinden aus der App, und die App wird neu gestartet.",
+    "confirm_action": "Wiederherstellen und neu starten",
+    "file_type": "Air Calendar-Sicherung",
+    "invalid": "Dies ist keine Air Calendar-Sicherungsdatei, oder die Datei ist beschädigt.",
+    "privacy": "Die Datei enthält Termindetails und Abonnementadressen im Klartext. Bewahren Sie sie sicher auf.",
+    "restore_automatic": "Diesen Stand wiederherstellen",
+    "restore_failed": "Die Wiederherstellung ist fehlgeschlagen. Die vorhandenen Daten werden weiter verwendet.",
+    "restore_file": "Aus Sicherungsdatei wiederherstellen...",
+    "restore_heading": "Wiederherstellen",
+    "restore_hint": "Ersetzt die aktuellen Daten durch die Sicherung und startet die App neu. Die ersetzten Daten bleiben separat im Datenordner erhalten.",
+    "restored": "Aus der Sicherung wiederhergestellt.",
+    "save": "Sicherungsdatei speichern...",
+    "save_failed": "Die Sicherung konnte nicht gespeichert werden. Prüfen Sie Speicherort und freien Speicherplatz.",
+    "save_heading": "Sicherung",
+    "save_hint": "Speichert Termine, Aufgaben, Anweisungen und Checklisten in einer Datei. Auf einem neuen PC stellen Sie die Daten mit dieser Datei wieder her. Anzeigeeinstellungen, Widgets (auch darin geschriebener Text) und Kontoanmeldungen sind nicht enthalten.",
+    "saved": "Sicherung gespeichert: {name}",
+    "title": "Sichern und Wiederherstellen"
+  },
   "beatmaker": {
     "bank": "Instrumentenbank",
     "bank_drums": "Schlagzeug",
@@ -242,6 +262,10 @@
       "header": "Nur oben",
       "hidden": "Ausgeblendet"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Gilt für Termine ohne eigene Erinnerung. Bei ganztägigen Terminen zählt 9 Uhr als Beginn; ausgeblendete Kalender erinnern nicht.",
+    "section": "Standarderinnerungen"
   },
   "calendar_controls": {
     "default_accessible": "Standardkalender für neue Termine",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Magnet AN: Panels docken automatisch an, wenn sie an den Rand verschoben werden.",
     "toast_title": "Magnetmodus geändert"
   },
+  "meeting": {
+    "join": "Besprechung beitreten",
+    "label": "Besprechung"
+  },
   "menu": {
     "add_directive": "Anweisung hinzufügen",
     "add_routine": "Routineaufgabe hinzufügen",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Obere Leiste automatisch ausblenden",
     "autostart": "Autostart mit Windows",
     "away_settings": "Abwesenheitseinstellungen",
+    "backup": "Sichern und Wiederherstellen...",
     "calendar_load_error": "Kalender laden fehlgeschlagen",
     "calendar_manage": "Kalender verwalten...",
     "calendar_visibility": "Kalender ein-/ausblenden",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Pfeiltasten zum Bewegen, Enter zum Ausführen.",
     "accessible_search": "Befehle und Zeitpläne suchen oder erstellen.",
     "accessible_search_hint": "Beginnen Sie mit > für Befehle, + zum Erstellen oder / zum Suchen vorhandener Elemente.",
+    "create_routine": "Routineaufgabe erstellen: {title}",
     "create_schedule": "Termin erstellen: {title}",
     "default_time": "{time} (Standard)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Routineaufgabe",
       "schedule": "Termin"
     },
+    "repeat_preview": "Routineaufgabe: [{title}] - {rule}, im Editor bestätigen",
     "sync_google": "Sync: Google Kalender aktualisieren",
     "task_registered": "Hinzugefügt: {title}",
     "theme_dark": "Thema: Zu dunklem Modus wechseln",

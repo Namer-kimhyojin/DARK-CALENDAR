@@ -1089,19 +1089,9 @@ class BaseTaskDialog(QDialog):
         alarm_grid.setContentsMargins(0, 0, 0, 0)
 
         # 기본값 로드
-        from PyQt6.QtCore import QSettings
+        from calendar_app.shared.alarm_defaults import read_default_alarms
 
-        settings = QSettings("DarkCalendar", "TaskDialog")
-        saved_alarms = settings.value("default_alarms", "10,60")  # 기본값 10분, 1시간
-        default_alarms = set()
-        if isinstance(saved_alarms, str):
-            for value in saved_alarms.split(","):
-                try:
-                    minutes = int(value.strip())
-                except ValueError:
-                    continue
-                if minutes in self.alarm_opts.values():
-                    default_alarms.add(minutes)
+        default_alarms = read_default_alarms()
 
         for index, (text, mins) in enumerate(self.alarm_opts.items()):
             cb = QCheckBox(text)

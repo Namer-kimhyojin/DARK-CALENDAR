@@ -332,6 +332,32 @@ class ActionHandlersMixin(
             # 트레이와 메인 창이 이미 닫혔으므로 어떤 창이 닫기를 거부해도 반드시 종료한다.
             finish_application_exit(app)
 
+    def restart_application(self) -> bool:
+        """Exit and start again; False when the current state could not be saved.
+
+        The new process starts after this one closed the database, so files replaced
+        at startup are no longer in use.
+        """
+        from calendar_app.presentation.main_window.window_restore_helpers import (
+            flush_window_layout,
+        )
+
+        app = QApplication.instance()
+        if app is None or not flush_window_layout(self):
+            logger.error("Cancelled restart because session state could not be saved")
+            return False
+        app._relaunch_after_exit = True
+        self._exit_requested = True
+        mark_app_exiting(app)
+        self.shutdown_background_workers()
+        tray_icon = getattr(self, "tray_icon", None)
+        if tray_icon is not None:
+            tray_icon.hide()
+        _save_window_layout_for_shutdown(self)
+        self.close()
+        finish_application_exit(app)
+        return True
+
     def set_language(self, lang_code):
         import os
         import sys

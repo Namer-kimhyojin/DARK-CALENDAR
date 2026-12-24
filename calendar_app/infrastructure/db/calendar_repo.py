@@ -437,6 +437,24 @@ def set_calendar_color(calendar_id: str, color: str) -> bool:
         return False
 
 
+def set_calendar_default_alarms(calendar_id: str, default_alarms: str | None) -> bool:
+    """Alarms for this calendar's schedules that have none of their own; None turns them off."""
+    conn = db_manager.get_connection()
+    if conn is None:
+        logger.error("set_calendar_default_alarms: DB 연결 실패")
+        return False
+    cur = conn.cursor()
+    try:
+        cur.execute(
+            "UPDATE calendar SET default_alarms = ? WHERE id = ?", (default_alarms, calendar_id)
+        )
+        conn.commit()
+        return cur.rowcount > 0
+    except Exception as e:
+        logger.error(f"set_calendar_default_alarms failed: {e}")
+        return False
+
+
 def rename_calendar(calendar_id: str, name: str) -> bool:
     conn = db_manager.get_connection()
     if conn is None:

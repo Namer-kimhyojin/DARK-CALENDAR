@@ -18,6 +18,7 @@ from calendar_app.application.common_task_ops_usecases import (
 from calendar_app.application.common_task_ops_usecases import (
     delete_tasks as _delete_tasks,
 )
+from calendar_app.domain.alarm_policy import NO_ALARM
 from calendar_app.domain.task_status_view import normalize_status
 from calendar_app.shared.google_color_palette import ordered_palette_from_theme
 
@@ -139,8 +140,8 @@ def update_directive_bg_color(repo, directive_id: int, color_hex: str | None) ->
 
 
 def clear_task_alarm(repo, task_id: int) -> bool:
-    """Clear alarm for unified task."""
-    return bool(repo.update_unified_task(task_id, {"alarm_time": None}))
+    """Turn alarms off for one task, also when its calendar has default alarms."""
+    return bool(repo.update_unified_task(task_id, {"alarm_time": NO_ALARM}))
 
 
 def resolve_delete_target_ids(selected_task_ids: Iterable[int], clicked_task_id: int) -> list[int]:

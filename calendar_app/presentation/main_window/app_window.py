@@ -76,14 +76,38 @@ class OverlayApp(MainWindowUiActionsMixin, ActionHandlersMixin, WindowEventsMixi
                     if len(time_str) == 5:
                         time_str = f"{time_str}:00"
 
+                repeat = params.get("repeat")
+                if repeat:
+                    # A series is many rows, so the user confirms it in the editor.
+                    self.open_task_dialog(
+                        QDate.fromString(date_str, "yyyy-MM-dd"),
+                        task_type="routine",
+                        prefill_dict={"name": title, **repeat},
+                    )
+                    return
+
+                end_value = None
+                if params.get("all_day"):
+                    time_str = "00:00:00"
+                    end_value = f"{params.get('end_date') or date_str} 00:00:00"
+                elif params.get("end_time"):
+                    end_value = f"{params.get('end_date') or date_str} {params['end_time']}:00"
+                elif params.get("end_date"):
+                    end_value = f"{params['end_date']} {time_str}"
+
+                from calendar_app.shared.alarm_defaults import default_alarm_time
+
                 # Create as task
                 task_id = task_repo.create_unified_task(
                     {
                         "name": title,
                         "deadline": f"{date_str} {time_str}",
+                        "end_date": end_value,
+                        "all_day": int(bool(params.get("all_day"))),
                         "status": "todo",
                         "type": "schedule",
                         "calendar_id": "local::기본",
+                        "alarm_time": default_alarm_time(),
                     }
                 )
                 if hasattr(self, "schedule_panel_refresh"):

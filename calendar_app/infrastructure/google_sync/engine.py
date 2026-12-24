@@ -475,7 +475,8 @@ def _save_event_extra_fields(
                 gcal_instance_original_start  = COALESCE(?, gcal_instance_original_start),
                 gcal_recurrence_rule          = COALESCE(?, gcal_recurrence_rule),
                 attendees_json                = ?,
-                attachments_json              = ?
+                attachments_json              = ?,
+                meeting_url                   = ?
             WHERE id = ?
             """,
             (
@@ -484,6 +485,7 @@ def _save_event_extra_fields(
                 rrule_str,
                 attendees_json or None,
                 attachments_json or None,
+                getattr(event, "meeting_url", None),
                 local_id,
             ),
         )
@@ -1846,6 +1848,14 @@ def sync_google_calendar(app, silent=False):
                                     )
                                     continue
                                 if same_payload:
+                                    if conn and (local_task.get("meeting_url") or None) != getattr(
+                                        event, "meeting_url", None
+                                    ):
+                                        # Events synced before the app stored meeting links.
+                                        _save_event_extra_fields(
+                                            conn, local_id, event, attendees_json, attachments_json
+                                        )
+                                        calendar_committed_any = True
                                     needs_clear = int(
                                         local_task.get("gcal_dirty") or 0
                                     ) == 1 or bool(

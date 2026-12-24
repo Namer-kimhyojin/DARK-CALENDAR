@@ -2807,9 +2807,9 @@ class GCalSettingsDialog(QDialog):
             pass
 
         try:
-            for key in self.settings.allKeys():
-                if key.startswith("gcal_sync_token::") or key.startswith("gcal_sync_token_fails::"):
-                    self.settings.remove(key)
+            from calendar_app.infrastructure.google_sync.common import reset_google_sync_tokens
+
+            reset_google_sync_tokens(self.settings)
         except Exception:
             pass
 

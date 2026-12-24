@@ -89,6 +89,26 @@
     "tip_size": "選択したテキストのフォント サイズ (pt)",
     "title": "離席モードの設定"
   },
+  "backup": {
+    "automatic": "自動バックアップ",
+    "confirm": "バックアップ「{name}」を復元しますか？\nバックアップ後の変更はアプリから消え、アプリが再起動します。",
+    "confirm_action": "復元して再起動",
+    "file_type": "Air Calendar バックアップ",
+    "invalid": "Air Calendar のバックアップファイルではないか、ファイルが破損しています。",
+    "privacy": "ファイルには予定の内容と購読アドレスがそのまま含まれます。安全な場所に保管してください。",
+    "restore_automatic": "この時点に復元",
+    "restore_failed": "復元できませんでした。既存のデータをそのまま使用します。",
+    "restore_file": "バックアップファイルから復元...",
+    "restore_heading": "復元",
+    "restore_hint": "現在のデータをバックアップの内容に置き換え、アプリを再起動します。置き換え前のデータはデータフォルダーに別途残ります。",
+    "restored": "バックアップから復元しました。",
+    "save": "バックアップファイルを保存...",
+    "save_failed": "バックアップを保存できませんでした。保存先と空き容量を確認してください。",
+    "save_heading": "バックアップ",
+    "save_hint": "予定、タスク、指示事項、チェックリストを1つのファイルに保存します。新しいPCではこのファイルから復元してください。表示設定、ウィジェット(書き込んだ文字を含む)、アカウントのログインは含まれません。",
+    "saved": "バックアップを保存しました: {name}",
+    "title": "バックアップと復元"
+  },
   "beatmaker": {
     "bank": "演奏の種類",
     "bank_drums": "ドラム",
@@ -242,6 +262,10 @@
       "header": "上部のみ",
       "hidden": "非表示"
     }
+  },
+  "calendar_alarms": {
+    "hint": "アラームを個別に設定していない予定に適用されます。終日の予定は午前9時を基準に鳴り、非表示のカレンダーは鳴りません。",
+    "section": "既定のアラーム"
   },
   "calendar_controls": {
     "default_accessible": "新規予定のデフォルトカレンダー",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "マグネット ON: パネルを端に移動すると自動的にドッキングします。",
     "toast_title": "マグネットモードが変更されました"
   },
+  "meeting": {
+    "join": "会議に参加",
+    "label": "会議"
+  },
   "menu": {
     "add_directive": "指示事項を登録",
     "add_routine": "ルーティンを登録",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "トップバーを自動非表示",
     "autostart": "Windows 起動時に自動起動",
     "away_settings": "離席設定",
+    "backup": "バックアップと復元...",
     "calendar_load_error": "カレンダーの読み込みに失敗しました",
     "calendar_manage": "カレンダーを管理...",
     "calendar_visibility": "カレンダーの表示/非表示",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "矢印キーで移動し、Enterで実行します。",
     "accessible_search": "コマンドや予定を検索・作成します。",
     "accessible_search_hint": "> でコマンド、+ で新規作成、/ で既存項目を検索できます。",
+    "create_routine": "ルーティンを作成: {title}",
     "create_schedule": "予定を作成: {title}",
     "default_time": "{time}（デフォルト）",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "ルーティン",
       "schedule": "予定"
     },
+    "repeat_preview": "ルーティン: [{title}] - {rule}、入力画面で確認して登録",
     "sync_google": "同期: 今すぐGoogleカレンダーを更新",
     "task_registered": "登録しました: {title}",
     "theme_dark": "テーマ: ダークモードに変更",

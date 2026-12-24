@@ -2418,21 +2418,49 @@ def cleanup_fired_alarms(days: int = 90) -> int:
         return 0
 
 
-def record_fired_alarm(task_id: int, offset_mins: int) -> bool:
-    """Record that an alarm has fired to prevent duplicates on restart."""
+def record_fired_alarm(task_id: int, offset_mins: int, event_time: str | None = None) -> bool:
+    """Record that an alarm rang for ``event_time``; a moved event replaces the record.
+
+    A snooze that was waiting for this alarm is over once it rings.
+    """
     conn = get_connection()
     if not conn:
         return False
     try:
         cur = conn.cursor()
         cur.execute(
-            "INSERT OR IGNORE INTO fired_alarms (task_id, offset_mins) VALUES (?, ?)",
-            (task_id, offset_mins),
+            """
+            INSERT INTO fired_alarms (task_id, offset_mins, event_time) VALUES (?, ?, ?)
+            ON CONFLICT(task_id, offset_mins) DO UPDATE SET
+                event_time = excluded.event_time,
+                fired_at = datetime('now', 'localtime'),
+                snooze_until = NULL
+            """,
+            (task_id, offset_mins, event_time),
         )
         conn.commit()
         return True
     except Exception as e:
         logger.error(f"Error recording fired alarm: {e}")
+        conn.rollback()
+        return False
+
+
+def snooze_fired_alarm(task_id: int, offset_mins: int, event_time: str, until: str) -> bool:
+    """Keep a snooze across restarts, unless the alarm now belongs to another time."""
+    conn = get_connection()
+    if not conn:
+        return False
+    try:
+        cur = conn.execute(
+            "UPDATE fired_alarms SET snooze_until=? "
+            "WHERE task_id=? AND offset_mins=? AND event_time=?",
+            (until, task_id, offset_mins, event_time),
+        )
+        conn.commit()
+        return cur.rowcount > 0
+    except Exception as e:
+        logger.error(f"Error saving alarm snooze: {e}")
         conn.rollback()
         return False
 
@@ -2444,7 +2472,9 @@ def get_fired_alarms() -> list[dict]:
         return []
     try:
         cur = conn.cursor()
-        cur.execute("SELECT task_id, offset_mins FROM fired_alarms")
+        cur.execute(
+            "SELECT task_id, offset_mins, event_time, fired_at, snooze_until FROM fired_alarms"
+        )
         return [dict(row) for row in cur.fetchall()]
     except Exception as e:
         logger.error(f"Error loading fired alarms: {e}")

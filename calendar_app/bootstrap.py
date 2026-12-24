@@ -302,6 +302,7 @@ def _run_splash_phase(
     return state["result"]
 
 
+RESTORE_RESULT_KEY = "backup_restore_result"
 _DATABASE_SNAPSHOT_CHECK_MS = 6 * 60 * 60 * 1000
 
 
@@ -337,6 +338,40 @@ def _restore_database_from_snapshot(database_path) -> bool:
         _show_database_restore_failure(None)
         return False
     return True
+
+
+def _apply_prepared_restore(database_path, settings) -> bool:
+    """Apply a restore the user prepared; on failure the current data stays in use."""
+    from calendar_app.infrastructure.db import db_backup
+
+    try:
+        applied = db_backup.apply_pending_restore(database_path)
+    except (sqlite3.Error, OSError):
+        logging.getLogger(__name__).exception("Prepared database restore failed")
+        with contextlib.suppress(OSError):
+            db_backup.discard_pending_restore(database_path)
+        settings.setValue(RESTORE_RESULT_KEY, "failed")
+        return False
+    if applied:
+        from calendar_app.infrastructure.google_sync.common import reset_google_sync_tokens
+
+        # The tokens describe the replaced database and would hide older changes.
+        reset_google_sync_tokens(settings)
+        settings.setValue(RESTORE_RESULT_KEY, "restored")
+    return applied
+
+
+def _show_restore_result(window, settings) -> None:
+    result = settings.value(RESTORE_RESULT_KEY, "")
+    if not result:
+        return
+    settings.remove(RESTORE_RESULT_KEY)
+    message = (
+        t("backup.restored", "백업에서 복원했습니다.")
+        if result == "restored"
+        else t("backup.restore_failed", "복원하지 못했습니다. 기존 데이터를 그대로 사용합니다.")
+    )
+    window.show_toast(t("backup.title", "백업 및 복원"), message)
 
 
 def _relaunch_application() -> None:
@@ -436,6 +471,7 @@ def run(overlay_cls=None, build_ui_font=None) -> int:
             sqlite3.sqlite_version,
             DB_PATH,
         )
+        _apply_prepared_restore(DB_PATH, startup_settings)
         if not initialize_unified_database(raise_on_error=True):
             raise RuntimeError("Database initialization failed")
         _create_daily_database_snapshot()
@@ -544,6 +580,7 @@ def run(overlay_cls=None, build_ui_font=None) -> int:
                 target = window_ref()
                 if target is not None and not sip.isdeleted(target):
                     restore_saved_widget_workspace(target)
+                    _show_restore_result(target, startup_settings)
 
             QTimer.singleShot(0, restore)
 
@@ -602,7 +639,7 @@ def run(overlay_cls=None, build_ui_font=None) -> int:
     finally:
         # Startup failures must release the same resources as event-loop exit.
         _finalize_runtime(app, window_box["window"])
-        if relaunch_after_restore:
+        if relaunch_after_restore or getattr(app, "_relaunch_after_exit", False) is True:
             # Only now is the single-instance lock released for the new process.
             _relaunch_application()
         if quit_handler is not None:

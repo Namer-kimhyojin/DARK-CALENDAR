@@ -6,7 +6,16 @@ import json
 import re
 from typing import Any
 
-from PyQt6.QtCore import QEasingCurve, QEvent, QPoint, QPropertyAnimation, QSize, Qt, pyqtSignal
+from PyQt6.QtCore import (
+    QDate,
+    QEasingCurve,
+    QEvent,
+    QPoint,
+    QPropertyAnimation,
+    QSize,
+    Qt,
+    pyqtSignal,
+)
 from PyQt6.QtGui import QColor, QFont, QKeyEvent
 from PyQt6.QtWidgets import (
     QApplication,
@@ -414,7 +423,7 @@ def _query_mentions_schedule(text: str, parsed: dict[str, Any] | None) -> bool:
     if not text or not parsed:
         return False
     normalized = _normalize(text)
-    if _coerce_text(parsed.get("time")):
+    if _coerce_text(parsed.get("time")) or parsed.get("repeat") or parsed.get("end_date"):
         return True
     if (
         _coerce_text(parsed.get("date"))
@@ -439,6 +448,49 @@ def _query_mentions_schedule(text: str, parsed: dict[str, Any] | None) -> bool:
     if any(token in normalized for token in explicit_tokens):
         return True
     return bool(re.search(r"\b\d{1,2}(:\d{2})?\b", normalized))
+
+
+def _nlp_preview_text(title: str, parsed: dict[str, Any]) -> str:
+    """What one quick-add entry will create, in the user's language."""
+    day = _coerce_text(parsed.get("date"))
+    end_day = _coerce_text(parsed.get("end_date"))
+    clock = _coerce_text(parsed.get("time"))
+    end_clock = _coerce_text(parsed.get("end_time"))
+    repeat = parsed.get("repeat")
+    if repeat:
+        from calendar_app.presentation.dialogs.routine_recurrence_wizard import recurrence_summary
+
+        return t(
+            "palette.repeat_preview",
+            "반복 업무: [{title}] - {rule}, 입력 창에서 확인 후 등록",
+            title=routine_title(title, parsed),
+            rule=recurrence_summary(
+                QDate.fromString(day, "yyyy-MM-dd"), repeat["cycle_type"], repeat["recurrence"]
+            ),
+        )
+    if parsed.get("all_day"):
+        when = t("tooltip.all_day", "종일")
+    elif clock:
+        when = f"{clock} ~ {end_clock}" if end_clock else clock
+    else:
+        when = t("palette.default_time", "{time} (기본값)", time="09:00")
+    return t(
+        "palette.nlp_preview",
+        "새 일정: [{title}] - {date} {time}",
+        title=title,
+        date=f"{day} ~ {end_day}" if end_day and end_day != day else day,
+        time=when,
+    )
+
+
+def routine_title(title: str, parsed: dict[str, Any]) -> str:
+    """A repeating routine holds dates only, so a typed time is kept in its title."""
+    clock = " ~ ".join(
+        text
+        for text in (_coerce_text(parsed.get("time"))[:5], _coerce_text(parsed.get("end_time")))
+        if text
+    )
+    return f"{clock} {title}" if clock else title
 
 
 class CommandPalette(QWidget):
@@ -841,6 +893,13 @@ class CommandPalette(QWidget):
                 group="Settings",
                 icon_key=ICON.BREAK_LONG,
                 keywords=("away", "idle", "lock"),
+            ),
+            dict(
+                command_id="open_backup_dialog",
+                title=t("backup.title", "백업 및 복원"),
+                group="Settings",
+                icon_key=ICON.SAVE,
+                keywords=("backup", "restore", "export", "백업", "복원", "이전"),
             ),
             dict(
                 command_id="open_font_settings_dialog",
@@ -1292,33 +1351,31 @@ class CommandPalette(QWidget):
             time_text = f"{time_text}:00"
 
         title = _coerce_text(parsed.get("title")) or t("dialog.task.untitled", "제목 없음")
-        preview_time = (
-            time_text[:5]
-            if time_text
-            else t("palette.default_time", "{time} (기본값)", time="09:00")
-        )
-        preview_text = t(
-            "palette.nlp_preview",
-            "새 일정: [{title}] - {date} {time}",
-            title=title,
-            date=_coerce_text(parsed.get("date")),
-            time=preview_time,
-        )
+        params = {
+            "title": title,
+            "date": _coerce_text(parsed.get("date")),
+            "time": time_text or "09:00:00",
+        }
+        if parsed.get("repeat"):
+            params["title"] = routine_title(title, parsed)
+            params["repeat"] = parsed["repeat"]
+        else:
+            for key in ("end_date", "end_time", "all_day"):
+                if parsed.get(key):
+                    params[key] = parsed[key]
         entry = {
             "kind": "create",
             "id": "create_task_nlp",
             "command_id": "create_task_nlp",
-            "title": t("palette.create_schedule", "일정 만들기: {title}", title=title),
-            "subtitle": preview_text,
+            "title": t("palette.create_routine", "반복 업무 만들기: {title}", title=title)
+            if parsed.get("repeat")
+            else t("palette.create_schedule", "일정 만들기: {title}", title=title),
+            "subtitle": _nlp_preview_text(title, parsed),
             "group": "Create",
             "shortcut": "",
             "keywords": ["create", "schedule", "quick add"],
             "aliases": [],
-            "params": {
-                "title": title,
-                "date": _coerce_text(parsed.get("date")),
-                "time": time_text or "09:00:00",
-            },
+            "params": params,
             "icon_key": ICON.ADD,
         }
         return [entry], entry

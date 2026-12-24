@@ -89,6 +89,26 @@
     "tip_size": "Dimensione carattere del testo selezionato (pt)",
     "title": "Impostazioni modalità Assenza"
   },
+  "backup": {
+    "automatic": "Backup automatici",
+    "confirm": "Ripristinare il backup \"{name}\"?\nLe modifiche successive al backup spariranno dall'app, che verrà riavviata.",
+    "confirm_action": "Ripristina e riavvia",
+    "file_type": "Backup di Air Calendar",
+    "invalid": "Non è un file di backup di Air Calendar oppure è danneggiato.",
+    "privacy": "Il file contiene in chiaro i dettagli degli eventi e gli indirizzi di abbonamento. Conservalo in un luogo sicuro.",
+    "restore_automatic": "Ripristina questo backup",
+    "restore_failed": "Ripristino non riuscito. I dati esistenti restano in uso.",
+    "restore_file": "Ripristina da file di backup...",
+    "restore_heading": "Ripristino",
+    "restore_hint": "Sostituisce i dati attuali con il backup e riavvia l'app. I dati sostituiti restano separati nella cartella dati.",
+    "restored": "Dati ripristinati dal backup.",
+    "save": "Salva file di backup...",
+    "save_failed": "Impossibile salvare il backup. Controlla la posizione e lo spazio libero.",
+    "save_heading": "Backup",
+    "save_hint": "Salva eventi, attività, istruzioni e liste di controllo in un unico file. Su un nuovo PC ripristina i dati da questo file. Impostazioni di visualizzazione, widget (compreso il testo scritto) e accessi agli account non sono inclusi.",
+    "saved": "Backup salvato: {name}",
+    "title": "Backup e ripristino"
+  },
   "beatmaker": {
     "bank": "Banco strumenti",
     "bank_drums": "Batteria",
@@ -242,6 +262,10 @@
       "header": "Solo in alto",
       "hidden": "Nascosto"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Valgono per gli eventi senza un promemoria proprio. Gli eventi di tutto il giorno suonano rispetto alle 9:00 e i calendari nascosti non suonano.",
+    "section": "Promemoria predefiniti"
   },
   "calendar_controls": {
     "default_accessible": "Calendario predefinito per nuovi eventi",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Magnete attivo: i pannelli si agganciano ai bordi.",
     "toast_title": "Modalità magnete cambiata"
   },
+  "meeting": {
+    "join": "Partecipa alla riunione",
+    "label": "Riunione"
+  },
   "menu": {
     "add_directive": "Aggiungi direttiva",
     "add_routine": "Aggiungi routine",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Nascondi barra superiore automaticamente",
     "autostart": "Avvia con Windows",
     "away_settings": "Impostazioni modalità Assenza",
+    "backup": "Backup e ripristino...",
     "calendar_load_error": "Impossibile caricare i calendari",
     "calendar_manage": "Gestisci calendari...",
     "calendar_visibility": "Mostra/nascondi calendari",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Usa le frecce per spostarti e Invio per eseguire.",
     "accessible_search": "Cerca o crea comandi ed eventi.",
     "accessible_search_hint": "Inizia con > per i comandi, + per creare o / per cercare elementi esistenti.",
+    "create_routine": "Crea routine: {title}",
     "create_schedule": "Crea evento: {title}",
     "default_time": "{time} (predefinito)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Routine",
       "schedule": "Evento"
     },
+    "repeat_preview": "Routine: [{title}] - {rule}, conferma nell'editor",
     "sync_google": "Sincronizza: aggiorna Google Calendar ora",
     "task_registered": "Aggiunto: {title}",
     "theme_dark": "Tema: passa alla modalità scura",

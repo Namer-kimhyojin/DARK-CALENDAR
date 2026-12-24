@@ -62,6 +62,7 @@ _DIALOG_ROUTE_MAP = {
     "gcal_sync_issues_dialog": "open_gcal_sync_issues_dialog",
     "daily_summary_dialog": "open_daily_summary_dialog",
     "calendar_print_dialog": "open_calendar_print_dialog",
+    "backup_dialog": "open_backup_dialog",
     "modify_task_dialog": "open_modify_task_dialog",
     "directive_dialog": "open_directive_dialog",
     "routine_add_dialog": "open_routine_add_dialog",
@@ -189,6 +190,15 @@ class DialogActionsMixin:
             return False
         self._dialog_guards[key] = now
         return True
+
+    def open_backup_dialog(self, checked=False):
+        """Save all data to a file or bring it back, also from another PC."""
+        if not self._acquire_dialog_guard("open_backup_dialog"):
+            return None
+
+        from calendar_app.presentation.dialogs.backup_dialog import BackupDialog
+
+        return BackupDialog(self).exec()
 
     def open_daily_summary_dialog(self, checked=False):
         """Open the daily briefing settings manually, even when auto-display is disabled."""

@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
     QColorDialog,
     QComboBox,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -33,6 +34,11 @@ from PyQt6.QtWidgets import (
 )
 
 from calendar_app.application.calendar_sync_contract import CalendarSyncError
+from calendar_app.domain.alarm_policy import (
+    ALARM_OFFSETS,
+    format_alarm_offsets,
+    parse_alarm_offsets,
+)
 from calendar_app.infrastructure.db import calendar_repo
 from calendar_app.infrastructure.i18n import t
 from calendar_app.infrastructure.ics.subscriptions import (
@@ -251,6 +257,46 @@ class CalendarManagerPage(QWidget):
         self.visible.toggled.connect(self._visible)
         display_layout.addWidget(self.visible)
         details_layout.addWidget(self.display_section)
+
+        self.alarm_section = QFrame()
+        self.alarm_section.setObjectName("SyncCalendarSection")
+        alarm_layout = QVBoxLayout(self.alarm_section)
+        alarm_layout.setContentsMargins(12, 10, 12, 10)
+        alarm_layout.setSpacing(8)
+        alarm_layout.addWidget(
+            self._label(t("calendar_alarms.section", "기본 알람"), "syncSectionTitle")
+        )
+        alarm_grid = QGridLayout()
+        alarm_grid.setHorizontalSpacing(12)
+        alarm_grid.setVerticalSpacing(6)
+        self.alarm_checks = {}
+        for index, (minutes, label) in enumerate(
+            zip(
+                ALARM_OFFSETS,
+                (
+                    t("dialog.task.alarm_1w"),
+                    t("dialog.task.alarm_1d"),
+                    t("dialog.task.alarm_1h"),
+                    t("dialog.task.alarm_10m"),
+                ),
+                strict=True,
+            )
+        ):
+            check = QCheckBox(label)
+            check.toggled.connect(self._default_alarms)
+            alarm_grid.addWidget(check, index // 2, index % 2)
+            self.alarm_checks[minutes] = check
+        alarm_layout.addLayout(alarm_grid)
+        self.alarm_hint = self._label(
+            t(
+                "calendar_alarms.hint",
+                "따로 알람을 정하지 않은 일정에 적용됩니다. 종일 일정은 오전 9시를 기준으로 "
+                "울리고, 화면에서 숨긴 캘린더는 울리지 않습니다.",
+            ),
+            "syncMuted",
+        )
+        alarm_layout.addWidget(self.alarm_hint)
+        details_layout.addWidget(self.alarm_section)
 
         self.appearance_section = QFrame()
         self.appearance_section.setObjectName("SyncCalendarSection")
@@ -644,7 +690,7 @@ class CalendarManagerPage(QWidget):
             )
         for button in (self.visible, self.rename, self.color, self.remove):
             button.setEnabled(bool(calendar))
-        for section in (self.display_section, self.appearance_section):
+        for section in (self.display_section, self.alarm_section, self.appearance_section):
             section.setVisible(bool(calendar))
         self.service.setEnabled(
             bool(calendar and (self._provider(calendar) or calendar.get("type") == "ics"))
@@ -652,6 +698,11 @@ class CalendarManagerPage(QWidget):
         self.visible.blockSignals(True)
         self.visible.setChecked(bool(calendar and calendar.get("is_visible", 1)))
         self.visible.blockSignals(False)
+        default_alarms = parse_alarm_offsets((calendar or {}).get("default_alarms"))
+        for minutes, check in self.alarm_checks.items():
+            check.blockSignals(True)
+            check.setChecked(minutes in default_alarms)
+            check.blockSignals(False)
         self.rename.setEnabled(bool(calendar and calendar.get("type") != "gcal"))
         self.rename.setToolTip(
             t(
@@ -947,6 +998,17 @@ class CalendarManagerPage(QWidget):
         calendar = self.current()
         if calendar:
             self._changed(calendar_repo.set_calendar_visible(calendar["id"], checked))
+
+    @guard_calendar_action
+    def _default_alarms(self, _checked):
+        calendar = self.current()
+        if calendar:
+            selected = [mins for mins, check in self.alarm_checks.items() if check.isChecked()]
+            self._changed(
+                calendar_repo.set_calendar_default_alarms(
+                    calendar["id"], format_alarm_offsets(selected)
+                )
+            )
 
     @guard_calendar_action
     def _rename(self):

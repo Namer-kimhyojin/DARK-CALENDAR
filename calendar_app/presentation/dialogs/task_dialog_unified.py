@@ -33,8 +33,15 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from calendar_app.domain.alarm_policy import NO_ALARM, effective_alarm, parse_alarm_offsets
 from calendar_app.domain.policies import routine_policy
-from calendar_app.infrastructure.db import checklist_repo, common_repo, routine_repo, task_repo
+from calendar_app.infrastructure.db import (
+    calendar_repo,
+    checklist_repo,
+    common_repo,
+    routine_repo,
+    task_repo,
+)
 from calendar_app.infrastructure.db import checklist_repository as checklist_template_repo
 from calendar_app.infrastructure.i18n import t
 from calendar_app.presentation.dialogs.confirm_dialogs import question_destructive
@@ -1422,6 +1429,8 @@ class UnifiedTaskDialog(BaseTaskDialog):
             is_all_day = bool(data["all_day"])
             self.all_day_check.setChecked(is_all_day)
             self._on_all_day_toggled(is_all_day)
+        if data.get("cycle_type"):
+            self._apply_routine_recurrence(data["cycle_type"], data.get("recurrence"))
 
     # ── Template loader (create mode) ─────────────────────────────────────
     def _load_from_template(self, template_id):
@@ -1822,15 +1831,13 @@ class UnifiedTaskDialog(BaseTaskDialog):
         if self.task_data.get("bg_color"):
             self.color_swatch.set_color(self.task_data["bg_color"])
 
-        alarm_raw = self.task_data.get("alarm_time")
-        if alarm_raw:
-            try:
-                for mins_str in alarm_raw.split(","):
-                    mins = int(mins_str.strip())
-                    if mins in self.alarm_checks:
-                        self.alarm_checks[mins].setChecked(True)
-            except Exception:
-                pass
+        alarm_raw = effective_alarm(
+            self.task_data.get("alarm_time"),
+            self._calendar_default_alarms(self.task_data.get("calendar_id")),
+        )
+        for mins in parse_alarm_offsets(alarm_raw):
+            if mins in self.alarm_checks:
+                self.alarm_checks[mins].setChecked(True)
 
         if self.task_type == "routine":
             self._apply_routine_recurrence(
@@ -1945,6 +1952,28 @@ class UnifiedTaskDialog(BaseTaskDialog):
             f"{t('dialog.checklist.progress')} {completed}/{total} ({percentage:.1f}%)"
         )
 
+    def _calendar_default_alarms(self, calendar_id) -> str | None:
+        if self.task_type != "schedule" or not calendar_id:
+            return None
+        return (calendar_repo.get_calendar(str(calendar_id)) or {}).get("default_alarms")
+
+    def _selected_alarm_time(self) -> str | None:
+        """Keep "follow the calendar" and "no alarm" apart when nothing was changed or chosen."""
+        selected = [mins for mins, checkbox in self.alarm_checks.items() if checkbox.isChecked()]
+        calendar_id = self._get_selected_calendar_id()
+        inherited = self._calendar_default_alarms(calendar_id)
+        if not selected:
+            return NO_ALARM if inherited else None
+        if (
+            inherited
+            and self._is_modify
+            and not self.task_data.get("alarm_time")
+            and calendar_id == self.task_data.get("calendar_id")
+            and set(selected) == set(parse_alarm_offsets(inherited))
+        ):
+            return None
+        return ",".join(str(mins) for mins in selected)
+
     # ── Modify mode: save / delete ────────────────────────────────────────
     def _build_task_payload(self) -> dict:
         """Build fields shared by create and modify persistence paths."""
@@ -1958,9 +1987,6 @@ class UnifiedTaskDialog(BaseTaskDialog):
                 f"{self.end_date.date().toString('yyyy-MM-dd')} "
                 f"{self.end_time.time().toString('HH:mm:ss')}"
             )
-        selected_alarms = [
-            str(minutes) for minutes, checkbox in self.alarm_checks.items() if checkbox.isChecked()
-        ]
         return {
             "name": self.name_edit.text().strip(),
             "priority": self.priority_combo.currentData(),
@@ -1970,7 +1996,7 @@ class UnifiedTaskDialog(BaseTaskDialog):
             "target_date": self.start_date.date().toString("yyyy-MM-dd")
             if self.task_type == "routine"
             else None,
-            "alarm_time": ",".join(selected_alarms) if selected_alarms else None,
+            "alarm_time": self._selected_alarm_time(),
             "bg_color": self.color_swatch.selected_color() or None,
             "icon": None,
             "all_day": int(bool(hasattr(self, "all_day_check") and self.all_day_check.isChecked())),

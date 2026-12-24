@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS calendar (
     ics_last_fetched TEXT,
     sort_order      INTEGER DEFAULT 0,
     access_role     TEXT,               -- 예: 'reader'. 기존 DB에는 ALTER TABLE로 추가
+    default_alarms  TEXT,               -- "60,10"(분). ALTER TABLE로만 추가. NULL이면 기본 알람 없음
     created_at      TEXT DEFAULT (datetime('now', 'localtime'))
 )
 ```
@@ -136,6 +137,18 @@ PC 공유 DB 경로(`SHARED_DB_PATH`)는 현재 코드에 없습니다(미구현
   "최근 백업으로 복구"를 제공합니다. 손상 파일과 `-wal`/`-shm`은 삭제하지 않고
   `desk_calendar.db.corrupt-<시각>`으로 옮긴 뒤 복원하고, 단일 실행 잠금을 푼 다음 재시작합니다.
 - 스냅샷 실패는 경고 로그만 남기고 시작을 막지 않습니다.
+- 시스템 메뉴의 '백업 및 복원'은 같은 검증 복사로 파일 하나를 저장합니다. 복원은 DB 사용 중에 바꾸지 않고
+  `desk_calendar.db.restore-pending`을 준비한 뒤, 재시작할 때 DB를 열기 전에 교체합니다. 교체 전 DB는
+  `desk_calendar.db.before-restore-<시각>`으로 남습니다. 준비 단계에서 Google 연동 행의 `gcal_dirty`와
+  `gcal_delete_queue`를 비우고, 교체 후 `gcal_sync_token::*`을 지워 오래된 수정이 서버로 올라가지 않게 합니다.
+
+## 알람 저장 규칙
+
+- `unified_task.alarm_time`: NULL은 "캘린더 기본 알람을 따름", `"none"`은 "이 일정만 알람 없음", `"10,60"`은
+  시작 몇 분 전입니다. 뜻은 `domain/alarm_policy.py` 한 곳에서 해석합니다. 종일 일정은 오전 9시가 기준입니다.
+- `fired_alarms.event_time`은 울린 일정의 시각입니다. 일정 시각이 바뀌면 다시 울립니다. `snooze_until`은
+  재시작 후에도 다시 알림을 유지합니다. 둘 다 NULL이면 이전 버전이 남긴 행입니다.
+- `unified_task.meeting_url`은 서비스가 알려 준 회의 참여 링크이며 서버로 되돌려 쓰지 않습니다.
 
 ## 테스트 격리
 

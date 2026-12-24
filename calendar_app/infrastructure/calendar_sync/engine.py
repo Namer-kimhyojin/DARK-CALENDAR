@@ -313,8 +313,19 @@ class CalendarSyncEngine:
                         self.repo.issue(tid, "remote_deleted", task)
                     else:
                         self.repo.issue(tid, str(exc), task)
+        self._save_meeting_links(key, events)
         if calendar["can_edit"]:
             counts["deleted"] += self._deletions(key)
+
+    def _save_meeting_links(self, key, events):
+        """Kept apart from the synced fields: a join link is never written back."""
+        find = getattr(self.client, "meeting_url", None)
+        if find is None:
+            return
+        links = {event["id"]: find(event) for event in events if not event.get("cancelled")}
+        with self.repo.atomic():
+            self._check()
+            self.repo.save_meeting_links(key, links)
 
     def _recover_pending_delete(self, key, event, task, transactions):
         """Reconnect a deleted create; caller holds the writer lock before import."""

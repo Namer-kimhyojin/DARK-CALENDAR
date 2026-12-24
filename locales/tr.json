@@ -89,6 +89,26 @@
     "tip_size": "Seçilen metin yazı tipi boyutu (pt)",
     "title": "Uzakta Modu Ayarları"
   },
+  "backup": {
+    "automatic": "Otomatik yedekler",
+    "confirm": "'{name}' yedeği geri yüklensin mi?\nYedekten sonra yapılan değişiklikler uygulamadan kaybolur ve uygulama yeniden başlar.",
+    "confirm_action": "Geri Yükle ve Yeniden Başlat",
+    "file_type": "Air Calendar yedeği",
+    "invalid": "Bu bir Air Calendar yedek dosyası değil veya dosya bozuk.",
+    "privacy": "Dosya, etkinlik ayrıntılarını ve abonelik adreslerini olduğu gibi içerir. Güvenli bir yerde saklayın.",
+    "restore_automatic": "Bu Yedeği Geri Yükle",
+    "restore_failed": "Geri yüklenemedi. Mevcut verileriniz kullanılmaya devam ediyor.",
+    "restore_file": "Yedek Dosyasından Geri Yükle...",
+    "restore_heading": "Geri Yükleme",
+    "restore_hint": "Geçerli verileri yedekle değiştirir ve uygulamayı yeniden başlatır. Değiştirilen veriler veri klasöründe ayrıca saklanır.",
+    "restored": "Yedekten geri yüklendi.",
+    "save": "Yedek Dosyasını Kaydet...",
+    "save_failed": "Yedek kaydedilemedi. Konumu ve boş alanı kontrol edin.",
+    "save_heading": "Yedekleme",
+    "save_hint": "Etkinlikleri, görevleri, talimatları ve kontrol listelerini tek bir dosyaya kaydeder. Yeni bir bilgisayarda bu dosyadan geri yükleyin. Görünüm ayarları, widget'lar (içlerine yazılan metin dahil) ve hesap oturumları dahil değildir.",
+    "saved": "Yedek kaydedildi: {name}",
+    "title": "Yedekleme ve Geri Yükleme"
+  },
   "beatmaker": {
     "bank": "Enstrüman türü",
     "bank_drums": "Davul",
@@ -242,6 +262,10 @@
       "header": "Yalnız üstte",
       "hidden": "Gizli"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Kendi alarmı olmayan etkinliklere uygulanır. Tüm gün süren etkinlikler saat 09:00'a göre çalar, gizli takvimler çalmaz.",
+    "section": "Varsayılan alarmlar"
   },
   "calendar_controls": {
     "default_accessible": "Yeni etkinlik varsayılan takvimi",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Mıknatıs AÇIK: Paneller kenara taşındığında otomatik kenetlenir.",
     "toast_title": "Mıknatıs Modu Değiştirildi"
   },
+  "meeting": {
+    "join": "Toplantıya Katıl",
+    "label": "Toplantı"
+  },
   "menu": {
     "add_directive": "Direktif Ekle",
     "add_routine": "Rutin Ekle",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Üst çubuğu otomatik gizle",
     "autostart": "Windows ile Başlat",
     "away_settings": "Uzakta Modu Ayarları",
+    "backup": "Yedekleme ve Geri Yükleme...",
     "calendar_load_error": "Takvimler yüklenemedi",
     "calendar_manage": "Takvimleri Yönet...",
     "calendar_visibility": "Takvimleri göster/gizle",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Ok tuşlarıyla gezinin, Enter ile çalıştırın.",
     "accessible_search": "Komut ve etkinlik arayın veya oluşturun.",
     "accessible_search_hint": "Komutlar için >, oluşturmak için + veya mevcut öğeleri aramak için / ile başlayın.",
+    "create_routine": "Rutin Oluştur: {title}",
     "create_schedule": "Etkinlik Oluştur: {title}",
     "default_time": "{time} (varsayılan)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Rutin",
       "schedule": "Etkinlik"
     },
+    "repeat_preview": "Rutin: [{title}] - {rule}, düzenleyicide onaylayın",
     "sync_google": "Senkronizasyon: Google Takvim'i şimdi güncelle",
     "task_registered": "Eklendi: {title}",
     "theme_dark": "Tema: Koyu Moda Geç",

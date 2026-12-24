@@ -39,6 +39,7 @@ class MockApp(QWidget):
         self.open_label_settings_dialog = lambda: None
         self.open_away_settings_dialog = lambda: None
         self.open_daily_summary_dialog = lambda: None
+        self.open_backup_dialog = lambda: None
         self.open_panel_background_color_dialog = lambda: None
         self.open_gcal_settings_dialog = lambda: None
         self.open_gcal_sync_issues_dialog = lambda: None

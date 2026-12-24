@@ -16,6 +16,7 @@ logger = logging.getLogger(__name__)
 
 
 from calendar_app.app_paths import CREDENTIALS_PATH, TOKEN_PATH  # noqa: E402
+from calendar_app.domain.meeting_links import safe_meeting_url  # noqa: E402
 from calendar_app.infrastructure.google_sync.common import (  # noqa: E402
     google_summary_for_task_name,
     sync_time_zone,
@@ -214,8 +215,23 @@ class GoogleEvent:
     attendees: list | None = None  # [{"email", "displayName", "responseStatus"}]
     attachments: list | None = None  # [{"fileUrl", "title", "mimeType"}]
 
+    # 온라인 회의 참여 링크
+    meeting_url: str | None = None
+
     # extendedProperties.private dict (item 10 — completion guard)
     extended_properties_private: dict | None = None
+
+
+def _event_meeting_url(event: dict) -> str | None:
+    """The video link of an event; add-on meetings only have conferenceData."""
+    conference = event.get("conferenceData")
+    entries = conference.get("entryPoints") if isinstance(conference, dict) else None
+    for entry in entries if isinstance(entries, list) else ():
+        if isinstance(entry, dict) and entry.get("entryPointType") == "video":
+            url = safe_meeting_url(entry.get("uri"))
+            if url:
+                return url
+    return safe_meeting_url(event.get("hangoutLink"))
 
 
 def prepare_calendar_sync_service(
@@ -1058,6 +1074,7 @@ class CalendarSyncService:
             # 참석자 / 첨부파일
             attendees=event.get("attendees") or None,
             attachments=event.get("attachments") or None,
+            meeting_url=_event_meeting_url(event),
             # extendedProperties.private (item 10)
             extended_properties_private=private_properties or None,
         )

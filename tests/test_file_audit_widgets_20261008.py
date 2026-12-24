@@ -180,6 +180,7 @@ def test_alarm_digit_like_strings_and_overflow_do_not_discard_other_offsets():
 
 def test_alarm_overflow_in_first_task_does_not_block_later_task(qt_app):
     checker = TaskAlarmChecker.__new__(TaskAlarmChecker)
+    checker._legacy_fired = {}
     checker._fired = set()
     checker._confirmed = set()
     checker._snoozed = {}
@@ -193,7 +194,7 @@ def test_alarm_overflow_in_first_task_does_not_block_later_task(qt_app):
     checker._show_popup = Mock()
     with patch("calendar_app.infrastructure.db.db_repository_unified.record_fired_alarm") as record:
         checker._do_poll()
-    record.assert_called_once_with(2, 0)
+    record.assert_called_once_with(2, 0, deadline)
     assert checker._show_popup.call_count == 1
 
 

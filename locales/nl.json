@@ -89,6 +89,26 @@
     "tip_size": "Grootte geselecteerde tekst (pt)",
     "title": "Instellingen afwezigheidsmodus"
   },
+  "backup": {
+    "automatic": "Automatische back-ups",
+    "confirm": "Back-up '{name}' herstellen?\nWijzigingen van na de back-up verdwijnen uit de app en de app start opnieuw.",
+    "confirm_action": "Herstellen en opnieuw starten",
+    "file_type": "Air Calendar-back-up",
+    "invalid": "Dit is geen Air Calendar-back-up of het bestand is beschadigd.",
+    "privacy": "Het bestand bevat afspraakgegevens en abonnementsadressen in leesbare vorm. Bewaar het op een veilige plek.",
+    "restore_automatic": "Deze back-up herstellen",
+    "restore_failed": "Herstellen is mislukt. Je bestaande gegevens blijven in gebruik.",
+    "restore_file": "Herstellen uit back-upbestand...",
+    "restore_heading": "Herstellen",
+    "restore_hint": "Vervangt de huidige gegevens door de back-up en start de app opnieuw. De vervangen gegevens blijven apart bewaard in de gegevensmap.",
+    "restored": "Hersteld vanuit de back-up.",
+    "save": "Back-upbestand opslaan...",
+    "save_failed": "De back-up kan niet worden opgeslagen. Controleer de locatie en de vrije ruimte.",
+    "save_heading": "Back-up",
+    "save_hint": "Slaat afspraken, taken, instructies en checklists op in één bestand. Herstel op een nieuwe pc vanuit dit bestand. Weergave-instellingen, widgets (ook de tekst erin) en accountaanmeldingen zijn niet inbegrepen.",
+    "saved": "Back-up opgeslagen: {name}",
+    "title": "Back-up en herstel"
+  },
   "beatmaker": {
     "bank": "Instrumentbank",
     "bank_drums": "Drumstel",
@@ -242,6 +262,10 @@
       "header": "Alleen boven",
       "hidden": "Verborgen"
     }
+  },
+  "calendar_alarms": {
+    "hint": "Geldt voor afspraken zonder eigen herinnering. Bij afspraken die de hele dag duren telt 9.00 uur als begin; verborgen agenda's geven geen herinnering.",
+    "section": "Standaardherinneringen"
   },
   "calendar_controls": {
     "default_accessible": "Standaardkalender voor nieuwe afspraken",
@@ -1960,6 +1984,10 @@
     "toast_msg_on": "Magneet AAN: panelen koppelen automatisch aan de randen.",
     "toast_title": "Magneetmodus gewijzigd"
   },
+  "meeting": {
+    "join": "Deelnemen aan vergadering",
+    "label": "Vergadering"
+  },
   "menu": {
     "add_directive": "Instructie toevoegen",
     "add_routine": "Routinetaak toevoegen",
@@ -1968,6 +1996,7 @@
     "auto_hide_topbar": "Bovenbalk automatisch verbergen",
     "autostart": "Starten met Windows",
     "away_settings": "Instellingen afwezigheidsmodus",
+    "backup": "Back-up en herstel...",
     "calendar_load_error": "Kan kalenders niet laden",
     "calendar_manage": "Kalenders beheren...",
     "calendar_visibility": "Kalenders tonen/verbergen",
@@ -2118,6 +2147,7 @@
     "accessible_results_hint": "Pijltjes om te bewegen, Enter om uit te voeren.",
     "accessible_search": "Zoek of maak opdrachten en afspraken.",
     "accessible_search_hint": "Begin met > voor opdrachten, + om te maken of / om te zoeken.",
+    "create_routine": "Routinetaak maken: {title}",
     "create_schedule": "Afspraak maken: {title}",
     "default_time": "{time} (standaard)",
     "desc": {
@@ -2145,6 +2175,7 @@
       "routine": "Routinetaak",
       "schedule": "Afspraak"
     },
+    "repeat_preview": "Routinetaak: [{title}] - {rule}, bevestig in de editor",
     "sync_google": "Sync: Google Agenda nu bijwerken",
     "task_registered": "Toegevoegd: {title}",
     "theme_dark": "Thema: overschakelen naar donkere modus",
