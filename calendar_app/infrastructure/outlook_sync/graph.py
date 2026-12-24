@@ -251,6 +251,12 @@ class GraphClient:
         return self.request("DELETE", f"/me/events/{quote(event_id, safe='')}", etag=etag)
 
     @staticmethod
+    def meeting_url(event):
+        from .conversion import meeting_url
+
+        return meeting_url(event)
+
+    @staticmethod
     def to_task(event, local_zone):
         from .conversion import from_graph
 

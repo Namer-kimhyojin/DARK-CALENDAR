@@ -9,7 +9,10 @@ from PyQt6.QtCore import QDate, QSettings, Qt, QTimer
 
 from calendar_app.app_metadata import APP_NAME
 from calendar_app.application.calendar_provider_catalog import CALDAV_SERVICES
-from calendar_app.infrastructure.google_sync.common import ensure_gcal_startup_defaults
+from calendar_app.infrastructure.google_sync.common import (
+    ensure_gcal_startup_defaults,
+    fetch_google_meeting_links_once,
+)
 from calendar_app.presentation.main_window.ui_builder import setup_idle_lock_ui, setup_main_ui
 from calendar_app.preset_manager import PresetManager
 from calendar_app.shared.calendar_display_settings import (
@@ -24,6 +27,7 @@ def initialize_overlay_app(app) -> None:
     app.settings = QSettings("kimhyojin", "Dark Calendar")
     app.setWindowTitle(APP_NAME)
     ensure_gcal_startup_defaults(app.settings)
+    fetch_google_meeting_links_once(app.settings)
     _initialize_focus_timer_defaults(app)
     app.old_pos_drag = None
     app._native_window_drag = False

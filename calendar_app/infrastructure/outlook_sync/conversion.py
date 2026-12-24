@@ -4,6 +4,8 @@
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from calendar_app.domain.meeting_links import safe_meeting_url
+
 from .auth import OutlookError
 
 
@@ -51,6 +53,13 @@ def to_graph(task, local_zone):
         "body": {"contentType": "text", "content": task.get("description") or ""},
         "location": {"displayName": task.get("location") or ""},
     }
+
+
+def meeting_url(event):
+    """The Teams/Skype link of an event; older responses only have onlineMeetingUrl."""
+    meeting = event.get("onlineMeeting")
+    joined = meeting.get("joinUrl") if isinstance(meeting, dict) else None
+    return safe_meeting_url(joined) or safe_meeting_url(event.get("onlineMeetingUrl"))
 
 
 def from_graph(event, local_zone):

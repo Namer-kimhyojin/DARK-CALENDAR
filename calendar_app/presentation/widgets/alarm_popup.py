@@ -27,8 +27,10 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from calendar_app.domain.meeting_links import link_host, meeting_url_for
 from calendar_app.infrastructure.i18n import t
 from calendar_app.presentation.dialogs.dialog_styles import get_dialog_metric_tokens
+from calendar_app.presentation.widgets.web_links import open_web_link
 from calendar_app.shared.color_utils import contrasting_text_color
 from calendar_app.shared.icon_map import ICON
 from calendar_app.shared.icon_map import icon as _ic
@@ -574,6 +576,18 @@ class AlarmPopupWindow(QWidget):
 
         content_layout.addSpacing(6)
 
+        self._join_btn = None
+        meeting_url = meeting_url_for(self._task)
+        if meeting_url:
+            join_btn = QPushButton(t("meeting.join", "회의 참여"))
+            join_btn.setObjectName("ConfirmBtn")
+            join_btn.setIcon(_ic(ICON.MEETING, color=self._style_bundle["text_on_accent"]))
+            join_btn.setToolTip(link_host(meeting_url))
+            join_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+            join_btn.clicked.connect(lambda _=False: self._on_join(meeting_url))
+            content_layout.addWidget(join_btn)
+            self._join_btn = join_btn
+
         # Button row
         btn_row = QBoxLayout(QBoxLayout.Direction.LeftToRight)
         self._actions_layout = btn_row
@@ -662,6 +676,7 @@ class AlarmPopupWindow(QWidget):
                 + self._content_layout.spacing() * (self._content_layout.count() - 1)
                 + self._header_layout.sizeHint().height()
                 + self._actions_layout.sizeHint().height()
+                + (self._join_btn.sizeHint().height() if self._join_btn else 0)
             )
             available_body_height = max(40, max_height - chrome_height)
             body_width = max(1, self.width() - margins.left() - margins.right() - 2)
@@ -702,6 +717,11 @@ class AlarmPopupWindow(QWidget):
         return QColor(self._style_bundle["accent"])
 
     def _refresh_time_label(self) -> None:
+        if self._task.get("all_day"):
+            # The alarm's 9 a.m. reference is not a start time to count down to.
+            self._time_label.setText(t("tooltip.all_day", "종일"))
+            self._time_label.setStyleSheet(_alarm_time_label_style("default", self._style_bundle))
+            return
         now = datetime.now()
         delta = self._deadline_dt - now
         total_mins = int(delta.total_seconds() / 60)
@@ -755,6 +775,11 @@ class AlarmPopupWindow(QWidget):
             x = geo.right() - self.width() - 16
             y = geo.bottom() - self.height() - 16
             self.move(x, y)
+
+    def _on_join(self, url: str) -> None:
+        # Keep the alarm open when no browser started, so the link is not lost.
+        if open_web_link(url):
+            self._on_confirm()
 
     def _on_confirm(self) -> None:
         self._tick_timer.stop()

@@ -39,6 +39,7 @@ from PyQt6.QtWidgets import (
 )
 
 from calendar_app.application import task_usecases
+from calendar_app.domain.meeting_links import link_host, meeting_url_for
 from calendar_app.domain.task_constants import PRIORITY_MENU_ITEMS, STATUS_MENU_ITEMS
 from calendar_app.infrastructure.db import calendar_repo, checklist_repo, task_repo
 from calendar_app.infrastructure.i18n import t
@@ -47,6 +48,7 @@ from calendar_app.presentation.dialogs.dialog_styles import build_dialog_stylesh
 from calendar_app.presentation.locale_names import calendar_display_name
 from calendar_app.presentation.theme.ui_tokens import get_ui_shape_tokens
 from calendar_app.presentation.widgets.schedule_info import build_schedule_info
+from calendar_app.presentation.widgets.web_links import linkify, open_web_link
 from calendar_app.shared.color_utils import derive_ui_palette
 from calendar_app.shared.icon_map import ICON
 from calendar_app.shared.icon_map import icon as _ic
@@ -1564,8 +1566,19 @@ class DraggableTaskButton(QFrame):
             )
             row_labels.append((llbl, label))
             tlbl = QLabel()
-            tlbl.setTextFormat(Qt.TextFormat.PlainText)
-            tlbl.setText(text)
+            linked = linkify(text, text_pal.get("accent") or text_pal["text_primary"])
+            if linked is None:
+                tlbl.setTextFormat(Qt.TextFormat.PlainText)
+                tlbl.setText(text)
+            else:
+                tlbl.setTextFormat(Qt.TextFormat.RichText)
+                tlbl.setTextInteractionFlags(
+                    Qt.TextInteractionFlag.LinksAccessibleByMouse
+                    | Qt.TextInteractionFlag.LinksAccessibleByKeyboard
+                )
+                tlbl.setText(linked)
+                tlbl.linkActivated.connect(open_web_link)
+                tlbl.linkHovered.connect(tlbl.setToolTip)
             tlbl.setStyleSheet(
                 f"background:transparent; color: {text_pal['text_primary']}; font-size: 9pt;"
             )
@@ -1590,12 +1603,49 @@ class DraggableTaskButton(QFrame):
         info = build_schedule_info(task, source_text=source_text, detail=True)
         for row in info.rows:
             _add_info(row.label, row.value)
+        self._add_meeting_row(task, row_labels, text_pal)
         if not task.get("is_subscription"):
             self._add_detail_choice_row(task, "priority", row_labels, text_pal)
             self._add_detail_choice_row(task, "status", row_labels, text_pal)
         _fit_info_label_column(row_labels)
 
         return self.info_layout.count() > 0
+
+    def _add_meeting_row(self, task, row_labels, text_pal):
+        """A "join" button when the schedule has an online meeting."""
+        url = meeting_url_for(task)
+        if not url:
+            return
+        label_text = t("meeting.label", "회의")
+        row = QHBoxLayout()
+        row.setSpacing(5)
+        llbl = QLabel(label_text)
+        llbl.setStyleSheet(
+            f"background:transparent; color: {text_pal['text_secondary']}; font-size: 9pt;"
+        )
+        row_labels.append((llbl, label_text))
+        accent = text_pal.get("accent") or text_pal["text_primary"]
+        btn = QToolButton()
+        btn.setObjectName("detailJoinMeeting")
+        btn.setText(t("meeting.join", "회의 참여"))
+        btn.setIcon(_ic(ICON.MEETING, color=accent))
+        btn.setIconSize(QSize(13, 13))
+        btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        btn.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        btn.setToolTip(link_host(url))
+        btn.setStyleSheet(
+            "QToolButton#detailJoinMeeting { background: transparent; "
+            f"color: {accent}; font-size: 9pt; font-weight: bold; "
+            f"border: 1px solid {accent}; border-radius: 5px; padding: 3px 10px 3px 8px; }}"
+            "QToolButton#detailJoinMeeting:hover, QToolButton#detailJoinMeeting:focus { "
+            f"border: 2px solid {accent}; padding: 2px 9px 2px 7px; }}"
+        )
+        btn.clicked.connect(lambda _=False: open_web_link(url))
+        row.addWidget(llbl, 0, Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(btn, 0, Qt.AlignmentFlag.AlignLeft)
+        row.addStretch(1)
+        self.info_layout.addLayout(row)
 
     def _add_detail_choice_row(self, task, kind, row_labels, text_pal):
         """A "priority"/"status" row whose value opens a menu to change it."""

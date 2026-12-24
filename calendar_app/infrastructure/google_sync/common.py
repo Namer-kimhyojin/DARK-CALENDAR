@@ -113,6 +113,20 @@ def ensure_gcal_startup_defaults(settings, *, suppress_first_run_prompt: bool = 
     return is_gcal_enabled(settings, default=enabled)
 
 
+def reset_google_sync_tokens(settings) -> None:
+    """Make the next sync read every Google event again instead of only the changes."""
+    for key in settings.allKeys():
+        if key.startswith(("gcal_sync_token::", "gcal_sync_token_fails::")):
+            settings.remove(key)
+
+
+def fetch_google_meeting_links_once(settings) -> None:
+    """Events synced before 5.10 have no meeting link; one full read fills them in."""
+    if str(settings.value("gcal_meeting_links_requested", "false")).lower() != "true":
+        reset_google_sync_tokens(settings)
+        settings.setValue("gcal_meeting_links_requested", "true")
+
+
 def get_default_gcal_calendar_id(settings=None) -> str:
     """Resolve a Google service fallback, with the usable DB default taking priority.
 

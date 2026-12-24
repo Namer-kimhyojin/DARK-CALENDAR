@@ -285,6 +285,19 @@ class CalendarSyncRepository:
             [task[k] for k in FIELDS] + [task_id],
         )
 
+    def save_meeting_links(self, key, links):
+        """Store the meeting link of each remote event where it differs."""
+        for row in self.conn.execute(
+            "SELECT t.id,t.meeting_url,e.event_id FROM unified_task t "
+            "JOIN calendar_sync_event e ON e.task_id=t.id WHERE e.calendar_id=?",
+            (key,),
+        ).fetchall():
+            if row["event_id"] in links and links[row["event_id"]] != row["meeting_url"]:
+                self.conn.execute(
+                    "UPDATE unified_task SET meeting_url=? WHERE id=?",
+                    (links[row["event_id"]], row["id"]),
+                )
+
     def issue(self, task_id, kind, local=None, remote=None):
         self.conn.execute(
             "INSERT INTO calendar_sync_issue(task_id,kind,local_json,remote_json) VALUES(?,?,?,?) ON CONFLICT(task_id) DO UPDATE SET kind=excluded.kind,local_json=excluded.local_json,remote_json=excluded.remote_json,created_at=datetime('now')",

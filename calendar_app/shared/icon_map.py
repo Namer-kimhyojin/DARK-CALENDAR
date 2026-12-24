@@ -124,6 +124,7 @@ class _IconKeys:
     UNLOCK: str = "unlock"
     AUTH: str = "auth"
     LINK: str = "link"
+    MEETING: str = "meeting"
     CLOUD: str = "cloud"
     BLOCKED: str = "blocked"
 
@@ -284,6 +285,7 @@ ICON_MAPPING: dict[str, tuple[str, str, str]] = {
     ICON.UNLOCK: ("fa6s.lock-open", "", "잠금 해제"),
     ICON.AUTH: ("mdi6.shield-lock", "", "인증"),
     ICON.LINK: ("fa6s.link", "", "연결"),
+    ICON.MEETING: ("fa6s.video", "", "온라인 회의"),
     ICON.CLOUD: ("fa6s.cloud", "", "클라우드 콘솔"),
     ICON.BLOCKED: ("mdi6.account-off", "", "연동 해제"),
     # ── 일정 / 관리 ──────────────────────────────────────────────────────────
