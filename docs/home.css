@@ -338,6 +338,12 @@ summary::-webkit-details-marker { display: none; }
 .final-cta > p:not(.micro-label) { color: var(--muted-strong); }
 .final-cta > p:not(.micro-label, .hero-meta) { font-size: 14px; }
 .cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 28px; }
+/* The Slint licence asks for this badge, unaltered and easy to find. It must stay on this page. */
+.slint-badge { display: inline-block; margin-top: 34px; }
+.slint-badge img { display: block; width: 148px; height: auto; }
+/* As their guidelines ask: a version for each background. */
+.slint-badge .on-dark, :root[data-site-theme="dark"] .slint-badge .on-light { display: none; }
+:root[data-site-theme="dark"] .slint-badge .on-dark { display: block; }
 .share-panel { padding: 45px var(--gutter); max-width: var(--max-width); margin: auto; }
 .share-panel h2 { font-size: 19px; letter-spacing: -.03em; }
 .share-panel > p { font-size: 12px; color: var(--muted); margin: 10px 0 18px; }
