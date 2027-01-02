@@ -1,55 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/</loc>
+    <loc>https://aircalendar.zinzsoft.win/</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/privacy.html</loc>
+    <loc>https://aircalendar.zinzsoft.win/privacy.html</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/promo.html</loc>
+    <loc>https://aircalendar.zinzsoft.win/promo.html</loc>
     <lastmod>2026-11-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/desktop-calendar-widget-windows/</loc>
+    <loc>https://aircalendar.zinzsoft.win/desktop-calendar-widget-windows/</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/google-calendar-desktop-overlay/</loc>
+    <loc>https://aircalendar.zinzsoft.win/google-calendar-desktop-overlay/</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/dday-countdown-widget-windows/</loc>
+    <loc>https://aircalendar.zinzsoft.win/dday-countdown-widget-windows/</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/pomodoro-calendar-workflow/</loc>
+    <loc>https://aircalendar.zinzsoft.win/pomodoro-calendar-workflow/</loc>
     <lastmod>2026-10-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/offline-desktop-calendar-windows/</loc>
+    <loc>https://aircalendar.zinzsoft.win/offline-desktop-calendar-windows/</loc>
     <lastmod>2026-10-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
-  <url><loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/sync-guide.html</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/sync-guide-en.html</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/sync-guide-ja.html</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://namer-kimhyojin.github.io/DARK-CALENDAR/sync-guide-zh.html</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aircalendar.zinzsoft.win/sync-guide.html</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aircalendar.zinzsoft.win/sync-guide-en.html</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aircalendar.zinzsoft.win/sync-guide-ja.html</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://aircalendar.zinzsoft.win/sync-guide-zh.html</loc><lastmod>2026-10-19</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>

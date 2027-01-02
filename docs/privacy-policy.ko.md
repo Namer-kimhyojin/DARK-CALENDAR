@@ -2,7 +2,7 @@
 
 **시행일: 2027년 1월 5일**
 
-Air Calendar(이하 "본 앱")는 Zinz-Soft(이하 "개발자")가 개발·배포하는 Windows용 데스크톱 캘린더 애플리케이션입니다. 본 방침은 본 앱이 이용자의 정보를 어떻게 처리하는지 설명합니다. 게시본은 [privacy.html](https://namer-kimhyojin.github.io/DARK-CALENDAR/privacy.html)이며, 이 문서는 같은 내용의 Markdown 사본입니다.
+Air Calendar(이하 "본 앱")는 Zinz-Soft(이하 "개발자")가 개발·배포하는 Windows용 데스크톱 캘린더 애플리케이션입니다. 본 방침은 본 앱이 이용자의 정보를 어떻게 처리하는지 설명합니다. 게시본은 [privacy.html](https://aircalendar.zinzsoft.win/privacy.html)이며, 이 문서는 같은 내용의 Markdown 사본입니다.
 
 ## 1. 핵심 요약
 

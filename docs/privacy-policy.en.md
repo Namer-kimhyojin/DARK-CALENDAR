@@ -2,7 +2,7 @@
 
 **Effective date: January 5, 2027**
 
-Air Calendar ("the App") is a Windows desktop calendar application developed and distributed by Zinz-Soft ("the Developer"). This policy explains how the App handles your information. The published version is [privacy.html](https://namer-kimhyojin.github.io/DARK-CALENDAR/privacy.html); this file is a Markdown copy with the same content.
+Air Calendar ("the App") is a Windows desktop calendar application developed and distributed by Zinz-Soft ("the Developer"). This policy explains how the App handles your information. The published version is [privacy.html](https://aircalendar.zinzsoft.win/privacy.html); this file is a Markdown copy with the same content.
 
 ## 1. Summary
 

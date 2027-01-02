@@ -896,7 +896,7 @@
   }
 
   function publicShareUrl() {
-    const url = new URL("https://namer-kimhyojin.github.io/DARK-CALENDAR/");
+    const url = new URL("https://aircalendar.zinzsoft.win/");
     if (currentLanguage !== "ko") url.searchParams.set("lang", currentLanguage);
     return url.toString();
   }
