@@ -100,15 +100,15 @@
               <li><strong>Google Cloud에서 프로젝트를 만드세요.</strong><p><a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>에 로그인합니다. 위쪽 프로젝트 선택 메뉴에서 <b>새 프로젝트</b>를 선택하고, 이름을 입력해 만든 뒤 그 프로젝트를 선택합니다.</p></li>
               <li><strong>Google Calendar API를 사용 설정하세요.</strong><p><b>API 및 서비스 → 라이브러리</b>에서 <b>Google Calendar API</b>를 검색하고 <b>사용</b> 또는 <b>사용 설정</b>을 누릅니다.</p></li>
               <li><strong>Google Auth Platform에서 동의 화면을 준비하세요.</strong><p><b>Google Auth Platform → 브랜딩(Branding)</b>을 엽니다. 처음이라면 <b>시작하기(Get started)</b>에서 앱 이름(예: 내 Air Calendar 연결), 지원 이메일, 연락처 이메일을 입력합니다. 개인 Gmail 계정은 대상(Audience)을 <b>외부(External)</b>로 설정합니다. 조직 내부 계정은 관리자의 정책에 맞춰 선택합니다.</p></li>
-              <li><strong>테스트 사용자와 캘린더 권한을 확인하세요.</strong><p>외부 앱을 테스트 상태로 사용할 때는 <b>대상(Audience) → 테스트 사용자(Test users) → 사용자 추가</b>에 실제 연결할 Google 이메일을 넣고 저장합니다. <b>데이터 액세스(Data Access) → 범위 추가 또는 삭제</b>에서는 Google Calendar API의 <code>https://www.googleapis.com/auth/calendar</code> 범위를 선택하고 저장합니다.</p></li>
+              <li><strong>앱을 게시하고 캘린더 권한을 추가하세요.</strong><p><b>대상(Audience) → 앱 게시(Publish app)</b>를 눌러 게시 상태를 <b>프로덕션(In production)</b>으로 바꿉니다. 테스트 상태로 두면 7일마다 로그인이 풀립니다. 혼자 쓰는 연결은 Google 심사를 신청하지 않아도 됩니다. <b>데이터 액세스(Data Access) → 범위 추가 또는 삭제</b>에서는 Google Calendar API의 <code>https://www.googleapis.com/auth/calendar</code> 범위를 선택하고 저장합니다.</p></li>
               <li><strong>‘데스크톱 앱’ 클라이언트를 만들고 JSON을 내려받으세요.</strong><p><b>클라이언트(Clients) → 클라이언트 만들기(Create client)</b>를 누릅니다. 애플리케이션 유형은 <b>데스크톱 앱(Desktop app)</b>으로 선택하고 이름을 입력해 만듭니다. 생성된 클라이언트에서 JSON을 내려받아 PC의 찾기 쉬운 폴더에 보관합니다. 웹 애플리케이션 유형의 파일은 이 설정에 사용할 수 없습니다.</p></li>
             </ol>
-            <p class="sync-source">Google 화면은 계정·언어에 따라 다를 수 있습니다. <a href="https://developers.google.com/workspace/calendar/api/quickstart/python" target="_blank" rel="noopener">Google 공식 데스크톱 인증 준비 안내</a> · <a href="https://developers.google.com/workspace/guides/configure-oauth-consent" target="_blank" rel="noopener">동의 화면·테스트 사용자 안내</a>. 위 절차에는 Python 설치나 예제 코드 실행이 필요하지 않습니다.</p>
+            <p class="sync-source">Google 화면은 계정·언어에 따라 다를 수 있습니다. <a href="https://developers.google.com/workspace/calendar/api/quickstart/python" target="_blank" rel="noopener">Google 공식 데스크톱 인증 준비 안내</a> · <a href="https://developers.google.com/workspace/guides/configure-oauth-consent" target="_blank" rel="noopener">동의 화면 안내</a>. 위 절차에는 Python 설치나 예제 코드 실행이 필요하지 않습니다.</p>
           </details>
           <h3>B. Air Calendar에서 연결하고 가져올 캘린더 선택</h3>
           <ol class="sync-setup-steps">
             <li><strong>Google Calendar 카드의 ‘계정 연결’을 누르세요.</strong><p>열린 Google 설정에서 <b>계정 연결</b>을 선택합니다. <b>인증 파일 · 연결 도움말</b>을 펼치고 <b>인증 정보 파일 → 파일 선택</b>에서 방금 받은 OAuth JSON을 고릅니다. 처음 설정하는 PC에서는 도움말이 이미 펼쳐져 있을 수 있습니다.</p></li>
-            <li><strong>‘Google 계정 연결’을 누르고 브라우저에서 승인하세요.</strong><p>사용할 Google 계정을 선택한 뒤 캘린더 접근 권한을 확인하고 승인합니다. 앱은 최대 3분 동안 완료를 기다립니다. 승인이 끝나면 Air Calendar로 돌아오세요. 테스트 사용자로 추가한 계정과 로그인 계정이 같은지도 확인합니다.</p></li>
+            <li><strong>‘Google 계정 연결’을 누르고 브라우저에서 승인하세요.</strong><p>사용할 Google 계정을 선택한 뒤 캘린더 접근 권한을 확인하고 승인합니다. 앱은 최대 3분 동안 완료를 기다립니다. 승인이 끝나면 Air Calendar로 돌아오세요. ‘Google에서 확인하지 않은 앱’ 화면이 나오면 앱 이름이 방금 직접 만든 이름인지 확인한 뒤 <b>고급</b>을 눌러 계속합니다.</p></li>
           </ol>
           <figure class="sync-screen">
             <a href="assets/sync-guide/google-connect.png" target="_blank" rel="noopener" aria-label="Google 계정 연결 화면 크게 보기 (새 탭)"><img src="assets/sync-guide/google-connect.png" width="980" height="820" loading="lazy" alt="Google 설정의 계정 연결 화면. 인증 정보 파일을 고르는 파일 선택 버튼과 Google 계정 연결 버튼이 있습니다."></a>
@@ -257,7 +257,7 @@
           <dl class="sync-troubleshooting">
             <div><dt>로그인은 됐는데 일정이 없어요</dt><dd>① 가져올 캘린더를 체크하고 저장했는지 → ② 지금 동기화가 완료됐는지 → ③ <b>내 캘린더 → 일정 화면에 표시</b>가 켜져 있는지 → ④ 원본 일정의 날짜로 이동했는지 순서대로 확인합니다. Outlook·CalDAV는 과거 120일~미래 400일 범위도 확인하세요.</dd></div>
             <div><dt>‘지금 동기화’ 버튼을 누를 수 없어요</dt><dd>먼저 계정 연결을 완료하고 캘린더를 하나 이상 선택·저장하세요. 이미 작업 중이라면 완료를 기다립니다. 선택을 바꾼 상태에서는 버튼이 <b>선택 저장 후 동기화</b>로 바뀔 수 있습니다.</dd></div>
-            <div><dt>Google 인증에 실패해요</dt><dd>JSON이 <b>데스크톱 앱</b> 유형인지, Calendar API를 켰는지, 테스트 사용자 이메일과 로그인 계정이 같은지 확인합니다. 승인 제한은 Google 화면의 사유를 확인하고 프로젝트 소유자나 조직 관리자에게 문의하세요. 만료·권한 변경은 <b>다시 연결</b>로 재승인합니다.</dd></div>
+            <div><dt>Google 인증에 실패해요</dt><dd>JSON이 <b>데스크톱 앱</b> 유형인지, Calendar API를 켰는지, Google Auth Platform의 대상(Audience)에서 앱을 게시했는지 확인합니다. 승인 제한은 Google 화면의 사유를 확인하고 프로젝트 소유자나 조직 관리자에게 문의하세요. 만료·권한 변경은 <b>다시 연결</b>로 재승인합니다.</dd></div>
             <div><dt>앱 전용 암호를 넣어도 연결되지 않아요</dt><dd>서비스 선택·이메일 또는 ID를 확인하고, 취소되지 않은 새 앱 암호인지 확인합니다. Apple 기본 암호 변경, Zoho 데이터센터 선택, Fastmail 요금제, 네이버 계정·플랫폼 제한도 확인하세요. 각 창의 <b>서비스의 인증 설정 안내</b>로 공식 도움말을 엽니다.</dd></div>
             <div><dt>ICS 주소는 올바르다는데 일정이 안 들어와요</dt><dd>형식 검사와 실제 수신은 별개입니다. 일반 웹페이지 주소가 아닌 구독 주소인지, 비공개 링크가 만료됐는지 확인합니다. 기존 구독을 골라 <b>구독 주소 수정 → 변경 저장</b> 후 다시 갱신하세요.</dd></div>
             <div><dt>양쪽에서 수정한 일정이 달라요</dt><dd>Google 설정의 <b>문제 해결 → 미결 문제</b>에서 내용을 비교하고 <b>로컬 유지</b> 또는 <b>구글 버전 적용</b>을 선택합니다. Google은 충돌 기록을 남기고 원격 내용을 우선 반영할 수 있습니다. Outlook·CalDAV는 각 설정 창의 <b>3. 확인할 문제</b>를 확인하세요.</dd></div>

@@ -1,6 +1,6 @@
 # Air Calendar Privacy Policy
 
-**Effective date: November 16, 2026**
+**Effective date: January 5, 2027**
 
 Air Calendar ("the App") is a Windows desktop calendar application developed and distributed by Zinz-Soft ("the Developer"). This policy explains how the App handles your information. The published version is [privacy.html](https://namer-kimhyojin.github.io/DARK-CALENDAR/privacy.html); this file is a Markdown copy with the same content.
 
@@ -9,7 +9,7 @@ Air Calendar ("the App") is a Windows desktop calendar application developed and
 - **The Developer does not collect any personal data.** The App has no server, no account system, no analytics, and no advertising.
 - All schedules, tasks, and settings you create are **stored on your PC**. Enabling calendar sync also exchanges selected events with the chosen provider.
 - Data leaves your device only through features you explicitly enable (Google and Outlook calendar connections, iCloud, Naver, Yahoo, Zoho and Fastmail CalDAV connections, weather and ICS subscriptions), and only to those service providers.
-- The microphone is used only when you arm a microphone track in the loop mixer and start recording. Recordings stay on your PC and are never uploaded.
+- In versions that include the loop mixer, the microphone is used only when you arm a microphone track in the loop mixer and start recording. Recordings stay on your PC and are never uploaded.
 
 ## 2. Data stored locally
 
@@ -18,7 +18,7 @@ The App stores the following on your PC under `%LOCALAPPDATA%\kimhyojin\Dark Cal
 | Data | Purpose |
 |---|---|
 | Schedule/task/checklist data (SQLite database) | Core calendar features |
-| App settings (Windows registry `HKCU\Software\kimhyojin\Dark Calendar`) | Preserving theme, language, layout |
+| App settings (depending on the version, settings files in the folder above or the Windows registry `HKCU\Software\kimhyojin\Dark Calendar`) | Preserving theme, language, layout |
 | Google auth token (`token.json`, stored encrypted) — only if Google sync is enabled | Keeping sync signed in |
 | Outlook authentication cache and CalDAV credential files — when connected | Authentication protected with Windows DPAPI for the current user |
 | Selected calendar event caches, link records, conflicts and deletion queues | Provider-specific sync, change comparison and safe retries |
@@ -27,16 +27,17 @@ The App stores the following on your PC under `%LOCALAPPDATA%\kimhyojin\Dark Cal
 
 This data is never transmitted to the Developer, and the Developer has no access to it.
 
-**Microphone**: the Microsoft Store package declares the microphone capability for loop mixer recording. Opening the loop mixer does not open the microphone; the App reads microphone input only after you arm a microphone track and start recording. Recordings are saved on your PC as part of the loop mixer project files above and are not sent to any server. You can block microphone access in the Windows privacy settings.
+**Microphone**: in versions that include the loop mixer, the Microsoft Store package declares the microphone capability for recording. Versions without the loop mixer do not use the microphone. Opening the loop mixer does not open the microphone; the App reads microphone input only after you arm a microphone track and start recording. Recordings are saved on your PC as part of the loop mixer project files above and are not sent to any server. You can block microphone access in the Windows privacy settings.
 
 ## 3. Transfers to third-party services (only when you enable them)
 
 ### 3.1 Google Calendar sync
-- When you sign in with your Google account, the App reads and writes your calendar events via the Google Calendar API.
+- When you sign in with your Google account, the App uses the Google Calendar API to read your list of calendars so that you can choose which ones to sync, and to read and write events in the calendars you choose. It does not create or delete Google calendars themselves.
 - Recipient: Google LLC ([Google Privacy Policy](https://policies.google.com/privacy))
 - Auth tokens are stored only on your PC, encrypted with Windows DPAPI, and never sent to the Developer.
 - When you disconnect, the App requests token revocation from Google and deletes the local token.
 - The App's use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), **including the Limited Use requirements.**
+- Data received from Google is used only for the calendar sync you enable and for showing your events in the App. It is not used for advertising or to train AI models, and it is not sold or passed to third parties.
 
 ### 3.2 Weather widget
 - The **city name you type is searched locally** in the GeoNames city dataset bundled with the App and is not sent externally.

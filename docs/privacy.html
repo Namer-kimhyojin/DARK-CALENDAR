@@ -62,7 +62,7 @@
     <!-- ============================ 한국어 ============================ -->
     <section id="ko">
       <h1>개인정보처리방침</h1>
-      <p class="effective">시행일: 2026년 11월 16일</p>
+      <p class="effective">시행일: 2027년 1월 5일</p>
 
       <p>Air Calendar(이하 "본 앱")는 Zinz-Soft(이하 "개발자")가 개발·배포하는 Windows용 데스크톱 캘린더 애플리케이션입니다. 본 방침은 본 앱이 이용자의 정보를 어떻게 처리하는지 설명합니다.</p>
 
@@ -72,7 +72,7 @@
           <li><strong>개발자는 이용자의 개인정보를 수집하지 않습니다.</strong> 본 앱에는 서버, 계정 시스템, 분석 도구, 광고가 없습니다.</li>
           <li>이용자가 만든 모든 일정·업무·설정 데이터는 <strong>이용자 PC에 저장</strong>됩니다. 사용자가 외부 캘린더 연동을 켜면 선택한 일정은 해당 서비스와도 동기화됩니다.</li>
           <li>외부 전송은 이용자가 직접 활성화한 기능(Google·Outlook 캘린더 연동, iCloud·네이버·Yahoo·Zoho·Fastmail CalDAV 연결, 날씨 위젯, ICS 구독)에 한해, 해당 서비스 제공자에게만 이루어집니다.</li>
-          <li>마이크는 루프 믹서에서 이용자가 마이크 트랙을 켜고 녹음을 시작할 때만 사용합니다. 녹음은 이용자 PC에만 저장되며 외부로 전송되지 않습니다.</li>
+          <li>마이크는 루프 믹서가 들어 있는 버전에서만, 이용자가 마이크 트랙을 켜고 녹음을 시작할 때만 사용합니다. 녹음은 이용자 PC에만 저장되며 외부로 전송되지 않습니다.</li>
         </ul>
       </div>
 
@@ -81,7 +81,7 @@
       <table>
         <tr><th>데이터</th><th>용도</th></tr>
         <tr><td>일정·업무·체크리스트 데이터 (SQLite DB)</td><td>캘린더 기능 제공</td></tr>
-        <tr><td>앱 설정 (Windows 레지스트리 <code>HKCU\Software\kimhyojin\Dark Calendar</code>)</td><td>테마·언어·레이아웃 유지</td></tr>
+        <tr><td>앱 설정 (버전에 따라 위 로컬 폴더의 설정 파일 또는 Windows 레지스트리 <code>HKCU\Software\kimhyojin\Dark Calendar</code>)</td><td>테마·언어·레이아웃 유지</td></tr>
         <tr><td>Google 인증 토큰 (<code>token.json</code>, 암호화 저장) — Google 연동 사용 시에만</td><td>재로그인 없이 동기화 유지</td></tr>
         <tr><td>Outlook 인증 캐시, CalDAV 인증 파일 — 해당 서비스 연결 시</td><td>현재 Windows 사용자 계정의 DPAPI로 암호화한 인증 정보</td></tr>
         <tr><td>선택 캘린더의 일정 캐시·연결 기록·충돌 및 삭제 대기 기록</td><td>서비스별 동기화, 변경 비교와 안전한 재시도</td></tr>
@@ -89,17 +89,18 @@
         <tr><td>진단 로그 파일</td><td>오류 확인</td></tr>
       </table>
       <p>이 데이터는 개발자에게 전송되지 않으며, 개발자는 접근할 수 없습니다.</p>
-      <p><strong>마이크</strong>: Microsoft Store 패키지는 루프 믹서 녹음을 위해 마이크 권한을 선언합니다. 본 앱은 루프 믹서를 열기만 해서는 마이크를 열지 않으며, 마이크 트랙을 켜고 녹음을 시작한 경우에만 마이크 입력을 받습니다. 녹음 내용은 위 루프 믹서 프로젝트 파일로 PC에 저장되고 어떤 서버로도 전송되지 않습니다. 마이크 접근은 Windows 설정의 개인 정보 보호 항목에서 차단할 수 있습니다.</p>
+      <p><strong>마이크</strong>: 루프 믹서가 들어 있는 버전의 Microsoft Store 패키지는 녹음을 위해 마이크 권한을 선언합니다. 루프 믹서가 없는 버전은 마이크를 사용하지 않습니다. 본 앱은 루프 믹서를 열기만 해서는 마이크를 열지 않으며, 마이크 트랙을 켜고 녹음을 시작한 경우에만 마이크 입력을 받습니다. 녹음 내용은 위 루프 믹서 프로젝트 파일로 PC에 저장되고 어떤 서버로도 전송되지 않습니다. 마이크 접근은 Windows 설정의 개인 정보 보호 항목에서 차단할 수 있습니다.</p>
 
       <h2>3. 제3자 서비스로의 전송 (이용자가 활성화한 경우에만)</h2>
 
       <h3>3.1 Google Calendar 연동</h3>
       <ul>
-        <li>이용자가 Google 계정으로 로그인하면 본 앱은 Google Calendar API를 통해 일정 데이터를 읽고 씁니다.</li>
+        <li>이용자가 Google 계정으로 로그인하면 본 앱은 Google Calendar API로 캘린더 목록을 읽어 이용자가 동기화할 캘린더를 고르게 하고, 고른 캘린더의 일정을 읽고 씁니다. Google 캘린더 자체를 만들거나 지우지 않습니다.</li>
         <li>전송 대상: Google LLC (<a href="https://policies.google.com/privacy" rel="noopener">Google 개인정보처리방침</a>)</li>
         <li>인증 토큰은 이용자 PC에만 Windows DPAPI로 암호화되어 저장되며, 개발자 서버로 전송되지 않습니다.</li>
         <li>연동 해제 시 본 앱은 Google에 토큰 취소(revoke)를 요청하고 로컬 토큰을 삭제합니다.</li>
         <li>본 앱의 Google API로부터 받은 정보의 사용은 <strong>제한적 사용(Limited Use) 요구사항을 포함한 <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API 서비스 사용자 데이터 정책</a>을 준수합니다.</strong></li>
+        <li>Google에서 받은 자료는 이용자가 켠 캘린더 동기화와 앱 안의 일정 표시에만 사용합니다. 광고나 인공지능 모델 학습에 사용하지 않으며, 판매하거나 제3자에게 넘기지 않습니다.</li>
       </ul>
 
       <h3>3.2 날씨 위젯</h3>
@@ -142,7 +143,7 @@
     <!-- ============================ English ============================ -->
     <section id="en" lang="en">
       <h1>Privacy Policy</h1>
-      <p class="effective">Effective date: November 16, 2026</p>
+      <p class="effective">Effective date: January 5, 2027</p>
 
       <p>Air Calendar ("the App") is a Windows desktop calendar application developed and distributed by Zinz-Soft ("the Developer"). This policy explains how the App handles your information.</p>
 
@@ -152,7 +153,7 @@
           <li><strong>The Developer does not collect any personal data.</strong> The App has no server, no account system, no analytics, and no advertising.</li>
           <li>All schedules, tasks, and settings you create are <strong>stored on your PC</strong>. Enabling calendar sync also exchanges selected events with the chosen provider.</li>
           <li>Data leaves your device only through features you explicitly enable (Google and Outlook calendar connections, iCloud, Naver, Yahoo, Zoho and Fastmail CalDAV connections, weather and ICS subscriptions), and only to those service providers.</li>
-          <li>The microphone is used only when you arm a microphone track in the loop mixer and start recording. Recordings stay on your PC and are never uploaded.</li>
+          <li>In versions that include the loop mixer, the microphone is used only when you arm a microphone track in the loop mixer and start recording. Recordings stay on your PC and are never uploaded.</li>
         </ul>
       </div>
 
@@ -161,7 +162,7 @@
       <table>
         <tr><th>Data</th><th>Purpose</th></tr>
         <tr><td>Schedule/task/checklist data (SQLite database)</td><td>Core calendar features</td></tr>
-        <tr><td>App settings (Windows registry <code>HKCU\Software\kimhyojin\Dark Calendar</code>)</td><td>Preserving theme, language, layout</td></tr>
+        <tr><td>App settings (depending on the version, settings files in the folder above or the Windows registry <code>HKCU\Software\kimhyojin\Dark Calendar</code>)</td><td>Preserving theme, language, layout</td></tr>
         <tr><td>Google auth token (<code>token.json</code>, stored encrypted) — only if Google sync is enabled</td><td>Keeping sync signed in</td></tr>
         <tr><td>Outlook authentication cache and CalDAV credential files — when connected</td><td>Authentication protected with Windows DPAPI for the current user</td></tr>
         <tr><td>Selected calendar event caches, link records, conflicts and deletion queues</td><td>Provider-specific sync, change comparison and safe retries</td></tr>
@@ -169,17 +170,18 @@
         <tr><td>Diagnostic log files</td><td>Troubleshooting</td></tr>
       </table>
       <p>This data is never transmitted to the Developer, and the Developer has no access to it.</p>
-      <p><strong>Microphone</strong>: the Microsoft Store package declares the microphone capability for loop mixer recording. Opening the loop mixer does not open the microphone; the App reads microphone input only after you arm a microphone track and start recording. Recordings are saved on your PC as part of the loop mixer project files above and are not sent to any server. You can block microphone access in the Windows privacy settings.</p>
+      <p><strong>Microphone</strong>: in versions that include the loop mixer, the Microsoft Store package declares the microphone capability for recording. Versions without the loop mixer do not use the microphone. Opening the loop mixer does not open the microphone; the App reads microphone input only after you arm a microphone track and start recording. Recordings are saved on your PC as part of the loop mixer project files above and are not sent to any server. You can block microphone access in the Windows privacy settings.</p>
 
       <h2>3. Transfers to third-party services (only when you enable them)</h2>
 
       <h3>3.1 Google Calendar sync</h3>
       <ul>
-        <li>When you sign in with your Google account, the App reads and writes your calendar events via the Google Calendar API.</li>
+        <li>When you sign in with your Google account, the App uses the Google Calendar API to read your list of calendars so that you can choose which ones to sync, and to read and write events in the calendars you choose. It does not create or delete Google calendars themselves.</li>
         <li>Recipient: Google LLC (<a href="https://policies.google.com/privacy" rel="noopener">Google Privacy Policy</a>)</li>
         <li>Auth tokens are stored only on your PC, encrypted with Windows DPAPI, and never sent to the Developer.</li>
         <li>When you disconnect, the App requests token revocation from Google and deletes the local token.</li>
         <li>The App's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, <strong>including the Limited Use requirements.</strong></li>
+        <li>Data received from Google is used only for the calendar sync you enable and for showing your events in the App. It is not used for advertising or to train AI models, and it is not sold or passed to third parties.</li>
       </ul>
 
       <h3>3.2 Weather widget</h3>

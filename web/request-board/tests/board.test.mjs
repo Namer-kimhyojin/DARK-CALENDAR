@@ -101,3 +101,16 @@ test("password retries are throttled with a durable SQL counter", async () => {
   assert.equal(blocked.status, 429);
   assert.equal(blocked.headers.get("Retry-After"), "900");
 });
+
+test("both the GitHub Pages address and the new homepage address may use the board", async () => {
+  const { send, post } = await fixture();
+  for (const Origin of [ORIGIN, "https://aircalendar.zinzsoft.win"]) {
+    const list = await send("/api/requests", "GET", undefined, { Origin });
+    assert.equal(list.status, 200);
+    assert.equal(list.headers.get("Access-Control-Allow-Origin"), Origin);
+    assert.equal((await send("/api/requests", "POST", post(), { Origin })).status, 201);
+  }
+  for (const Origin of ["https://zinzsoft.win", "https://other.zinzsoft.win", "http://aircalendar.zinzsoft.win"]) {
+    assert.equal((await send("/api/requests", "GET", undefined, { Origin })).status, 403);
+  }
+});

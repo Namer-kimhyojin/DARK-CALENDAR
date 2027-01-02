@@ -2,6 +2,8 @@ import { SCHEMA } from "./schema.mjs";
 import { ImageError, IMAGE_COUNT, requestWithImages } from "./images.mjs";
 
 const HOME = "https://namer-kimhyojin.github.io/DARK-CALENDAR/";
+// The homepage is moving here. GitHub Pages sends visitors of HOME on to it, so both stay allowed.
+const NEW_HOME_ORIGIN = "https://aircalendar.zinzsoft.win";
 const CATEGORIES = ["bug", "feature", "ui", "other"];
 const STATUSES = ["received", "reviewing", "planned", "done", "closed"];
 const PUBLIC_COLUMNS = "id,title,body,nickname,category,app_version,platform,status,admin_reply,created_at,updated_at,revision";
@@ -69,7 +71,7 @@ async function initialize(db) {
   await schemaReady.get(db);
 }
 function origins(request, env) {
-  const allowed = new Set([new URL(HOME).origin, new URL(request.url).origin]);
+  const allowed = new Set([new URL(HOME).origin, NEW_HOME_ORIGIN, new URL(request.url).origin]);
   if (env.DEV_MODE === "true") allowed.add("http://127.0.0.1:8765");
   return allowed;
 }
