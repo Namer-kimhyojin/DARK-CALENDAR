@@ -14,7 +14,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).resolve().parent
 DOCS = ROOT / "docs"
-BASE = "https://namer-kimhyojin.github.io/DARK-CALENDAR/"
+BASE = "https://aircalendar.zinzsoft.win/"
 LOCALES = {
     "ko": ("ko", "ko_KR", "sync-guide.html"),
     "en": ("en", "en_US", "sync-guide-en.html"),

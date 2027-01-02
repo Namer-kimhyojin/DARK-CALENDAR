@@ -23,7 +23,7 @@ Air Calendar가 사용하는 `https://www.googleapis.com/auth/calendar`는 **민
 ## 사전 준비 체크리스트
 
 - [x] 개인정보처리방침 작성 (`docs/privacy-policy.ko.md`, `docs/privacy-policy.en.md`)
-- [x] 처리방침을 홈페이지에 게시: `https://namer-kimhyojin.github.io/DARK-CALENDAR/privacy.html` (`docs/privacy.html`, 홈페이지 `docs/index.html`에서 링크)
+- [x] 처리방침을 홈페이지에 게시: `https://aircalendar.zinzsoft.win/privacy.html` (`docs/privacy.html`, 홈페이지 `docs/index.html`에서 링크)
 - [ ] 홈페이지에 앱 소개 + 기능 설명 존재 확인 (검증 심사관이 확인함)
 - [ ] Google Cloud Console의 OAuth 동의 화면에 다음 등록:
   - 앱 이름: Air Calendar
